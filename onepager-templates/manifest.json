@@ -1,6 +1,6 @@
 {
  "source": "Post-Meeting One-Pager",
- "synced": "2026-11-27T20:04:07+00:00",
+ "synced": "2026-11-27T21:08:44+00:00",
  "groups": [
   "Meeting recap",
   "One-sheeters",
@@ -279,7 +279,7 @@
    "group": "Topic pages",
    "w": 816,
    "h": 1056,
-   "hash": "da75d353f733",
+   "hash": "e5eb8ed6c20f",
    "added": "2026-11-10"
   },
   {
@@ -288,7 +288,7 @@
    "group": "Topic pages",
    "w": 816,
    "h": 1056,
-   "hash": "e0dd4b717795",
+   "hash": "a592b68f28df",
    "added": "2026-11-10"
   },
   {
@@ -297,7 +297,7 @@
    "group": "Topic pages",
    "w": 1056,
    "h": 816,
-   "hash": "a13eacf7de62",
+   "hash": "7c6d7d9f85cf",
    "added": "2026-11-27",
    "landscapeOf": "Tpl-ROI"
   },
@@ -307,7 +307,7 @@
    "group": "Topic pages",
    "w": 1056,
    "h": 816,
-   "hash": "708ec2cbfac5",
+   "hash": "df3999b111be",
    "added": "2026-11-27",
    "landscapeOf": "Tpl-ROI-Hybrid"
   },

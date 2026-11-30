@@ -115,7 +115,7 @@
   .op-fit { flex:0 0 auto; position:relative; overflow:hidden; border-radius:4px; box-shadow:0 1px 2px rgba(20,24,60,.10), 0 14px 40px rgba(20,24,60,.16); background:#fff; }
   body.pm .op-fit { box-shadow:0 0 0 1px #26262f, 0 20px 60px rgba(0,0,0,.6); }
   .op-hint { font-size:12px; color:var(--muted); text-align:center; }
-  .op-toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%) translateY(90px); background:#222; color:#fff; font-weight:600; font-size:13px; padding:10px 16px; border-radius:8px; transition:transform .25s; z-index:300; }
+  .op-toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%) translateY(140px); max-width:min(560px, calc(100vw - 32px)); text-align:center; line-height:1.4; background:#222; color:#fff; font-weight:600; font-size:13px; padding:10px 16px; border-radius:8px; transition:transform .25s; z-index:300; }
   .op-toast.show { transform:translateX(-50%) translateY(0); }
 
   /* ── The page: shared ── */
@@ -448,9 +448,9 @@
         </div>
         <div class="fx-msg" id="roiMsg" role="status" aria-live="polite"></div>
       </div>
-      <div class="fld" data-only="recap">
+      <div class="fld" id="fathomFld">
         <label for="f-fathom">Fathom call</label>
-        <div class="fx-row"><input id="f-fathom" type="url" placeholder="Call, share or call-folder link" autocomplete="off"><button type="button" class="btn small primary" id="fathomGo" title="Read the call from Fathom and draft this recap from it: meeting type and date, attendees, what we heard, next steps, setup, pricing and go-live">🎙 Draft</button></div>
+        <div class="fx-row"><input id="f-fathom" type="url" placeholder="Paste a Fathom recording link" autocomplete="off"><button type="button" class="btn small primary" id="fathomGo" title="Read the call from Fathom and fill this page's sections from it">🎙 Draft</button></div>
         <div class="fx-msg" id="fathomMsg" role="status" aria-live="polite"></div>
       </div>
     </div>
@@ -813,7 +813,7 @@
   const okHex = c => typeof c === 'string' && /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(c.trim());
   const isPh = s => typeof s === 'string' && /^\[[^\]]*\]$/.test(s);
   const PLAIN = (() => { const d = document.createElement('div'); try { d.contentEditable = 'plaintext-only'; } catch (e) {} return d.contentEditable === 'plaintext-only' ? 'plaintext-only' : 'true'; })();
-  function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2600); }
+  function toast(msg, ms) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), ms || 2600); }
   const todayStr = () => new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
 
   // ── State ──
@@ -1226,6 +1226,7 @@
     Object.keys(d.props).forEach(k => { if (k[0] !== '$') p[k] = d.props[k].default; });
     Object.keys(DEAL_PROPS).forEach(k => { if (k in d.props && S[DEAL_PROPS[k]]) p[k] = S[DEAL_PROPS[k]]; });
     if ('accent' in d.props && okHex(S.accent)) p.accent = S.accent;
+    const rp = roiProps(); Object.keys(rp).forEach(k => { if (k in d.props) p[k] = rp[k]; });
     Object.keys(st.props).forEach(k => { if (k in d.props) p[k] = st.props[k]; });
     return p;
   }
@@ -1280,7 +1281,7 @@
       el._o = el.innerHTML;
       const filled = roiFill(el._o);   // always run: it numbers repeated placeholders in page order
       if (ov && ov.o === el._o) el.innerHTML = cleanInline(ov.h);
-      else if (filled !== el._o) el.innerHTML = filled;
+      else if (filled !== el._o) { el.innerHTML = filled; el.dataset.roi = '1'; }
       el.setAttribute('data-dct', k);
       el.setAttribute('contenteditable', el.children.length ? 'true' : PLAIN);
       el.setAttribute('spellcheck', 'true');
@@ -1364,7 +1365,7 @@
     showCta: 'Show the call to action', ctaTitle: 'Title', ctaSub: 'Subtitle', ctaButton: 'Button', repPhone: 'Rep phone', partnerLogoH: 'Partner logo size', partnerScale: 'Partner logo size',
     pillTone: 'Logo pill', showTag: 'Tag', tag: 'Tag text', h1a: 'Headline, line 1', h1b: 'Headline, line 2', headlineA: 'Headline, line 1', headlineB: 'Headline, line 2', sub: 'Subhead',
     statusLabel: 'Status', positive: 'Positive color', warn: 'Warning color', showStepOwner: 'Owner column', showStepDate: 'Date column', stepExtra: 'Extra step', stepExtra2: 'Second extra step',
-    showBadge: 'Partner badge', showPartnerLogo: 'Partner logo', footnote: 'Footnote', audience: 'Who it’s for' };
+    ctaLink: 'Button link', upfrontAmount: 'Upfront amount', upfrontMonths: 'Months of rev share', showBadge: 'Partner badge', showPartnerLogo: 'Partner logo', footnote: 'Footnote', audience: 'Who it’s for' };
   function dcLabel(k) {
     if (DC_LABEL[k]) return DC_LABEL[k];
     const f = /^f(\d)([tlab])(Show)?$/.exec(k);
@@ -1497,7 +1498,8 @@
         ordersP: b.orders, aov: b.aov, claimP: b.claimsP * 100, attach: b.attachP * 100, share: b.revShareP * 100, avgPremium: b.avgPremium,
         claimsTodayP: b.csCostTotal + b.cogsAmount, protClaimsP: b.protectedClaims,
         claimAtAov: Math.abs(b.siClaimValue - b.aov) < 0.005, siClaimValue: b.siClaimValue,
-        avoidedP: avoided, revP: rev, netP: net, gross: !!b.grossRevShare,
+        avoidedP: avoided, revP: rev, netP: net, gross: !!b.grossRevShare, postClaimP: b.postClaimBalance,
+        upf: (() => { const t = parseFloat((lq && lq.get('upf')) || q.get('upf')); return t > 0 ? t : null; })(),
         returns: !!b.returnsEnabled, cashback: !!b.cashbackEnabled, guarantee: !!b.guaranteeEnabled
       };
     }
@@ -1523,6 +1525,24 @@
   const roiShow = R => (R && (R.show === 'annual' || R.show === 'monthly')) ? R.show : (R && R.v && R.v.view === 'annual' ? 'annual' : 'monthly');
   const inView = (v, show, x) => okN(x) ? x * (show === v.view ? 1 : show === 'annual' ? 12 : 1 / 12) : x;
   const cnt = x => x < 10 ? num(Math.round(x * 10) / 10) : n0(x);
+  // The merchant's calculator link, in the view the page shows (a short ?id= link opens as saved).
+  function roiLink(R) {
+    let link = R && (R.link || (R.v && R.v.link)); if (!link) return '';
+    if (/[?&]orders=/.test(link)) { try { const u = new URL(link); u.searchParams.set('view', roiShow(R)); link = u.href; } catch (e) {} }
+    return link;
+  }
+  // Template props the ROI numbers set: the upfront rev share banner (the calculator's upfront tier × a year of
+  // revenue share; hidden when the scenario has no tier or the deal is under $2,500/mo net, as in the calculator)
+  // and the call-to-action button's link. A rep's own Tweak still wins.
+  function roiProps() {
+    const R = roiNorm(S.roi); if (!isRoi() || !R || !R.v || !R.v.computed) return {};
+    const v = R.v, toMo = x => okN(x) ? x * (v.view === 'annual' ? 1 / 12 : 1) : NaN, out = {};
+    const link = roiLink(R); if (link) out.ctaLink = link;
+    const ok = v.upf > 0 && toMo(v.postClaimP) >= 2500 && okN(v.revP);
+    out.upfrontAmount = ok ? money(v.upf * toMo(v.revP) * 12) : '';
+    out.upfrontMonths = ok ? (v.upf * 12).toFixed(1) : '';
+    return out;
+  }
   // Placeholder → its value, in page order for placeholders that repeat ('[Value]', '[%]', '$[000K]').
   let _roiT = null, _roiN = {}, _roiPh = null;
   function roiTokens() {
@@ -1539,9 +1559,7 @@
     const extras = [v.returns && 'returns offset', v.cashback && 'cashback', v.guarantee && 'guarantee claims'].filter(Boolean);
     const totalLine = v.computed ? (v.cov === 'full' ? 'Claims, returns and support time covered, minus the premium' : ['Claims covered', 'revenue share'].concat(extras).join(' + ')) : null;
     const notIn = ['repeat purchases', 'conversion lift'].concat(v.cov === 'full' ? [] : ['support time saved'], v.returns ? [] : ['returns'], v.cashback ? [] : ['cashback']);
-    let link = R.link || v.link;
-    // A full calculator link opens in the view the page shows (a short ?id= link opens as saved).
-    if (link && /[?&]orders=/.test(link)) { try { const u = new URL(link); u.searchParams.set('view', show); link = u.href; } catch (e) {} }
+    const link = roiLink(R);
     const linkH = link ? { html: '<a href="' + esc(link) + '" style="color:inherit;text-decoration:underline" target="_blank" rel="noopener">Your ROI calculator</a>' } : null;
     // Fixed template wording that names a period follows the view too.
     _roiPh = mo ? [['Modeled annual impact', 'Modeled monthly impact']] : [['Monthly orders', 'Annual orders']];
@@ -1597,7 +1615,9 @@
     $('roiOn').hidden = !v; $('roiView').hidden = !v;
     if (v) {
       const show = roiShow(R), ord = inView(v, show, v.ordersP);
-      const bits = [okN(ord) && ord ? n0(ord) + (show === 'annual' ? ' orders/yr' : ' orders/mo') : '', okN(v.aov) && v.aov ? usd(Math.round(v.aov)) + ' AOV' : '', okN(v.attach) ? pctT(v.attach) + ' attach' : ''].filter(Boolean);
+      const up = roiProps();
+      const bits = [okN(ord) && ord ? n0(ord) + (show === 'annual' ? ' orders/yr' : ' orders/mo') : '', okN(v.aov) && v.aov ? usd(Math.round(v.aov)) + ' AOV' : '', okN(v.attach) ? pctT(v.attach) + ' attach' : '',
+        up.upfrontAmount ? up.upfrontAmount + ' upfront (' + up.upfrontMonths + ' mo)' : v.upf > 0 ? 'upfront tier set, but under $2,500/mo net' : ''].filter(Boolean);
       $('roiOn').innerHTML = '<span>📈 <b>' + esc(R.title || 'ROI Calculator link') + '</b>' + (bits.length ? ' · ' + esc(bits.join(' · ')) : '') +
         (v.computed ? '' : '<br>Inputs only: the calculator couldn’t run here, so the modeled values stay as placeholders.') + '</span>' +
         '<button type="button" id="roiClear" title="Stop using these numbers (the template’s placeholders come back)" aria-label="Clear the ROI numbers">✕</button>';
@@ -2010,7 +2030,6 @@
     src += user ? li('👤', 'Rep from your sign-in') : li('👤', 'Sign in (bar above) to fill in your name and email');
     if (f && user) {
       src += S.src.accent ? li('🎨', 'Accent from the folder’s brand color') : li('🎨', 'No brand color in this folder, so the template accent');
-      if (recap() && S.fathom) src += li('🎙', 'Drafted from Fathom call <b>' + esc(S.fathom.title || 'call') + '</b>' + (S.fathom.date ? ' (' + esc(S.fathom.date) + ')' : ''));
       if (recap()) {
         src += S.pricing && S.pricing.text ? li('💲', 'Pricing from <b>' + esc(S.pricing.scenario) + '</b>') : li('💲', 'No ROI scenario with pricing in this folder');
         src += S.econ ? li('📈', 'Economics from <b>' + esc(S.econ.scenario) + '</b> (turn on Modeled economics under Sections)') : '';
@@ -2019,6 +2038,7 @@
                          : li('💲', 'No ROI scenario with pricing in this folder, so the template’s example SKU');
       }
     }
+    if (S.fathom && (S.fathom.tpl || 'recap') === S.template) src += li('🎙', 'Drafted from Fathom call <b>' + esc(S.fathom.title || 'call') + '</b>' + (S.fathom.date ? ' (' + esc(S.fathom.date) + ')' : ''));
     $('src').innerHTML = src;
     // Accent swatches
     const brand = S.brandAccent && okHex(S.brandAccent) ? S.brandAccent.toUpperCase() : '';
@@ -2169,12 +2189,16 @@
       const bit = (n, list, what) => n ? n + ' ' + what + (names(list) ? ' (' + names(list) + (list.length > 3 ? '…' : '') + ')' : '') : '';
       const parts = had ? [bit(added.length, added, 'new'), bit(changed.length, changed, 'updated')].filter(Boolean) : [];
       const lc = land(added);
-      toast(parts.length ? parts.join(' · ') + (lc ? ' · ' + lc + ' landscape' : '') : 'Templates are up to date with the last sync from the design project');
+      const when = m.synced ? new Date(m.synced).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
+      toast(parts.length ? parts.join(' · ') + (lc ? ' · ' + lc + ' landscape' : '') + ' since your last check'
+        : 'No new templates since the last sync' + (when ? ' (' + when + ')' : '') + '. Design changes made after that need a sync first: ask Claude to “sync the One-Pager templates”.', 7000);
     } catch (e) {
       toast('Couldn’t check for new templates (' + (e.message || e) + ')');
     } finally { btn.disabled = false; btn.textContent = was; }
   }
   $('tplUpd').addEventListener('click', () => updateTemplates(false));
+  // A link on the page (e.g. a call-to-action button) opens from the PDF, not while editing.
+  page.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href]'); if (a && !document.body.classList.contains('view')) e.preventDefault(); });
   $('aud').addEventListener('click', e => {
     const b = e.target.closest('[data-aud]'); if (!b || b.dataset.aud === S.audience) return;
     S.audience = b.dataset.aud; paintAll(); saveDraft();
@@ -2523,8 +2547,80 @@
     put('dAtt', d.attendees); put('dPlat', d.platform); put('dSet', d.currentSetup); put('pGo', d.goLive);
     if (!(S.pricing && S.pricing.text)) put('pPr', d.pricing);
     if (str(d.stackTitle)) { rc.f2t = str(d.stackTitle); rc.f2d = str(d.stackDetail); S.r.sections.fit = true; }
-    S.fathom = { url: call.share_url || call.url || '', title: call.title || 'Call', date: longDate(call.date) };
+    S.fathom = { url: call.share_url || call.url || '', title: call.title || 'Call', date: longDate(call.date), tpl: 'recap' };
     paintAll(); saveDraft();
+  }
+  // ── Any other template: Claude fills the page's own text from the call ──
+  // The page's editable text (canvas text blocks and text Tweaks, or the hand-built pages' copy), each with an id.
+  // [Bracketed] placeholders get filled when the call supports them; other copy changes only for a specific detail
+  // from the call. Results go in as ordinary edits (↺ Reset brings the template's text back); ROI numbers stay.
+  const FATHOM_BINDS = { contactName: 'Who it’s for (name, title)', claimsLink: 'Claims link', escalation: 'Escalation contact' };
+  function pageSlots() {
+    const slots = [], seen = {};
+    const add = (id, text, kind, label) => { text = String(text || '').replace(/\s+/g, ' ').trim(); if (!text || seen[id]) return; seen[id] = 1; slots.push(Object.assign({ id, text, kind }, label ? { label } : {})); };
+    if (isDc()) {
+      const d = DC[dcId()]; if (!d || !d.props) return slots;
+      const p = dcProps(dcId());
+      page.querySelectorAll('[data-dct], [data-dcp]').forEach(el => {
+        if (el.dataset.roi) return;
+        if (el.hasAttribute('data-dcp')) {
+          const k = el.getAttribute('data-dcp'), P = d.props[k];
+          if (P && P.editor === 'text' && !DEAL_PROPS[k] && !/link$/i.test(k)) add('p:' + k, p[k], 'field', dcLabel(k));
+        } else add('t:' + el.getAttribute('data-dct'), el.textContent, /\[[^\]]+\]/.test(el.textContent) ? 'placeholder' : 'copy');
+      });
+      Object.keys(d.props).forEach(k => {
+        const P = d.props[k];
+        if (k[0] !== '$' && P.editor === 'text' && !DEAL_PROPS[k] && !/link$|^upfront/i.test(k) && p[k] != null) add('p:' + k, p[k], 'field', dcLabel(k));
+      });
+    } else {
+      page.querySelectorAll('[contenteditable][data-g][data-k]').forEach(el => add('c:' + el.dataset.g + '|' + el.dataset.k, el.textContent || el.dataset.ph, el.textContent.trim() ? 'copy' : 'placeholder'));
+      Object.keys(FATHOM_BINDS).forEach(b => { if (page.querySelector('[data-b="' + b + '"]')) add('b:' + b, S[b] || '[' + FATHOM_BINDS[b] + ']', S[b] ? 'field' : 'placeholder', FATHOM_BINDS[b]); });
+    }
+    return slots;
+  }
+  async function pageFromCall(j, slots) {
+    const [call, ...older] = j.calls;
+    const prompt = 'You are filling in a one-page document that a ShipInsure sales rep sends to a merchant after a call. ShipInsure sells shipping protection for Shopify stores: lost, stolen and damaged packages are covered, customers file claims in a branded claims wizard, issues can be resolved proactively, and the merchant earns a revenue share.\n' +
+      'Page: ' + (TPL_NAME[S.template] || S.template) + '. Merchant: ' + (S.merchant || 'unknown') + '. ShipInsure rep: ' + (S.repName || 'unknown') + '.\n\n' +
+      callBlock(call, true) + (older.length ? '\n\nEarlier calls with this merchant (context only):\n' + older.map(c => callBlock(c, false)).join('\n\n') : '') + '\n\n' +
+      'The page\'s text, top to bottom, as JSON (kind "placeholder" = a [bracketed] blank to fill; "copy" = the design\'s wording; "field" = a setting such as who the page is for):\n' + JSON.stringify(slots) + '\n\n' +
+      'Return ONLY JSON, no markdown or code fences: {"date": "YYYY-MM-DD of this call", "fills": {"<id>": "new text", …}}\n' +
+      'Rules:\n- Fill every placeholder the call gives you the facts for, replacing the whole [bracketed] part and keeping any words around it. Leave out placeholders the call doesn\'t answer.\n' +
+      '- Change copy only when the call gives a specific fact about this merchant that makes the line more accurate (their platform, tools, partners, volumes, pain points, dates, owners). Keep headings, labels and section titles as they are.\n' +
+      '- A field for who the page is for: the merchant-side person or people, as "Name, Title" when a title was said.\n' +
+      '- Keep each text about as long as the original (at most 20% longer) so the page still fits. Plain sentences, no em dashes.\n' +
+      '- Use only what was said: never invent names, numbers, prices or dates. Leave out every id you don\'t change.';
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST', headers: await claudeHeaders(),
+      body: JSON.stringify({ model: 'claude-sonnet-5-5', max_tokens: 6000, messages: [{ role: 'user', content: prompt }] })
+    });
+    if (!resp.ok) { const e = await resp.json().catch(() => ({})); if (resp.status === 401) _claudeTok = null; throw new Error('Claude: ' + ((e.error && e.error.message) || 'HTTP ' + resp.status)); }
+    const raw = (((await resp.json()).content || []).find(b => b.type === 'text') || {}).text || '';
+    return JSON.parse(raw.replace(/^[\s\S]*?(\{)/, '$1').replace(/\}[^}]*$/, '}'));
+  }
+  // Returns how many spots changed.
+  function applyPage(d, call, slots) {
+    const fills = (d && d.fills && typeof d.fills === 'object') ? d.fills : {}, known = {};
+    slots.forEach(x => { known[x.id] = x; });
+    const str = v => typeof v === 'string' ? v.replace(/\s+/g, ' ').trim() : '';
+    let n = 0;
+    S.meetingDate = longDate(str(d && d.date)) || longDate(call.date) || S.meetingDate;
+    Object.keys(fills).forEach(id => {
+      const v = str(fills[id]), x = known[id]; if (!v || !x || v === x.text) return;
+      const k = id.slice(2);
+      if (id[0] === 'p') { const st = dcSt(dcId()); st.props[k] = v; n++; }
+      else if (id[0] === 't') {
+        const el = page.querySelector('[data-dct="' + (window.CSS && CSS.escape ? CSS.escape(k) : k) + '"]'); if (!el) return;
+        // Keep a leading label (e.g. a bold "Attach rate:") when the new text still starts with it.
+        const lab = el.firstElementChild && el.firstChild === el.firstElementChild ? el.firstElementChild : null, lt = lab ? lab.textContent.trim() : '';
+        const h = lab && lt && v.indexOf(lt) === 0 ? lab.outerHTML + esc(v.slice(lt.length).replace(/^(\S)/, ' $1')) : esc(v);
+        dcSt(dcId()).txt[k] = { o: el._o, h }; n++;
+      } else if (id[0] === 'c') { const [g, ck] = k.split('|'); S.copy[g] = S.copy[g] || {}; S.copy[g][ck] = v; n++; }
+      else if (id[0] === 'b' && FATHOM_BINDS[k]) { S[k] = v; n++; }
+    });
+    S.fathom = { url: call.share_url || call.url || '', title: call.title || 'Call', date: longDate(call.date), tpl: S.template };
+    paintAll(); checkFit(); saveDraft();
+    return n;
   }
   let _fathomBusy = false;
   async function draftFromFathom(url) {
@@ -2543,18 +2639,28 @@
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !j.calls || !j.calls.length) throw new Error(j.error || (r.status === 404 ? 'The Fathom connection isn’t set up yet (fathom-call function).' : 'Fathom lookup failed (HTTP ' + r.status + ').'));
       const call = j.calls[0];
-      fathomSay('Drafting the recap from “' + (call.title || 'the call') + '”… about 20 seconds.');
-      applyRecap(await recapFromCall(j), call);
+      let note = '';
+      if (recap()) {
+        fathomSay('Drafting the recap from “' + (call.title || 'the call') + '”… about 20 seconds.');
+        applyRecap(await recapFromCall(j), call);
+      } else {
+        if (isDc() && (!DC[dcId()] || DC[dcId()].loading || DC[dcId()].error)) throw new Error('This template is still loading. Try again in a moment.');
+        const slots = pageSlots();
+        if (!slots.length) throw new Error('This page has no text to fill.');
+        fathomSay('Filling “' + (TPL_NAME[S.template] || 'this page') + '” from “' + (call.title || 'the call') + '”… about 20 seconds.');
+        const n = applyPage(await pageFromCall(j, slots), call, slots);
+        note = n ? ' Filled ' + n + ' spot' + (n === 1 ? '' : 's') + ' on the page.' : ' The call didn’t cover anything on this page, so nothing changed.';
+      }
       let saved = '';
       if (_bar && S.folderId && user) {
-        const title = S.r.meetingType + ' recap – ' + (S.merchant || 'Merchant') + (S.meetingDate ? ' (' + S.meetingDate + ')' : '');
+        const title = (recap() ? S.r.meetingType + ' recap' : (TPL_NAME[S.template] || 'One-pager')) + ' – ' + (S.merchant || 'Merchant') + (S.meetingDate ? ' (' + S.meetingDate + ')' : '');
         try {
           const res = await SIsb.saveAsset({ merchant_ref: S.folderId, kind: 'onepager', title, data: JSON.parse(JSON.stringify(S)) });
           await _bar.load(res.id, true);   // now the save the folder bar's Save updates
           saved = ' Saved to the folder as “' + title + '”.';
         } catch (e) { saved = ' Not saved to the folder (' + (e.message || e) + '): use Save above.'; }
       }
-      fathomSay('Drafted from “' + (call.title || 'the call') + '”' + (j.kind === 'folder' ? ', the latest call with @' + j.domain : '') + '.' + saved + ' Check it, fill any orange blanks, and edit any text on the page.');
+      fathomSay('Drafted from “' + (call.title || 'the call') + '”' + (j.kind === 'folder' ? ', the latest call with @' + j.domain : '') + '.' + note + saved + ' Check it, fill anything still in [brackets], and edit any text on the page.');
     } catch (e) {
       fathomSay(e.message || String(e), true);
     } finally { _fathomBusy = false; $('fathomGo').disabled = false; }
