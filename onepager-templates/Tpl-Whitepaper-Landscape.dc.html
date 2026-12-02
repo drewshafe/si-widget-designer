@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ShipInsure whitepaper · front and back (landscape)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1056px; height: 816px; box-sizing: border-box; display: flex; background: #F4F4F9; color: #1E1E2E; font-family: 'Montserrat', system-ui, sans-serif; overflow: hidden; position: relative">
+
+<!-- FRONT: brand panel -->
+<aside style="position: relative; flex: none; width: 352px; background: {{panelColor}}; overflow: hidden">
+<img src="{{siSrc}}" alt="ShipInsure" style="position: absolute; left: 36px; top: 34px; display: block; height: {{siLogoH}}px; width: auto">
+<div style="position: absolute; left: 36px; top: 100px; width: 310px; font-size: 34px; line-height: 1.18; font-weight: 400; letter-spacing: -0.01em; color: #FFFFFF">{{headline}}</div>
+<sc-if value="{{showPhone}}" hint-placeholder-val="{{ true }}">
+<img src="onepager-assets/dc/whitepaper-phone-cart.png" alt="" style="position: absolute; right: -34px; bottom: 0; height: 470px; width: auto; display: block; -webkit-mask-image: radial-gradient(ellipse 62% 66% at 52% 52%, #000 58%, transparent 100%); mask-image: radial-gradient(ellipse 62% 66% at 52% 52%, #000 58%, transparent 100%)">
+</sc-if>
+<sc-if value="{{showPill}}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; left: 28px; bottom: 210px; display: flex; align-items: center; gap: 12px; padding: 11px 16px; border-radius: 16px; background: rgba(255,255,255,0.62); -webkit-backdrop-filter: blur(14px) saturate(1.6); backdrop-filter: blur(14px) saturate(1.6); border: 1px solid rgba(255,255,255,0.7); box-shadow: inset 0 1px 0 rgba(255,255,255,0.8), 0 8px 22px rgba(10,10,40,0.28)">
+<img src="{{lockSrc}}" alt="" style="flex: none; height: 34px; width: auto; display: block">
+<div style="display: flex; flex-direction: column; gap: 1px"><div style="font-size: 13px; font-weight: 700; color: #17152B">{{pillHeader}}</div><sc-if value="{{pillHasBody}}" hint-placeholder-val="{{ true }}"><div style="font-size: 9.5px; color: #4A4960">{{pillBody}}</div></sc-if></div>
+<div style="font-size: 13px; font-weight: 700; color: #17152B">$0.98</div>
+</div>
+</sc-if>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 120px; background: linear-gradient(to top, {{panelColor}} 30%, rgba(23,41,77,0))"></div>
+<div style="position: absolute; left: 36px; bottom: 30px; display: flex; flex-direction: column; gap: 8px">
+<div style="font-size: 20px; line-height: 1.15; font-weight: 300; color: #FFFFFF">Keeping merchants<br>the <span style="font-weight: 800">hero</span></div>
+<div style="font-size: 12.5px; font-weight: 500; color: #C5C9FF">{{siUrl}}</div>
+</div>
+</aside>
+
+<!-- BACK + FRONT body -->
+<main style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 18px; padding: 30px 40px 24px">
+
+<sc-if value="{{showMission}}" hint-placeholder-val="{{ true }}">
+<section style="flex: none; display: flex; flex-direction: column; gap: 6px">
+<div style="font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: {{accent}}">Our mission</div>
+<div style="font-size: 20px; line-height: 1.25; font-weight: 500; color: #1E1E2E">At ShipInsure, we make the <span style="font-weight: 800; font-style: italic; color: #E5B00B">{{heroWord}}</span></div>
+<div style="font-size: 13px; line-height: 1.5; color: #4A4960">Merchants get value from shipping protection in different ways. We go further than ever before in tailoring our solutions to merchants and their customers…</div>
+</section>
+</sc-if>
+
+<div style="flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 24px; align-items: start">
+
+<sc-if value="{{showPillars}}" hint-placeholder-val="{{ true }}">
+<section style="display: flex; flex-direction: column; gap: 10px">
+<div style="background: #FFFFFF; border-radius: 18px; padding: 15px 18px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 6px 18px rgba(30,30,80,0.07)">
+<div style="font-size: 16px; font-weight: 700; color: {{accent}}">Solves Order Issues</div>
+<div style="font-size: 12.5px; line-height: 1.45; color: #3A3A4E">Expanded claims reasons: return fraud, return to sender, didn’t reach carrier, manufacturing defect, etc.</div>
+</div>
+<div style="background: #FFFFFF; border-radius: 18px; padding: 15px 18px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 6px 18px rgba(30,30,80,0.07)">
+<div style="font-size: 16px; font-weight: 700; color: {{accent}}">Fully Customizable</div>
+<ul style="margin: 0; padding-left: 16px; display: flex; flex-direction: column; gap: 2px; font-size: 12.5px; line-height: 1.4; color: #3A3A4E"><li>Bespoke claims policies</li><li>Customized claims wizard</li><li>White labeling (subdomains, widget, emails, etc.)</li><li>Merchants set pricing and rev share</li></ul>
+</div>
+<div style="background: #FFFFFF; border-radius: 18px; padding: 15px 18px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 6px 18px rgba(30,30,80,0.07)">
+<div style="font-size: 16px; font-weight: 700; color: {{accent}}">Gain and Retain Customers</div>
+<div style="font-size: 12.5px; line-height: 1.45; color: #3A3A4E">Customers get an elevated post-purchase experience without migrating into another app.</div>
+</div>
+<div style="background: #FFFFFF; border-radius: 18px; padding: 15px 18px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 6px 18px rgba(30,30,80,0.07)">
+<div style="font-size: 16px; font-weight: 700; color: {{accent}}">Seamless Integrations</div>
+<div style="font-size: 12.5px; line-height: 1.45; color: #3A3A4E">Gorgias, Zendesk, ReCharge, Stay Ai, and the list goes on.</div>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{showWhy}}" hint-placeholder-val="{{ true }}">
+<section style="display: flex; flex-direction: column; gap: 14px">
+<div style="font-size: 19px; line-height: 1.2; font-weight: 700; color: {{accent}}">Why Merchants Choose ShipInsure</div>
+<div style="display: flex; gap: 14px; align-items: flex-start">
+<div style="flex: none; width: 30px; height: 30px; border-radius: 999px; background: {{accent}}; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6v6.5h5"></path></svg></div>
+<div style="display: flex; flex-direction: column; gap: 3px"><div style="font-size: 14px; font-weight: 700">Decrease Support Time and Costs</div><div style="font-size: 12px; line-height: 1.45; color: #4A4960">Our support teams go to work for you, taking care of claims and instantly solving problems for your customers.</div></div>
+</div>
+<div style="display: flex; gap: 14px; align-items: flex-start">
+<div style="flex: none; width: 30px; height: 30px; border-radius: 999px; background: {{accent}}; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-5 4-11 14-14 0 10-6 14-11 14z"></path><circle cx="14.5" cy="9.5" r="1.4"></circle></svg></div>
+<div style="display: flex; flex-direction: column; gap: 3px"><div style="font-size: 14px; font-weight: 700">Minimize Losses; Boost Revenue</div><div style="font-size: 12px; line-height: 1.45; color: #4A4960">When shipping issues occur, ShipInsure pays for reorders, doubling your revenue.</div></div>
+</div>
+<div style="display: flex; gap: 14px; align-items: flex-start">
+<div style="flex: none; width: 30px; height: 30px; border-radius: 999px; background: {{accent}}; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12.5l4 4 8-9"></path></svg></div>
+<div style="display: flex; flex-direction: column; gap: 3px"><div style="font-size: 14px; font-weight: 700">Increase Lifetime Value</div><div style="font-size: 12px; line-height: 1.45; color: #4A4960">Offer a premium post-purchase experience with trusted delivery protection and immediate claims resolution.</div></div>
+</div>
+<div style="display: flex; gap: 14px; align-items: flex-start">
+<div style="flex: none; width: 30px; height: 30px; border-radius: 8px; background: {{accent}}; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M7 18v-5"></path><path d="M12 18V7"></path><path d="M17 18v-8"></path></svg></div>
+<div style="display: flex; flex-direction: column; gap: 3px"><div style="font-size: 14px; font-weight: 700">68% Attach Rate</div><div style="font-size: 12px; line-height: 1.45; color: #4A4960">Empower customers during checkout by letting them customize their purchase experience.</div></div>
+</div>
+<div style="display: flex; gap: 14px; align-items: flex-start">
+<div style="flex: none; width: 30px; height: 30px; border-radius: 8px; background: {{accent}}; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-6 8 6v8H4z"></path><path d="M12 12v4"></path><path d="M10 14h4"></path></svg></div>
+<div style="display: flex; flex-direction: column; gap: 3px"><div style="font-size: 14px; font-weight: 700">Merchant Set Rev Share</div><div style="font-size: 12px; line-height: 1.45; color: #4A4960">ShipInsure puts brands in the driver’s seat, allowing them to pick the pricing and revenue share.</div></div>
+</div>
+</section>
+</sc-if>
+
+</div>
+
+<sc-if value="{{showContact}}" hint-placeholder-val="{{ true }}">
+<footer style="flex: none; padding-top: 10px; border-top: 1px solid #DCDCEA; display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 12px; color: #4A4960">
+<div>Questions? Message&nbsp;<span style="font-weight: 700; color: #17152B">{{repName}}</span> · {{repEmail}}</div>
+<div style="font-weight: 700; color: {{accent}}">{{siUrl}}</div>
+</footer>
+</sc-if>
+
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"headline":{"editor":"text","default":"Shipping Solutions Designed for You","section":"Front"},"heroWord":{"editor":"text","default":"Merchant the Hero.","section":"Front"},"siLogo":{"editor":"enum","options":["Auto","Horizontal · blue/white","Horizontal · light grey","Horizontal · blue","Horizontal · dark"],"default":"Auto","section":"Header"},"siLogoH":{"editor":"range","min":16,"max":64,"step":2,"unit":"px","default":32,"section":"Header"},"showPhone":{"editor":"boolean","default":true,"section":"Imagery"},"showPill":{"editor":"boolean","default":true,"section":"Imagery"},"panelColor":{"editor":"color","default":"#17294D","options":["#17294D","#15123B","#0E2A5C","#1B1B1B"],"section":"Look"},"accent":{"editor":"color","default":"#6B73FF","options":["#6B73FF","#4652E6","#0F766E","#B45309"],"section":"Look"},"showMission":{"editor":"boolean","default":true,"section":"Sections"},"showPillars":{"editor":"boolean","default":true,"section":"Sections"},"showWhy":{"editor":"boolean","default":true,"section":"Sections"},"showContact":{"editor":"boolean","default":true,"section":"Sections"},"repName":{"editor":"text","default":"Drew Shafer","section":"Contact"},"repEmail":{"editor":"text","default":"drew@shipinsure.io","section":"Contact"},"siUrl":{"editor":"text","default":"shipinsure.io","section":"Contact"},"$preview":{"width":1056,"height":816},"widgetText":{"editor":"enum","options":["Header Only","Header + Body"],"default":"Header + Body","section":"Widget"},"coverage":{"editor":"enum","options":["Package Protection","Protection + Returns","Protection + Cashback","Protection + STL","Protection + Quality Guarantee","Package Protection + Satisfaction Guarantee","Package Protection + Contribution","Package Protection + Carbon"],"default":"Package Protection","section":"Widget"},"headerOverride":{"editor":"text","default":"","section":"Widget"},"bodyOverride":{"editor":"text","default":"","section":"Widget"},"lockImage":{"editor":"text","default":"","section":"Widget"}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var p = this.props;
+    var siLogos = {
+      'Horizontal · blue/white': 'onepager-assets/si2-logo-h-blue-white.png',
+      'Horizontal · light grey': 'onepager-assets/si2-logo-h-grey.png',
+      'Horizontal · blue': 'onepager-assets/si2-logo-h-blue.png',
+      'Horizontal · dark': 'onepager-assets/si2-logo-h-dark.png'
+    };
+    // Auto = white wordmark (the front panel is dark)
+    var siLogo = p.siLogo ?? 'Auto';
+    var HO = {
+      'Package Protection': ['Loss, Damage, Theft'],
+      'Protection + Returns': ['Package Protection + Free Returns'],
+      'Protection + Cashback': ['Package Protection + $5 Cashback'],
+      'Protection + STL': ['Skip The Line + Package Protection'],
+      'Protection + Quality Guarantee': ['Package Protection + 90-Day Guarantee'],
+      'Package Protection + Satisfaction Guarantee': ['Package Protection + Satisfaction Guarantee'],
+      'Package Protection + Contribution': ['Package Protection + Free Charity Donation'],
+      'Package Protection + Carbon': ['Protect Your Order & The Planet']
+    };
+    var HB = {
+      'Package Protection': ['Shipping Protection', 'Loss, Damage, Theft Protection'],
+      'Protection + Returns': ['Checkout+', 'Package Protection + Unlock Free Returns'],
+      'Protection + Cashback': ['Checkout+', 'Package Protection + $5 Cashback'],
+      'Protection + STL': ['Checkout+', 'Skip The Line + Package Protection'],
+      'Protection + Quality Guarantee': ['Checkout+', 'Package Protection + 90-Day Guarantee'],
+      'Package Protection + Satisfaction Guarantee': ['Checkout+', 'Delivery & Satisfaction Guarantee'],
+      'Package Protection + Contribution': ['Checkout+', 'Package Protection + Free Charity Donation'],
+      'Package Protection + Carbon': ['Sustainable Checkout', 'Protect Your Order & The Planet']
+    };
+    var cov = p.coverage ?? 'Package Protection';
+    var hasBody = (p.widgetText ?? 'Header + Body') === 'Header + Body';
+    var t = (hasBody ? HB : HO)[cov] || (hasBody ? HB : HO)['Package Protection'];
+    var hOv = (p.headerOverride || '').trim(), bOv = (p.bodyOverride || '').trim();
+    return {
+      lockSrc: (p.lockImage || '').trim() || 'onepager-assets/dc/whitepaper-lock.png',
+      pillHeader: hOv || t[0],
+      pillHasBody: hasBody,
+      pillBody: bOv || t[1] || '',
+      siSrc: siLogo === 'Auto' ? siLogos['Horizontal · blue/white'] : (siLogos[siLogo] || siLogos['Horizontal · blue/white']),
+      siLogoH: p.siLogoH ?? 32,
+      headline: p.headline ?? 'Shipping Solutions Designed for You',
+      heroWord: p.heroWord ?? 'Merchant the Hero.',
+      showPhone: p.showPhone ?? true,
+      showPill: p.showPill ?? true,
+      panelColor: p.panelColor ?? '#17294D',
+      accent: p.accent ?? '#6B73FF',
+      showMission: p.showMission ?? true,
+      showPillars: p.showPillars ?? true,
+      showWhy: p.showWhy ?? true,
+      showContact: p.showContact ?? true,
+      repName: p.repName ?? 'Drew Shafer',
+      repEmail: p.repEmail ?? 'drew@shipinsure.io',
+      siUrl: p.siUrl ?? 'shipinsure.io'
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Merchant-branded overview · returns and protection (landscape)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1056px; height: 816px; box-sizing: border-box; display: flex; flex-direction: column; background: #070626; color: #FFFFFF; font-family: 'Montserrat', system-ui, sans-serif; overflow: hidden; position: relative">
+
+<!-- Merchant lifestyle photo: select the dashed placeholder and replace the image -->
+<img src='data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="%234aa6a6"/><stop offset="1" stop-color="%23b6ece4"/></linearGradient></defs><rect width="1600" height="1000" fill="url(%23g)"/><rect x="40" y="40" width="1520" height="920" rx="24" fill="none" stroke="%23ffffff" stroke-width="6" stroke-dasharray="28 20"/><text x="800" y="500" font-family="Arial" font-size="54" font-weight="700" fill="%23ffffff" text-anchor="middle">Replace with merchant lifestyle photo</text></svg>' alt="Merchant lifestyle photo" style="position: absolute; left: 0; top: 0; width: 1056px; height: 816px; object-fit: cover; display: block">
+<div style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: linear-gradient(100deg, #070626 0%, rgba(7,6,38,0.94) 45%, rgba(7,6,38,0.8) 100%); opacity: {{overlay}}"></div>
+<div style="position: absolute; left: -160px; top: -200px; width: 520px; height: 520px; border-radius: 999px; background: {{accent}}; opacity: 0.28; filter: blur(110px)"></div>
+
+<div style="position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 14px; padding: 28px 40px 22px">
+
+<!-- header row -->
+<div style="flex: none; display: flex; align-items: center; justify-content: space-between; gap: 16px">
+<div style="display: flex; align-items: center; gap: 14px">
+<img src="{{siSrc}}" alt="ShipInsure" style="display: block; height: {{siLogoH}}px; width: auto">
+<sc-if value="{{showMerchantLogo}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; align-items: center; gap: 14px"><div style="font-size: 18px; font-weight: 600; color: #C5C9FF">+</div><div style="padding: 6px 12px; border-radius: 10px; background: rgba(255,255,255,0.9)"><img src="onepager-assets/dc/merchant-logo-placeholder.png" alt="Merchant logo" style="display: block; height: {{merchantLogoH}}px; width: auto"></div></div>
+</sc-if>
+</div>
+<div style="font-size: 12px; font-weight: 600; padding: 6px 13px; border: 1px solid rgba(255,255,255,0.3); border-radius: 999px; color: #E6E7FF">{{merchant}} × ShipInsure · {{meetingDate}}</div>
+</div>
+
+<!-- headline -->
+<div style="flex: none; font-size: 31px; line-height: 1.14; font-weight: 800; letter-spacing: -0.015em; max-width: 760px">{{headline}}</div>
+
+<!-- three columns -->
+<div style="flex: 1; min-height: 0; display: grid; grid-template-columns: 296px minmax(0, 1fr) 292px; grid-template-rows: minmax(0, 1fr); column-gap: 24px; align-items: stretch">
+
+<!-- col 1: mission + checkout mock -->
+<div style="display: flex; flex-direction: column; gap: 18px; min-height: 0">
+<sc-if value="{{showMission}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="font-size: 18px; font-weight: 700; color: #8E95FF">Our Mission</div>
+<div style="font-size: 15px; line-height: 1.5; font-weight: 500; color: #FFFFFF"><span style="font-weight: 800">Make merchants the Hero</span> by enabling them to solve order issues while maximizing their bottom line.</div>
+</div>
+</sc-if>
+<sc-if value="{{showMock}}" hint-placeholder-val="{{ true }}">
+<div style="position: relative; flex: 1; min-height: 0; border-radius: 10px; background: #E7E8EE; padding: 18px 18px 20px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; color: #1E1E2E">
+<div style="display: flex; align-items: center; justify-content: space-between"><img src="onepager-assets/dc/merchant-logo-placeholder.png" alt="Merchant logo" style="display: block; height: 24px; width: auto"></div>
+<div style="display: flex; justify-content: space-between; font-size: 9px; font-weight: 700; letter-spacing: 0.05em; color: #4A4960"><span>1. SHIPPING</span><span>2. DELIVERY</span><span>3. PAYMENT</span></div>
+<div style="height: 3px; border-radius: 3px; background: #D3D5DE"><div style="width: 33%; height: 3px; border-radius: 3px; background: #35C58B"></div></div>
+<div style="margin: 4px -24px 0; border-radius: 8px; background: #FFFFFF; box-shadow: 0 10px 26px rgba(10,10,40,0.28); overflow: hidden">
+<div style="display: flex; gap: 10px; padding: 10px 12px; align-items: flex-start">
+<div style="flex: none; width: 42px; height: 42px; border-radius: 4px; background: {{tileColor}}; display: flex; align-items: center; justify-content: center; font-size: 8px; font-weight: 800; letter-spacing: 0.08em; color: #FFFFFF">LOGO</div>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+<div style="display: flex; justify-content: space-between; gap: 8px"><div style="font-size: 11.5px; font-weight: 700">{{planName}}</div><div style="font-size: 11.5px; font-weight: 700">{{price}}</div></div>
+<div style="display: flex; gap: 6px; align-items: flex-start"><div style="flex: none; width: 12px; height: 12px; border-radius: 3px; background: #35A06B; display: flex; align-items: center; justify-content: center; margin-top: 1px"><svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></div><div style="font-size: 8.5px; line-height: 1.35; color: #4A4960">Protect your package from loss, theft or damage &amp; offset your order’s carbon footprint</div></div>
+</div>
+</div>
+<div style="padding: 7px 12px; text-align: center; font-size: 11px; background: #EEEFF4; color: #1E1E2E">{{perk}}</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px; padding-top: 4px">
+<div style="height: 34px; border-radius: 5px; background: #F3F3F7; display: flex; align-items: center; justify-content: space-between; padding: 0 10px; font-size: 9.5px; color: #7B7B90"><span>Card number</span><span>MM/YY</span></div>
+<div style="height: 34px; width: 140px; align-self: center; border-radius: 5px; background: #A9E8CB; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; color: #FFFFFF">Checkout</div>
+</div>
+</div>
+</sc-if>
+</div>
+
+<!-- col 2: solution tiles -->
+<sc-if value="{{showPillars}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 16px; padding: 0 8px 8px 0; min-height: 0">
+<div style="position: relative; flex: 1; display: flex; gap: 16px; align-items: center; padding: 14px 18px; border-radius: 10px; background: #FFFFFF; color: #17152B; box-shadow: 8px 8px 0 {{accent}}">
+<div style="flex: none; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center"><svg width="34" height="34" viewBox="0 0 32 32" fill="none" stroke="#17152B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4l10 3.5v7c0 6-4.2 10.4-10 12.5C10.2 24.900 6 20.500 6 14.500v-7z"></path><path d="M11.500 15.500l3.200 3.200 5.800-6"></path></svg></div>
+<div style="display: flex; flex-direction: column; gap: 2px"><div style="font-size: 22px; font-weight: 800; letter-spacing: 0.01em">PROTECT</div><div style="font-size: 13.5px; line-height: 1.4; color: #3A3A4E">Customizable protection for your customers and your bottom line</div></div>
+</div>
+<div style="position: relative; flex: 1; display: flex; gap: 16px; align-items: center; padding: 14px 18px; border-radius: 10px; background: #FFFFFF; color: #17152B; box-shadow: 8px 8px 0 {{accent}}">
+<div style="flex: none; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center"><svg width="34" height="34" viewBox="0 0 32 32" fill="none" stroke="#17152B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h16v13H3z"></path><path d="M19 12h5l4 4v5h-9"></path><circle cx="9" cy="23" r="2.600"></circle><circle cx="23" cy="23" r="2.600"></circle></svg></div>
+<div style="display: flex; flex-direction: column; gap: 2px"><div style="font-size: 22px; font-weight: 800; letter-spacing: 0.01em">RETURNS</div><div style="font-size: 13.5px; line-height: 1.4; color: #3A3A4E">The only returns platform that focuses on decreasing returns to your warehouse.</div></div>
+</div>
+<div style="position: relative; flex: 1; display: flex; gap: 16px; align-items: center; padding: 14px 18px; border-radius: 10px; background: #FFFFFF; color: #17152B; box-shadow: 8px 8px 0 {{accent}}">
+<div style="flex: none; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center"><svg width="34" height="34" viewBox="0 0 32 32" fill="none" stroke="#17152B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="26" height="16" rx="2"></rect><circle cx="16" cy="16" r="4.500"></circle><path d="M16 13.500v5"></path><path d="M7 12v.1"></path><path d="M25 20v.1"></path></svg></div>
+<div style="display: flex; flex-direction: column; gap: 2px"><div style="font-size: 22px; font-weight: 800; letter-spacing: 0.01em">CASH BACK</div><div style="font-size: 13.5px; line-height: 1.4; color: #3A3A4E">Increase repeat purchases by up to 20% with cashback on future orders.</div></div>
+</div>
+<div style="position: relative; flex: 1; display: flex; gap: 16px; align-items: center; padding: 14px 18px; border-radius: 10px; background: #FFFFFF; color: #17152B; box-shadow: 8px 8px 0 {{accent}}">
+<div style="flex: none; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center"><svg width="34" height="34" viewBox="0 0 32 32" fill="none" stroke="#17152B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 15V8"></path><path d="M16 11c0-3 2-5 5-5 0 3-2 5-5 5z"></path><path d="M16 12c0-2-1.500-4-4-4 0 2.500 1.500 4 4 4z"></path><path d="M3 20l5-2 6 3"></path><path d="M29 20l-5-2-6 3"></path><path d="M8 18l1 7h6"></path><path d="M24 18l-1 7h-6"></path></svg></div>
+<div style="display: flex; flex-direction: column; gap: 2px"><div style="font-size: 22px; font-weight: 800; letter-spacing: 0.01em">OFFSETTING</div><div style="font-size: 13.5px; line-height: 1.4; color: #3A3A4E">Offset the carbon emissions from shipping.</div></div>
+</div>
+</div>
+</sc-if>
+
+<!-- col 3: why merchants choose + trusted by -->
+<div style="display: flex; flex-direction: column; gap: 16px; min-height: 0">
+<sc-if value="{{showWhy}}" hint-placeholder-val="{{ true }}">
+<div style="flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; padding: 18px 18px; border-radius: 14px; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.16); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px)">
+<div style="font-size: 17px; font-weight: 800; color: #8E95FF">Why Merchants Choose ShipInsure</div>
+<div style="display: flex; flex-direction: column; gap: 3px"><div style="font-size: 13.5px; font-weight: 700">Decrease Support Time and Costs</div><div style="font-size: 12px; line-height: 1.4; color: #C9CCE8">We handle claims and solve problems for your customers instantly.</div></div>
+<div style="display: flex; flex-direction: column; gap: 3px"><div style="font-size: 13.5px; font-weight: 700">Minimize Losses; Boost Revenue</div><div style="font-size: 12px; line-height: 1.4; color: #C9CCE8">ShipInsure pays for reorders when shipping issues occur.</div></div>
+<div style="display: flex; flex-direction: column; gap: 3px"><div style="font-size: 13.5px; font-weight: 700">Increase Lifetime Value</div><div style="font-size: 12px; line-height: 1.4; color: #C9CCE8">A premium post-purchase experience with immediate claims resolution.</div></div>
+<div style="display: flex; flex-direction: column; gap: 3px"><div style="font-size: 13.5px; font-weight: 700">58% Attach Rate</div><div style="font-size: 12px; line-height: 1.4; color: #C9CCE8">Customers customize their purchase experience at checkout.</div></div>
+<div style="display: flex; flex-direction: column; gap: 3px"><div style="font-size: 13.5px; font-weight: 700">Merchant Set Rev Share</div><div style="font-size: 12px; line-height: 1.4; color: #C9CCE8">Brands pick the pricing and the revenue share.</div></div>
+</div>
+</sc-if>
+<sc-if value="{{showTrust}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="font-size: 12px; font-weight: 700; color: #FFFFFF">Trusted By:</div>
+<img src="onepager-assets/dc/customer-logos.png" alt="Customer logos" style="display: block; width: 100%; height: auto">
+</div>
+</sc-if>
+</div>
+
+</div>
+
+<!-- footer -->
+<div style="flex: none; display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 12px; color: #C9CCE8">
+<div style="font-weight: 700; font-size: 13px; color: #FFFFFF">{{siUrl}}</div>
+<sc-if value="{{showContact}}" hint-placeholder-val="{{ true }}"><div>Questions? Message&nbsp;<span style="font-weight: 700; color: #FFFFFF">{{repName}}</span> · {{repEmail}}</div></sc-if>
+</div>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"merchant":{"editor":"text","default":"[Merchant]","section":"Version"},"meetingDate":{"editor":"text","default":"[Date]","section":"Version"},"headline":{"editor":"text","default":"Your all-in-one solution for a premium customer experience","section":"Version"},"siLogo":{"editor":"enum","options":["Auto","Horizontal · blue/white","Horizontal · light grey","Horizontal · blue","Horizontal · dark"],"default":"Auto","section":"Header"},"siLogoH":{"editor":"range","min":16,"max":64,"step":2,"unit":"px","default":30,"section":"Header"},"showMerchantLogo":{"editor":"boolean","default":true,"section":"Header"},"merchantLogoH":{"editor":"range","min":16,"max":56,"step":2,"unit":"px","default":26,"section":"Header"},"overlay":{"editor":"range","min":0.5,"max":1,"step":0.02,"default":0.9,"section":"Look"},"accent":{"editor":"color","default":"#6B73FF","options":["#6B73FF","#4652E6","#0F766E","#B45309"],"section":"Look"},"tileColor":{"editor":"color","default":"#1F5C47","options":["#1F5C47","#17294D","#7A1F2B","#1B1B1B"],"section":"Look"},"showMission":{"editor":"boolean","default":true,"section":"Sections"},"showMock":{"editor":"boolean","default":true,"section":"Sections"},"showPillars":{"editor":"boolean","default":true,"section":"Sections"},"showWhy":{"editor":"boolean","default":true,"section":"Sections"},"showTrust":{"editor":"boolean","default":true,"section":"Sections"},"showContact":{"editor":"boolean","default":true,"section":"Sections"},"planName":{"editor":"text","default":"Unlock Free Returns & Protection","section":"Checkout mock"},"price":{"editor":"text","default":"$1.76","section":"Checkout mock"},"perk":{"editor":"text","default":"Plus Earn $5 Off Your Next Order","section":"Checkout mock"},"repName":{"editor":"text","default":"Drew Shafer","section":"Contact"},"repEmail":{"editor":"text","default":"drew@shipinsure.io","section":"Contact"},"siUrl":{"editor":"text","default":"shipinsure.io","section":"Contact"},"$preview":{"width":1056,"height":816}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var p = this.props;
+    var siLogos = {
+      'Horizontal · blue/white': 'onepager-assets/si2-logo-h-blue-white.png',
+      'Horizontal · light grey': 'onepager-assets/si2-logo-h-grey.png',
+      'Horizontal · blue': 'onepager-assets/si2-logo-h-blue.png',
+      'Horizontal · dark': 'onepager-assets/si2-logo-h-dark.png'
+    };
+    // Auto = white wordmark (the page is dark)
+    var siLogo = p.siLogo ?? 'Auto';
+    return {
+      siSrc: siLogo === 'Auto' ? siLogos['Horizontal · blue/white'] : (siLogos[siLogo] || siLogos['Horizontal · blue/white']),
+      siLogoH: p.siLogoH ?? 30,
+      showMerchantLogo: p.showMerchantLogo ?? true,
+      merchantLogoH: p.merchantLogoH ?? 26,
+      merchant: p.merchant ?? '[Merchant]',
+      meetingDate: p.meetingDate ?? '[Date]',
+      headline: p.headline ?? 'Your all-in-one solution for a premium customer experience',
+      overlay: p.overlay ?? 0.9,
+      accent: p.accent ?? '#6B73FF',
+      tileColor: p.tileColor ?? '#1F5C47',
+      showMission: p.showMission ?? true,
+      showMock: p.showMock ?? true,
+      showPillars: p.showPillars ?? true,
+      showWhy: p.showWhy ?? true,
+      showTrust: p.showTrust ?? true,
+      showContact: p.showContact ?? true,
+      planName: p.planName ?? 'Unlock Free Returns & Protection',
+      price: p.price ?? '$1.76',
+      perk: p.perk ?? 'Plus Earn $5 Off Your Next Order',
+      repName: p.repName ?? 'Drew Shafer',
+      repEmail: p.repEmail ?? 'drew@shipinsure.io',
+      siUrl: p.siUrl ?? 'shipinsure.io'
+    };
+  }
+}
+</script>
+</body>
+</html>
