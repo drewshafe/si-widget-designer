@@ -16,7 +16,7 @@ body{margin:0}
 <div style="width: 1056px; height: 816px; box-sizing: border-box; display: flex; flex-direction: column; background: #070626; color: #FFFFFF; font-family: 'Montserrat', system-ui, sans-serif; overflow: hidden; position: relative">
 
 <!-- Merchant lifestyle photo: select the dashed placeholder and replace the image -->
-<img src='data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="%234aa6a6"/><stop offset="1" stop-color="%23b6ece4"/></linearGradient></defs><rect width="1600" height="1000" fill="url(%23g)"/><rect x="40" y="40" width="1520" height="920" rx="24" fill="none" stroke="%23ffffff" stroke-width="6" stroke-dasharray="28 20"/><text x="800" y="500" font-family="Arial" font-size="54" font-weight="700" fill="%23ffffff" text-anchor="middle">Replace with merchant lifestyle photo</text></svg>' alt="Merchant lifestyle photo" style="position: absolute; left: 0; top: 0; width: 1056px; height: 816px; object-fit: cover; display: block">
+<img src="data:image/svg+xml;utf8,&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; width=&quot;1600&quot; height=&quot;1000&quot; viewBox=&quot;0 0 1600 1000&quot;&gt;&lt;defs&gt;&lt;linearGradient id=&quot;g&quot; x1=&quot;0&quot; y1=&quot;0&quot; x2=&quot;1&quot; y2=&quot;1&quot;&gt;&lt;stop offset=&quot;0&quot; stop-color=&quot;%234aa6a6&quot;/&gt;&lt;stop offset=&quot;1&quot; stop-color=&quot;%23b6ece4&quot;/&gt;&lt;/linearGradient&gt;&lt;/defs&gt;&lt;rect width=&quot;1600&quot; height=&quot;1000&quot; fill=&quot;url(%23g)&quot;/&gt;&lt;rect x=&quot;40&quot; y=&quot;40&quot; width=&quot;1520&quot; height=&quot;920&quot; rx=&quot;24&quot; fill=&quot;none&quot; stroke=&quot;%23ffffff&quot; stroke-width=&quot;6&quot; stroke-dasharray=&quot;28 20&quot;/&gt;&lt;text x=&quot;800&quot; y=&quot;500&quot; font-family=&quot;Arial&quot; font-size=&quot;54&quot; font-weight=&quot;700&quot; fill=&quot;%23ffffff&quot; text-anchor=&quot;middle&quot;&gt;Replace with merchant lifestyle photo&lt;/text&gt;&lt;/svg&gt;" alt="Merchant lifestyle photo" style="position: absolute; left: 0; top: 0; width: 1056px; height: 816px; object-fit: cover; display: block">
 <div style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: linear-gradient(100deg, #070626 0%, rgba(7,6,38,0.94) 45%, rgba(7,6,38,0.8) 100%); opacity: {{overlay}}"></div>
 <div style="position: absolute; left: -160px; top: -200px; width: 520px; height: 520px; border-radius: 999px; background: {{accent}}; opacity: 0.28; filter: blur(110px)"></div>
 
@@ -95,13 +95,13 @@ body{margin:0}
 <!-- col 3: why merchants choose + trusted by -->
 <div style="display: flex; flex-direction: column; gap: 16px; min-height: 0">
 <sc-if value="{{showWhy}}" hint-placeholder-val="{{ true }}">
-<div style="flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; padding: 18px 18px; border-radius: 14px; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.16); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px)">
+<div style="flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; padding: 14px 18px; border-radius: 14px; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.16); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px)">
 <div style="font-size: 17px; font-weight: 800; color: #8E95FF">Why Merchants Choose ShipInsure</div>
 <div style="display: flex; flex-direction: column; gap: 3px"><div style="font-size: 13.5px; font-weight: 700">Decrease Support Time and Costs</div><div style="font-size: 12px; line-height: 1.4; color: #C9CCE8">We handle claims and solve problems for your customers instantly.</div></div>
 <div style="display: flex; flex-direction: column; gap: 3px"><div style="font-size: 13.5px; font-weight: 700">Minimize Losses; Boost Revenue</div><div style="font-size: 12px; line-height: 1.4; color: #C9CCE8">ShipInsure pays for reorders when shipping issues occur.</div></div>
 <div style="display: flex; flex-direction: column; gap: 3px"><div style="font-size: 13.5px; font-weight: 700">Increase Lifetime Value</div><div style="font-size: 12px; line-height: 1.4; color: #C9CCE8">A premium post-purchase experience with immediate claims resolution.</div></div>
 <div style="display: flex; flex-direction: column; gap: 3px"><div style="font-size: 13.5px; font-weight: 700">58% Attach Rate</div><div style="font-size: 12px; line-height: 1.4; color: #C9CCE8">Customers customize their purchase experience at checkout.</div></div>
-<div style="display: flex; flex-direction: column; gap: 3px"><div style="font-size: 13.5px; font-weight: 700">Merchant Set Rev Share</div><div style="font-size: 12px; line-height: 1.4; color: #C9CCE8">Brands pick the pricing and the revenue share.</div></div>
+<div style="display: flex; flex-direction: column; gap: 3px"><div style="font-size: 13.5px; font-weight: 700">Merchant Set Rev Share</div><div style="font-size: 12px; line-height: 1.4; color: #C9CCE8">Pick the pricing and the revenue share.<br></div></div>
 </div>
 </sc-if>
 <sc-if value="{{showTrust}}" hint-placeholder-val="{{ true }}">
@@ -114,6 +114,18 @@ body{margin:0}
 
 </div>
 
+<sc-if value="{{showProactive}}" hint-placeholder-val="{{ true }}">
+<div style="flex: none; display: grid; grid-template-columns: 290px minmax(0, 1fr); column-gap: 20px; align-items: center; padding: 13px 18px; border-radius: 14px; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.16); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px)">
+<div style="display: flex; flex-direction: column; gap: 3px"><div style="font-size: 9.5px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #8E95FF">{{proLabel}}</div><div style="font-size: 17px; font-weight: 800">{{proHead}}</div><div style="font-size: 10.5px; line-height: 1.35; font-style: italic; color: #C9CCE8">{{proStat}}</div></div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 18px">
+<div style="display: flex; flex-direction: column; gap: 3px; min-width: 0"><div style="font-size: 12.5px; font-weight: 700; color: #FFFFFF">{{p1t}}</div><div style="font-size: 11px; line-height: 1.35; color: #C9CCE8">{{p1l}}</div></div>
+<div style="display: flex; flex-direction: column; gap: 3px; min-width: 0"><div style="font-size: 12.5px; font-weight: 700; color: #FFFFFF">{{p2t}}</div><div style="font-size: 11px; line-height: 1.35; color: #C9CCE8">{{p2l}}</div></div>
+<div style="display: flex; flex-direction: column; gap: 3px; min-width: 0"><div style="font-size: 12.5px; font-weight: 700; color: #FFFFFF">{{p3t}}</div><div style="font-size: 11px; line-height: 1.35; color: #C9CCE8">{{p3l}}</div></div>
+<div style="display: flex; flex-direction: column; gap: 3px; min-width: 0"><div style="font-size: 12.5px; font-weight: 700; color: #FFFFFF">{{p4t}}</div><div style="font-size: 11px; line-height: 1.35; color: #C9CCE8">{{p4l}}</div></div>
+</div>
+</div>
+</sc-if>
+
 <!-- footer -->
 <div style="flex: none; display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 12px; color: #C9CCE8">
 <div style="font-weight: 700; font-size: 13px; color: #FFFFFF">{{siUrl}}</div>
@@ -123,7 +135,7 @@ body{margin:0}
 </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"merchant":{"editor":"text","default":"[Merchant]","section":"Version"},"meetingDate":{"editor":"text","default":"[Date]","section":"Version"},"headline":{"editor":"text","default":"Your all-in-one solution for a premium customer experience","section":"Version"},"siLogo":{"editor":"enum","options":["Auto","Horizontal · blue/white","Horizontal · light grey","Horizontal · blue","Horizontal · dark"],"default":"Auto","section":"Header"},"siLogoH":{"editor":"range","min":16,"max":64,"step":2,"unit":"px","default":30,"section":"Header"},"showMerchantLogo":{"editor":"boolean","default":true,"section":"Header"},"merchantLogoH":{"editor":"range","min":16,"max":56,"step":2,"unit":"px","default":26,"section":"Header"},"overlay":{"editor":"range","min":0.5,"max":1,"step":0.02,"default":0.9,"section":"Look"},"accent":{"editor":"color","default":"#6B73FF","options":["#6B73FF","#4652E6","#0F766E","#B45309"],"section":"Look"},"tileColor":{"editor":"color","default":"#1F5C47","options":["#1F5C47","#17294D","#7A1F2B","#1B1B1B"],"section":"Look"},"showMission":{"editor":"boolean","default":true,"section":"Sections"},"showMock":{"editor":"boolean","default":true,"section":"Sections"},"showPillars":{"editor":"boolean","default":true,"section":"Sections"},"showWhy":{"editor":"boolean","default":true,"section":"Sections"},"showTrust":{"editor":"boolean","default":true,"section":"Sections"},"showContact":{"editor":"boolean","default":true,"section":"Sections"},"planName":{"editor":"text","default":"Unlock Free Returns & Protection","section":"Checkout mock"},"price":{"editor":"text","default":"$1.76","section":"Checkout mock"},"perk":{"editor":"text","default":"Plus Earn $5 Off Your Next Order","section":"Checkout mock"},"repName":{"editor":"text","default":"Drew Shafer","section":"Contact"},"repEmail":{"editor":"text","default":"drew@shipinsure.io","section":"Contact"},"siUrl":{"editor":"text","default":"shipinsure.io","section":"Contact"},"$preview":{"width":1056,"height":816}}'>
+<script type="text/x-dc" data-dc-script data-props='{"merchant":{"editor":"text","default":"[Merchant]","section":"Version"},"meetingDate":{"editor":"text","default":"[Date]","section":"Version"},"headline":{"editor":"text","default":"Your all-in-one solution for a premium customer experience","section":"Version"},"siLogo":{"editor":"enum","options":["Auto","Horizontal · blue/white","Horizontal · light grey","Horizontal · blue","Horizontal · dark"],"default":"Auto","section":"Header"},"siLogoH":{"editor":"range","min":16,"max":64,"step":2,"unit":"px","default":30,"section":"Header"},"showMerchantLogo":{"editor":"boolean","default":true,"section":"Header"},"merchantLogoH":{"editor":"range","min":16,"max":56,"step":2,"unit":"px","default":26,"section":"Header"},"overlay":{"editor":"range","min":0.5,"max":1,"step":0.02,"default":0.9,"section":"Look"},"accent":{"editor":"color","default":"#6B73FF","options":["#6B73FF","#4652E6","#0F766E","#B45309"],"section":"Look"},"tileColor":{"editor":"color","default":"#1F5C47","options":["#1F5C47","#17294D","#7A1F2B","#1B1B1B"],"section":"Look"},"showMission":{"editor":"boolean","default":true,"section":"Sections"},"showMock":{"editor":"boolean","default":true,"section":"Sections"},"showPillars":{"editor":"boolean","default":true,"section":"Sections"},"showWhy":{"editor":"boolean","default":true,"section":"Sections"},"showTrust":{"editor":"boolean","default":true,"section":"Sections"},"showContact":{"editor":"boolean","default":true,"section":"Sections"},"planName":{"editor":"text","default":"Unlock Free Returns & Protection","section":"Checkout mock"},"price":{"editor":"text","default":"$1.76","section":"Checkout mock"},"perk":{"editor":"text","default":"Plus Earn $5 Off Your Next Order","section":"Checkout mock"},"repName":{"editor":"text","default":"Drew Shafer","section":"Contact"},"repEmail":{"editor":"text","default":"drew@shipinsure.io","section":"Contact"},"siUrl":{"editor":"text","default":"shipinsure.io","section":"Contact"},"$preview":{"width":1056,"height":816},"showProactive":{"editor":"boolean","default":true,"section":"Proactive"},"proLabel":{"editor":"text","default":"Proactive Resolutions without Claims","section":"Proactive"},"proHead":{"editor":"text","default":"Resolved before they ask.","section":"Proactive"},"proStat":{"editor":"text","default":"About one in three customers with a lost package never file a claim.","section":"Proactive"},"p1t":{"editor":"text","default":"It watches every shipment","section":"Proactive"},"p1l":{"editor":"text","default":"Carrier marks it lost, or no scan inside your window.","section":"Proactive"},"p2t":{"editor":"text","default":"It fixes it before they notice","section":"Proactive"},"p2l":{"editor":"text","default":"Reorders automatically and tells the customer a replacement is on the way.","section":"Proactive"},"p3t":{"editor":"text","default":"It sounds like your brand","section":"Proactive"},"p3l":{"editor":"text","default":"Customer messages use your macros and your wording.","section":"Proactive"},"p4t":{"editor":"text","default":"Your team skips the claim","section":"Proactive"},"p4l":{"editor":"text","default":"Resolve an order straight from your helpdesk with a toggle.","section":"Proactive"}}'>
 class Component extends DCLogic {
   renderVals() {
     var p = this.props;
@@ -136,6 +148,18 @@ class Component extends DCLogic {
     // Auto = white wordmark (the page is dark)
     var siLogo = p.siLogo ?? 'Auto';
     return {
+      showProactive: p.showProactive ?? true,
+      proLabel: p.proLabel ?? "Proactive Resolutions without Claims",
+      proHead: p.proHead ?? "Resolved before they ask.",
+      proStat: p.proStat ?? "About one in three customers with a lost package never file a claim.",
+      p1t: p.p1t ?? "It watches every shipment",
+      p1l: p.p1l ?? "Carrier marks it lost, or no scan inside your window.",
+      p2t: p.p2t ?? "It fixes it before they notice",
+      p2l: p.p2l ?? "Reorders automatically and tells the customer a replacement is on the way.",
+      p3t: p.p3t ?? "It sounds like your brand",
+      p3l: p.p3l ?? "Customer messages use your macros and your wording.",
+      p4t: p.p4t ?? "Your team skips the claim",
+      p4l: p.p4l ?? "Resolve an order straight from your helpdesk with a toggle.",
       siSrc: siLogo === 'Auto' ? siLogos['Horizontal · blue/white'] : (siLogos[siLogo] || siLogos['Horizontal · blue/white']),
       siLogoH: p.siLogoH ?? 30,
       showMerchantLogo: p.showMerchantLogo ?? true,

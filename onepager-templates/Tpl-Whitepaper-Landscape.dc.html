@@ -16,54 +16,55 @@ body{margin:0}
 <div style="width: 1056px; height: 816px; box-sizing: border-box; display: flex; background: #F4F4F9; color: #1E1E2E; font-family: 'Montserrat', system-ui, sans-serif; overflow: hidden; position: relative">
 
 <!-- FRONT: brand panel -->
-<aside style="position: relative; flex: none; width: 352px; background: {{panelColor}}; overflow: hidden">
-<img src="{{siSrc}}" alt="ShipInsure" style="position: absolute; left: 36px; top: 34px; display: block; height: {{siLogoH}}px; width: auto">
-<div style="position: absolute; left: 36px; top: 100px; width: 310px; font-size: 34px; line-height: 1.18; font-weight: 400; letter-spacing: -0.01em; color: #FFFFFF">{{headline}}</div>
+<!-- GROUP: Aside (front brand panel) -->
+<aside data-name="Aside" style="position: relative; flex: none; width: {{panelWidth}}px; background: {{panelColor}}; overflow: hidden">
+<img src="{{siSrc}}" alt="ShipInsure" style="position: absolute; left: {{asideInset}}px; top: 34px; display: block; height: {{siLogoH}}px; width: auto">
+<div style="position: absolute; left: {{asideInset}}px; top: {{headlineTop}}px; width: 310px; font-size: 34px; line-height: 1.18; font-weight: 400; letter-spacing: -0.01em; color: #FFFFFF">{{headline}}</div>
 <sc-if value="{{showPhone}}" hint-placeholder-val="{{ true }}">
 <img src="onepager-assets/dc/whitepaper-phone-cart.png" alt="" style="position: absolute; right: -34px; bottom: 0; height: 470px; width: auto; display: block; -webkit-mask-image: radial-gradient(ellipse 62% 66% at 52% 52%, #000 58%, transparent 100%); mask-image: radial-gradient(ellipse 62% 66% at 52% 52%, #000 58%, transparent 100%)">
 </sc-if>
 <sc-if value="{{showPill}}" hint-placeholder-val="{{ true }}">
-<div style="position: absolute; left: 28px; bottom: 210px; display: flex; align-items: center; gap: 12px; padding: 11px 16px; border-radius: 16px; background: rgba(255,255,255,0.62); -webkit-backdrop-filter: blur(14px) saturate(1.6); backdrop-filter: blur(14px) saturate(1.6); border: 1px solid rgba(255,255,255,0.7); box-shadow: inset 0 1px 0 rgba(255,255,255,0.8), 0 8px 22px rgba(10,10,40,0.28)">
+<div style="position: absolute; left: 16px; right: 16px; bottom: 210px; height: 58px; box-sizing: border-box; display: flex; align-items: center; gap: 8px; padding: 0 12px; border-radius: 16px; background: rgba(255,255,255,0.62); -webkit-backdrop-filter: blur(14px) saturate(1.6); backdrop-filter: blur(14px) saturate(1.6); border: 1px solid rgba(255,255,255,0.7); box-shadow: inset 0 1px 0 rgba(255,255,255,0.8), 0 8px 22px rgba(10,10,40,0.28)">
 <img src="{{lockSrc}}" alt="" style="flex: none; height: 34px; width: auto; display: block">
-<div style="display: flex; flex-direction: column; gap: 1px"><div style="font-size: 13px; font-weight: 700; color: #17152B">{{pillHeader}}</div><sc-if value="{{pillHasBody}}" hint-placeholder-val="{{ true }}"><div style="font-size: 9.5px; color: #4A4960">{{pillBody}}</div></sc-if></div>
-<div style="font-size: 13px; font-weight: 700; color: #17152B">$0.98</div>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 1px"><div style="font-size: {{pillSize}}px; font-weight: 700; color: #17152B; white-space: nowrap">{{pillHeader}}</div><sc-if value="{{pillHasBody}}" hint-placeholder-val="{{ true }}"><div style="font-size: {{pillBodySize}}px; color: #4A4960; white-space: nowrap">{{pillBody}}</div></sc-if></div>
+<div style="flex: none; font-size: 13px; font-weight: 700; color: #17152B; white-space: nowrap">$0.98</div>
 </div>
 </sc-if>
 <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 120px; background: linear-gradient(to top, {{panelColor}} 30%, rgba(23,41,77,0))"></div>
-<div style="position: absolute; left: 36px; bottom: 30px; display: flex; flex-direction: column; gap: 8px">
+<div style="position: absolute; left: {{asideInset}}px; bottom: 30px; display: flex; flex-direction: column; gap: 8px">
 <div style="font-size: 20px; line-height: 1.15; font-weight: 300; color: #FFFFFF">Keeping merchants<br>the <span style="font-weight: 800">hero</span></div>
 <div style="font-size: 12.5px; font-weight: 500; color: #C5C9FF">{{siUrl}}</div>
 </div>
 </aside>
 
 <!-- BACK + FRONT body -->
-<main style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 18px; padding: 30px 40px 24px">
+<main data-name="Main" style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: {{mainGap}}px; padding: {{mainPad}}">
 
 <sc-if value="{{showMission}}" hint-placeholder-val="{{ true }}">
-<section style="flex: none; display: flex; flex-direction: column; gap: 6px">
+<section data-name="Main · Mission" style="flex: none; display: flex; flex-direction: column; gap: {{missionGap}}px; margin-left: {{missionIndent}}px">
 <div style="font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: {{accent}}">Our mission</div>
 <div style="font-size: 20px; line-height: 1.25; font-weight: 500; color: #1E1E2E">At ShipInsure, we make the <span style="font-weight: 800; font-style: italic; color: #E5B00B">{{heroWord}}</span></div>
 <div style="font-size: 13px; line-height: 1.5; color: #4A4960">Merchants get value from shipping protection in different ways. We go further than ever before in tailoring our solutions to merchants and their customers…</div>
 </section>
 </sc-if>
 
-<div style="flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 24px; align-items: start">
+<div data-name="Main · Grid (Pillars + Why)" style="flex: 1; min-height: 0; display: grid; grid-template-columns: {{gridCols}}; align-items: {{gridAlign}}; position: static; flex-grow: 0.9; gap: {{gridGap}}px; width: {{gridWidthCss}}; margin-left: {{gridIndent}}px; margin-top: {{gridTop}}px">
 
 <sc-if value="{{showPillars}}" hint-placeholder-val="{{ true }}">
-<section style="display: flex; flex-direction: column; gap: 10px">
-<div style="background: #FFFFFF; border-radius: 18px; padding: 15px 18px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 6px 18px rgba(30,30,80,0.07)">
+<section data-name="Main · Pillars" style="display: flex; flex-direction: column; gap: {{pillarGap}}px">
+<div style="background: #FFFFFF; border-radius: 18px; padding: {{pillarPadY}}px {{pillarPadX}}px; display: flex; flex-direction: column; gap: 5px; box-shadow: 0 6px 18px rgba(30,30,80,0.07)">
 <div style="font-size: 16px; font-weight: 700; color: {{accent}}">Solves Order Issues</div>
 <div style="font-size: 12.5px; line-height: 1.45; color: #3A3A4E">Expanded claims reasons: return fraud, return to sender, didn’t reach carrier, manufacturing defect, etc.</div>
 </div>
-<div style="background: #FFFFFF; border-radius: 18px; padding: 15px 18px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 6px 18px rgba(30,30,80,0.07)">
+<div style="background: #FFFFFF; border-radius: 18px; padding: {{pillarPadY}}px {{pillarPadX}}px; display: flex; flex-direction: column; gap: 5px; box-shadow: 0 6px 18px rgba(30,30,80,0.07)">
 <div style="font-size: 16px; font-weight: 700; color: {{accent}}">Fully Customizable</div>
 <ul style="margin: 0; padding-left: 16px; display: flex; flex-direction: column; gap: 2px; font-size: 12.5px; line-height: 1.4; color: #3A3A4E"><li>Bespoke claims policies</li><li>Customized claims wizard</li><li>White labeling (subdomains, widget, emails, etc.)</li><li>Merchants set pricing and rev share</li></ul>
 </div>
-<div style="background: #FFFFFF; border-radius: 18px; padding: 15px 18px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 6px 18px rgba(30,30,80,0.07)">
+<div style="background: #FFFFFF; border-radius: 18px; padding: {{pillarPadY}}px {{pillarPadX}}px; display: flex; flex-direction: column; gap: 5px; box-shadow: 0 6px 18px rgba(30,30,80,0.07)">
 <div style="font-size: 16px; font-weight: 700; color: {{accent}}">Gain and Retain Customers</div>
 <div style="font-size: 12.5px; line-height: 1.45; color: #3A3A4E">Customers get an elevated post-purchase experience without migrating into another app.</div>
 </div>
-<div style="background: #FFFFFF; border-radius: 18px; padding: 15px 18px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 6px 18px rgba(30,30,80,0.07)">
+<div style="background: #FFFFFF; border-radius: 18px; padding: {{pillarPadY}}px {{pillarPadX}}px; display: flex; flex-direction: column; gap: 5px; box-shadow: 0 6px 18px rgba(30,30,80,0.07)">
 <div style="font-size: 16px; font-weight: 700; color: {{accent}}">Seamless Integrations</div>
 <div style="font-size: 12.5px; line-height: 1.45; color: #3A3A4E">Gorgias, Zendesk, ReCharge, Stay Ai, and the list goes on.</div>
 </div>
@@ -71,7 +72,7 @@ body{margin:0}
 </sc-if>
 
 <sc-if value="{{showWhy}}" hint-placeholder-val="{{ true }}">
-<section style="display: flex; flex-direction: column; gap: 14px">
+<section data-name="Main · Why Merchants Choose" style="display: flex; flex-direction: column; gap: {{whyGap}}px">
 <div style="font-size: 19px; line-height: 1.2; font-weight: 700; color: {{accent}}">Why Merchants Choose ShipInsure</div>
 <div style="display: flex; gap: 14px; align-items: flex-start">
 <div style="flex: none; width: 30px; height: 30px; border-radius: 999px; background: {{accent}}; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6v6.5h5"></path></svg></div>
@@ -98,8 +99,20 @@ body{margin:0}
 
 </div>
 
+<sc-if value="{{showProactive}}" hint-placeholder-val="{{ true }}">
+<section data-name="Main · Proactive Resolutions" style="flex: none; align-self: flex-start; width: {{proWidthCss}}; box-sizing: border-box; margin-left: {{proIndent}}px; margin-top: {{proTop}}px; display: flex; flex-direction: column; gap: 8px; padding: 11px 16px 12px; border-radius: 18px; background: linear-gradient(135deg, #17294D, #2B3B7E); color: #FFFFFF; box-shadow: 0 6px 18px rgba(30,30,80,0.18)">
+<div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px"><div style="flex: none; font-size: 9px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #A9AEFF">{{proLabel}}</div><div style="min-width: 0; font-size: 9px; font-style: italic; color: #DDE0FF; white-space: nowrap">{{proStat}}</div></div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 14px">
+<div style="display: flex; flex-direction: column; gap: 3px; min-width: 0"><div style="font-size: 11px; font-weight: 700; color: #FFFFFF">{{p1t}}</div><div style="font-size: 9.5px; line-height: 1.35; color: #C9CCE8">{{p1l}}</div></div>
+<div style="display: flex; flex-direction: column; gap: 3px; min-width: 0"><div style="font-size: 11px; font-weight: 700; color: #FFFFFF">{{p2t}}</div><div style="font-size: 9.5px; line-height: 1.35; color: #C9CCE8">{{p2l}}</div></div>
+<div style="display: flex; flex-direction: column; gap: 3px; min-width: 0"><div style="font-size: 11px; font-weight: 700; color: #FFFFFF">{{p3t}}</div><div style="font-size: 9.5px; line-height: 1.35; color: #C9CCE8">{{p3l}}</div></div>
+<div style="display: flex; flex-direction: column; gap: 3px; min-width: 0"><div style="font-size: 11px; font-weight: 700; color: #FFFFFF">{{p4t}}</div><div style="font-size: 9.5px; line-height: 1.35; color: #C9CCE8">{{p4l}}</div></div>
+</div>
+</section>
+</sc-if>
+
 <sc-if value="{{showContact}}" hint-placeholder-val="{{ true }}">
-<footer style="flex: none; padding-top: 10px; border-top: 1px solid #DCDCEA; display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 12px; color: #4A4960">
+<footer data-name="Main · Footer" style="flex: none; margin-left: {{footerIndent}}px; padding-top: {{footerPadTop}}px; border-top: 1px solid #DCDCEA; display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 12px; color: #4A4960">
 <div>Questions? Message&nbsp;<span style="font-weight: 700; color: #17152B">{{repName}}</span> · {{repEmail}}</div>
 <div style="font-weight: 700; color: {{accent}}">{{siUrl}}</div>
 </footer>
@@ -108,7 +121,7 @@ body{margin:0}
 </main>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"headline":{"editor":"text","default":"Shipping Solutions Designed for You","section":"Front"},"heroWord":{"editor":"text","default":"Merchant the Hero.","section":"Front"},"siLogo":{"editor":"enum","options":["Auto","Horizontal · blue/white","Horizontal · light grey","Horizontal · blue","Horizontal · dark"],"default":"Auto","section":"Header"},"siLogoH":{"editor":"range","min":16,"max":64,"step":2,"unit":"px","default":32,"section":"Header"},"showPhone":{"editor":"boolean","default":true,"section":"Imagery"},"showPill":{"editor":"boolean","default":true,"section":"Imagery"},"panelColor":{"editor":"color","default":"#17294D","options":["#17294D","#15123B","#0E2A5C","#1B1B1B"],"section":"Look"},"accent":{"editor":"color","default":"#6B73FF","options":["#6B73FF","#4652E6","#0F766E","#B45309"],"section":"Look"},"showMission":{"editor":"boolean","default":true,"section":"Sections"},"showPillars":{"editor":"boolean","default":true,"section":"Sections"},"showWhy":{"editor":"boolean","default":true,"section":"Sections"},"showContact":{"editor":"boolean","default":true,"section":"Sections"},"repName":{"editor":"text","default":"Drew Shafer","section":"Contact"},"repEmail":{"editor":"text","default":"drew@shipinsure.io","section":"Contact"},"siUrl":{"editor":"text","default":"shipinsure.io","section":"Contact"},"$preview":{"width":1056,"height":816},"widgetText":{"editor":"enum","options":["Header Only","Header + Body"],"default":"Header + Body","section":"Widget"},"coverage":{"editor":"enum","options":["Package Protection","Protection + Returns","Protection + Cashback","Protection + STL","Protection + Quality Guarantee","Package Protection + Satisfaction Guarantee","Package Protection + Contribution","Package Protection + Carbon"],"default":"Package Protection","section":"Widget"},"headerOverride":{"editor":"text","default":"","section":"Widget"},"bodyOverride":{"editor":"text","default":"","section":"Widget"},"lockImage":{"editor":"text","default":"","section":"Widget"}}'>
+<script type="text/x-dc" data-dc-script data-props="{&quot;headline&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Shipping Solutions Designed for You&quot;,&quot;section&quot;:&quot;Front&quot;},&quot;heroWord&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Merchant the Hero.&quot;,&quot;section&quot;:&quot;Front&quot;},&quot;siLogo&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Auto&quot;,&quot;Horizontal · blue/white&quot;,&quot;Horizontal · light grey&quot;,&quot;Horizontal · blue&quot;,&quot;Horizontal · dark&quot;],&quot;default&quot;:&quot;Auto&quot;,&quot;section&quot;:&quot;Header&quot;},&quot;siLogoH&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;min&quot;:16,&quot;max&quot;:64,&quot;step&quot;:2,&quot;unit&quot;:&quot;px&quot;,&quot;default&quot;:32,&quot;section&quot;:&quot;Header&quot;},&quot;showPhone&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;section&quot;:&quot;Imagery&quot;},&quot;showPill&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;section&quot;:&quot;Imagery&quot;},&quot;panelColor&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#17294D&quot;,&quot;options&quot;:[&quot;#17294D&quot;,&quot;#15123B&quot;,&quot;#0E2A5C&quot;,&quot;#1B1B1B&quot;],&quot;section&quot;:&quot;Look&quot;},&quot;accent&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#6B73FF&quot;,&quot;options&quot;:[&quot;#6B73FF&quot;,&quot;#4652E6&quot;,&quot;#0F766E&quot;,&quot;#B45309&quot;],&quot;section&quot;:&quot;Look&quot;},&quot;showMission&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;section&quot;:&quot;Sections&quot;},&quot;showPillars&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;section&quot;:&quot;Sections&quot;},&quot;showWhy&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;section&quot;:&quot;Sections&quot;},&quot;showContact&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;section&quot;:&quot;Sections&quot;},&quot;repName&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Drew Shafer&quot;,&quot;section&quot;:&quot;Contact&quot;},&quot;repEmail&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;drew@shipinsure.io&quot;,&quot;section&quot;:&quot;Contact&quot;},&quot;siUrl&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;shipinsure.io&quot;,&quot;section&quot;:&quot;Contact&quot;},&quot;$preview&quot;:{&quot;width&quot;:1056,&quot;height&quot;:816},&quot;widgetText&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Header Only&quot;,&quot;Header + Body&quot;],&quot;default&quot;:&quot;Header Only&quot;,&quot;section&quot;:&quot;Widget&quot;},&quot;coverage&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Package Protection&quot;,&quot;Protection + Returns&quot;,&quot;Protection + Cashback&quot;,&quot;Protection + STL&quot;,&quot;Protection + Quality Guarantee&quot;,&quot;Package Protection + Satisfaction Guarantee&quot;,&quot;Package Protection + Contribution&quot;,&quot;Package Protection + Carbon&quot;],&quot;default&quot;:&quot;Package Protection&quot;,&quot;section&quot;:&quot;Widget&quot;},&quot;headerOverride&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;&quot;,&quot;section&quot;:&quot;Widget&quot;},&quot;bodyOverride&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;&quot;,&quot;section&quot;:&quot;Widget&quot;},&quot;lockImage&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;&quot;,&quot;section&quot;:&quot;Widget&quot;},&quot;showProactive&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;section&quot;:&quot;Proactive&quot;},&quot;proLabel&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Proactive Resolutions without Claims&quot;,&quot;section&quot;:&quot;Proactive&quot;},&quot;proHead&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Resolved before they ask.&quot;,&quot;section&quot;:&quot;Proactive&quot;},&quot;proStat&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;About one in three customers with a lost package never file a claim.&quot;,&quot;section&quot;:&quot;Proactive&quot;},&quot;p1t&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Watch every shipment&quot;,&quot;section&quot;:&quot;Proactive&quot;},&quot;p1l&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Carrier marks it lost, or no scan inside your window.&quot;,&quot;section&quot;:&quot;Proactive&quot;},&quot;p2t&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Fix it before they notice&quot;,&quot;section&quot;:&quot;Proactive&quot;},&quot;p2l&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Reorders automatically and tells the customer a replacement is on the way.&quot;,&quot;section&quot;:&quot;Proactive&quot;},&quot;p3t&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;It sounds like your brand&quot;,&quot;section&quot;:&quot;Proactive&quot;},&quot;p3l&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Customer messages use your macros and your wording.&quot;,&quot;section&quot;:&quot;Proactive&quot;},&quot;p4t&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Completely skip the claim&quot;,&quot;section&quot;:&quot;Proactive&quot;},&quot;p4l&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Resolve an order straight from your helpdesk with a toggle.&quot;,&quot;section&quot;:&quot;Proactive&quot;},&quot;panelWidth&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;min&quot;:300,&quot;max&quot;:480,&quot;step&quot;:1,&quot;unit&quot;:&quot;px&quot;,&quot;default&quot;:381,&quot;section&quot;:&quot;Aside&quot;},&quot;asideInset&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;min&quot;:12,&quot;max&quot;:80,&quot;step&quot;:1,&quot;unit&quot;:&quot;px&quot;,&quot;default&quot;:36,&quot;section&quot;:&quot;Aside&quot;},&quot;headlineTop&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;min&quot;:60,&quot;max&quot;:220,&quot;step&quot;:1,&quot;unit&quot;:&quot;px&quot;,&quot;default&quot;:100,&quot;section&quot;:&quot;Aside&quot;},&quot;mainTop&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;min&quot;:0,&quot;max&quot;:80,&quot;step&quot;:1,&quot;unit&quot;:&quot;px&quot;,&quot;default&quot;:26,&quot;section&quot;:&quot;Main&quot;},&quot;mainRight&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;min&quot;:0,&quot;max&quot;:80,&quot;step&quot;:1,&quot;unit&quot;:&quot;px&quot;,&quot;default&quot;:40,&quot;section&quot;:&quot;Main&quot;},&quot;mainBottom&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;min&quot;:0,&quot;max&quot;:60,&quot;step&quot;:1,&quot;unit&quot;:&quot;px&quot;,&quot;default&quot;:22,&quot;section&quot;:&quot;Main&quot;},&quot;mainLeft&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;min&quot;:0,&quot;max&quot;:80,&quot;step&quot;:1,&quot;unit&quot;:&quot;px&quot;,&quot;default&quot;:40,&quot;section&quot;:&quot;Main&quot;},&quot;mainGap&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;min&quot;:0,&quot;max&quot;:40,&quot;step&quot;:1,&quot;unit&quot;:&quot;px&quot;,&quot;default&quot;:14,&quot;section&quot;:&quot;Main&quot;},&quot;missionGap&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;min&quot;:0,&quot;max&quot;:20,&quot;step&quot;:1,&quot;unit&quot;:&quot;px&quot;,&quot;default&quot;:6,&quot;section&quot;:&quot;Main · Mission&quot;},&quot;missionIndent&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;min&quot;:-40,&quot;max&quot;:60,&quot;step&quot;:1,&quot;unit&quot;:&quot;px&quot;,&quot;default&quot;:0,&quot;section&quot;:&quot;Main · Mission&quot;},&quot;gridWidth&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;min&quot;:0,&quot;max&quot;:976,&quot;step&quot;:2,&quot;unit&quot;:&quot;px&quot;,&quot;default&quot;:594,&quot;section&quot;:&quot;Main · Grid&quot;},&quot;gridGap&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;min&quot;:0,&quot;max&quot;:48,&quot;step&quot;:1,&quot;unit&quot;:&quot;px&quot;,&quot;default&quot;:10,&quot;section&quot;:&quot;Main · Grid&quot;},&quot;gridIndent&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;min&quot;:-40,&quot;max&quot;:60,&quot;step&quot;:1,&quot;unit&quot;:&quot;px&quot;,&quot;default&quot;:0,&quot;section&quot;:&quot;Main · Grid&quot;},&quot;gridTop&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;min&quot;:-20,&quot;max&quot;:60,&quot;step&quot;:1,&quot;unit&quot;:&quot;px&quot;,&quot;default&quot;:0,&quot;section&quot;:&quot;Main · Grid&quot;},&quot;gridCols&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Equal&quot;,&quot;Wide left&quot;,&quot;Wide right&quot;],&quot;default&quot;:&quot;Equal&quot;,&quot;section&quot;:&quot;Main · Grid&quot;},&quot;gridAlign&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Top&quot;,&quot;Center&quot;,&quot;Bottom&quot;,&quot;Stretch&quot;],&quot;default&quot;:&quot;Top&quot;,&quot;section&quot;:&quot;Main · Grid&quot;},&quot;pillarGap&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;min&quot;:0,&quot;max&quot;:30,&quot;step&quot;:1,&quot;unit&quot;:&quot;px&quot;,&quot;default&quot;:8,&quot;section&quot;:&quot;Main · Pillars&quot;},&quot;pillarPadY&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;min&quot;:4,&quot;max&quot;:28,&quot;step&quot;:1,&quot;unit&quot;:&quot;px&quot;,&quot;default&quot;:11,&quot;section&quot;:&quot;Main · Pillars&quot;},&quot;pillarPadX&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;min&quot;:8,&quot;max&quot;:36,&quot;step&quot;:1,&quot;unit&quot;:&quot;px&quot;,&quot;default&quot;:18,&quot;section&quot;:&quot;Main · Pillars&quot;},&quot;whyGap&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;min&quot;:0,&quot;max&quot;:30,&quot;step&quot;:1,&quot;unit&quot;:&quot;px&quot;,&quot;default&quot;:9,&quot;section&quot;:&quot;Main · Why Merchants Choose&quot;},&quot;proWidth&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;min&quot;:0,&quot;max&quot;:976,&quot;step&quot;:2,&quot;unit&quot;:&quot;px&quot;,&quot;default&quot;:0,&quot;section&quot;:&quot;Main · Proactive Resolutions&quot;},&quot;proIndent&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;min&quot;:-40,&quot;max&quot;:60,&quot;step&quot;:1,&quot;unit&quot;:&quot;px&quot;,&quot;default&quot;:0,&quot;section&quot;:&quot;Main · Proactive Resolutions&quot;},&quot;proTop&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;min&quot;:-20,&quot;max&quot;:40,&quot;step&quot;:1,&quot;unit&quot;:&quot;px&quot;,&quot;default&quot;:0,&quot;section&quot;:&quot;Main · Proactive Resolutions&quot;},&quot;footerIndent&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;min&quot;:-40,&quot;max&quot;:60,&quot;step&quot;:1,&quot;unit&quot;:&quot;px&quot;,&quot;default&quot;:0,&quot;section&quot;:&quot;Main · Footer&quot;},&quot;footerPadTop&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;min&quot;:0,&quot;max&quot;:30,&quot;step&quot;:1,&quot;unit&quot;:&quot;px&quot;,&quot;default&quot;:10,&quot;section&quot;:&quot;Main · Footer&quot;}}">
 class Component extends DCLogic {
   renderVals() {
     var p = this.props;
@@ -121,7 +134,7 @@ class Component extends DCLogic {
     // Auto = white wordmark (the front panel is dark)
     var siLogo = p.siLogo ?? 'Auto';
     var HO = {
-      'Package Protection': ['Loss, Damage, Theft'],
+      'Package Protection': ['Loss, Damage, Theft Protection'],
       'Protection + Returns': ['Package Protection + Free Returns'],
       'Protection + Cashback': ['Package Protection + $5 Cashback'],
       'Protection + STL': ['Skip The Line + Package Protection'],
@@ -141,12 +154,40 @@ class Component extends DCLogic {
       'Package Protection + Carbon': ['Sustainable Checkout', 'Protect Your Order & The Planet']
     };
     var cov = p.coverage ?? 'Package Protection';
-    var hasBody = (p.widgetText ?? 'Header + Body') === 'Header + Body';
+    var hasBody = (p.widgetText ?? 'Header Only') === 'Header + Body';
     var t = (hasBody ? HB : HO)[cov] || (hasBody ? HB : HO)['Package Protection'];
     var hOv = (p.headerOverride || '').trim(), bOv = (p.bodyOverride || '').trim();
+    var n = function (v, d) { return (v === undefined || v === null || v === '') ? d : Number(v); };
+    var pw = n(p.panelWidth, 381);
+    var colMap = { 'Equal': 'minmax(0, 1fr) minmax(0, 1fr)', 'Wide left': 'minmax(0, 1.25fr) minmax(0, 1fr)', 'Wide right': 'minmax(0, 1fr) minmax(0, 1.25fr)' };
+    var alMap = { 'Top': 'flex-start', 'Center': 'center', 'Bottom': 'flex-end', 'Stretch': 'stretch' };
+    var gw = n(p.gridWidth, 594), prw = n(p.proWidth, 0);
+    var pillAvail = (pw - 156) * 10;
     return {
+      panelWidth: pw, asideInset: n(p.asideInset, 36), headlineTop: n(p.headlineTop, 100),
+      mainPad: n(p.mainTop, 26) + 'px ' + n(p.mainRight, 40) + 'px ' + n(p.mainBottom, 22) + 'px ' + n(p.mainLeft, 40) + 'px',
+      mainGap: n(p.mainGap, 14), missionGap: n(p.missionGap, 6), missionIndent: n(p.missionIndent, 0),
+      gridCols: colMap[p.gridCols ?? 'Equal'] || colMap['Equal'], gridAlign: alMap[p.gridAlign ?? 'Top'] || 'flex-start',
+      gridWidthCss: gw > 0 ? gw + 'px' : 'auto', gridGap: n(p.gridGap, 10), gridIndent: n(p.gridIndent, 0), gridTop: n(p.gridTop, 0),
+      pillarGap: n(p.pillarGap, 8), pillarPadY: n(p.pillarPadY, 11), pillarPadX: n(p.pillarPadX, 18), whyGap: n(p.whyGap, 9),
+      proWidthCss: prw > 0 ? prw + 'px' : 'auto', proIndent: n(p.proIndent, 0), proTop: n(p.proTop, 0),
+      footerIndent: n(p.footerIndent, 0), footerPadTop: n(p.footerPadTop, 10),
+      showProactive: p.showProactive ?? true,
+      proLabel: p.proLabel ?? "Proactive Resolutions without Claims",
+      proHead: p.proHead ?? "Resolved before they ask.",
+      proStat: p.proStat ?? "About one in three customers with a lost package never file a claim.",
+      p1t: p.p1t ?? "It watches every shipment",
+      p1l: p.p1l ?? "Carrier marks it lost, or no scan inside your window.",
+      p2t: p.p2t ?? "It fixes it before they notice",
+      p2l: p.p2l ?? "Reorders automatically and tells the customer a replacement is on the way.",
+      p3t: p.p3t ?? "It sounds like your brand",
+      p3l: p.p3l ?? "Customer messages use your macros and your wording.",
+      p4t: p.p4t ?? "Your team skips the claim",
+      p4l: p.p4l ?? "Resolve an order straight from your helpdesk with a toggle.",
       lockSrc: (p.lockImage || '').trim() || 'onepager-assets/dc/whitepaper-lock.png',
       pillHeader: hOv || t[0],
+      pillSize: Math.max(7, Math.min(13, Math.floor(pillAvail / ((hOv || t[0]).length * 0.62)) / 10)),
+      pillBodySize: Math.max(7, Math.min(9.5, Math.floor(pillAvail / (((bOv || t[1] || ' ')).length * 0.58)) / 10)),
       pillHasBody: hasBody,
       pillBody: bOv || t[1] || '',
       siSrc: siLogo === 'Auto' ? siLogos['Horizontal · blue/white'] : (siLogos[siLogo] || siLogos['Horizontal · blue/white']),

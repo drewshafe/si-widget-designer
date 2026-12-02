@@ -1,6 +1,6 @@
 {
  "source": "Post-Meeting One-Pager",
- "synced": "2026-12-02T18:51:14+00:00",
+ "synced": "2026-12-02T22:59:55+00:00",
  "groups": [
   "Meeting recap",
   "One-sheeters",
@@ -184,7 +184,16 @@
    "group": "Topic pages",
    "w": 1056,
    "h": 816,
-   "hash": "35631eed46a3",
+   "hash": "38b784d77f7f",
+   "added": "2026-12-02"
+  },
+  {
+   "id": "Tpl-Whitepaper-V2-Landscape",
+   "label": "Whitepaper, front + back v2, no pillars",
+   "group": "Topic pages",
+   "w": 1056,
+   "h": 816,
+   "hash": "95a9640e5f56",
    "added": "2026-12-02"
   },
   {
@@ -193,7 +202,7 @@
    "group": "Topic pages",
    "w": 1056,
    "h": 816,
-   "hash": "a5c1e87f0b32",
+   "hash": "36b04c936f10",
    "added": "2026-12-02"
   },
   {
