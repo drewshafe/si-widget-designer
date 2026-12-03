@@ -985,7 +985,7 @@
   async function dealData() {
     const d = { src: {} };
     const f = window.SIsb ? SIsb.getActiveFolder() : null;
-    if (f) { d.folderId = f.id; d.merchant = f.name || ''; d.logo = f.logo || ''; d.src.merchant = 'Brand Folder'; }
+    if (f) { d.folderId = f.id; d.merchant = f.name || ''; d.logo = f.logo || ''; d.kitLogo = f.logo || ''; d.src.merchant = 'Brand Folder'; }
     try { user = window.SIsb ? await SIsb.currentUser() : null; } catch (e) { user = null; }
     if (user) { d.repEmail = user.email || ''; d.repName = nameOf(user); d.src.rep = 'your sign-in'; }
     if (f && user) {
@@ -996,6 +996,13 @@
         const c = okHex(br.accent) ? br.accent : okHex(br.accent2) ? br.accent2 : '';
         if (c) { d.brandAccent = c.trim().toUpperCase(); d.src.accent = 'brand color'; }
         if (!d.logo && m && m.logo_path) d.logo = m.logo_path;
+        if (m && m.logo_path) d.kitLogo = m.logo_path;
+      } catch (e) {}
+      // Brand kit's Custom SI lock (merchants.brand.lock), for templates with a checkout tile image.
+      try {
+        const r = await (await SIsb.client()).from('merchants').select('brand').eq('id', f.id).single();
+        const lock = r && !r.error && r.data && r.data.brand && r.data.brand.lock;
+        if (typeof lock === 'string' && lock) d.kitLock = lock;
       } catch (e) {}
       try {
         const cfgs = (await SIsb.listConfigs()).filter(c => c.merchant_ref === f.id).sort((a, b) => (Date.parse(b.updated_at) || 0) - (Date.parse(a.updated_at) || 0));
@@ -1017,6 +1024,8 @@
     fill('merchant', d.merchant); fill('repName', d.repName); fill('repEmail', d.repEmail);
     if (d.logo && (force || !S.logo)) S.logo = d.logo;
     if (d.folderId) S.folderId = d.folderId;
+    // The folder's saved images, always current (not a draft edit): the main logo and the Custom SI lock.
+    if (d.folderId || force) S.kit = { logo: d.kitLogo || '', lock: d.kitLock || '' };
     S.brandAccent = d.brandAccent || (force ? '' : S.brandAccent);
     if (S.brandAccent && (force || !S.accentSet)) S.accent = S.brandAccent;
     if (d.bands && d.bands.length) {
@@ -1226,6 +1235,11 @@
     Object.keys(d.props).forEach(k => { if (k[0] !== '$') p[k] = d.props[k].default; });
     Object.keys(DEAL_PROPS).forEach(k => { if (k in d.props && S[DEAL_PROPS[k]]) p[k] = S[DEAL_PROPS[k]]; });
     if ('accent' in d.props && okHex(S.accent)) p.accent = S.accent;
+    // Checkout tile (merchant overview): the folder's Custom SI lock and main logo, blank when not saved.
+    // tileImage is the rep's manual override and is never auto-filled; the rep's own Tweaks below still win.
+    const kit = S.kit || {};
+    if ('tileLockUrl' in d.props) p.tileLockUrl = kit.lock || '';
+    if ('tileLogoUrl' in d.props) p.tileLogoUrl = kit.logo || '';
     const rp = roiProps(); Object.keys(rp).forEach(k => { if (k in d.props) p[k] = rp[k]; });
     Object.keys(st.props).forEach(k => { if (k in d.props) p[k] = st.props[k]; });
     return p;
@@ -2565,12 +2579,12 @@
         if (el.dataset.roi) return;
         if (el.hasAttribute('data-dcp')) {
           const k = el.getAttribute('data-dcp'), P = d.props[k];
-          if (P && P.editor === 'text' && !DEAL_PROPS[k] && !/link$/i.test(k)) add('p:' + k, p[k], 'field', dcLabel(k));
+          if (P && P.editor === 'text' && !DEAL_PROPS[k] && !/link$|url$|^tileImage$/i.test(k)) add('p:' + k, p[k], 'field', dcLabel(k));
         } else add('t:' + el.getAttribute('data-dct'), el.textContent, /\[[^\]]+\]/.test(el.textContent) ? 'placeholder' : 'copy');
       });
       Object.keys(d.props).forEach(k => {
         const P = d.props[k];
-        if (k[0] !== '$' && P.editor === 'text' && !DEAL_PROPS[k] && !/link$|^upfront/i.test(k) && p[k] != null) add('p:' + k, p[k], 'field', dcLabel(k));
+        if (k[0] !== '$' && P.editor === 'text' && !DEAL_PROPS[k] && !/link$|url$|^upfront|^tileImage$/i.test(k) && p[k] != null) add('p:' + k, p[k], 'field', dcLabel(k));
       });
     } else {
       page.querySelectorAll('[contenteditable][data-g][data-k]').forEach(el => add('c:' + el.dataset.g + '|' + el.dataset.k, el.textContent || el.dataset.ph, el.textContent.trim() ? 'copy' : 'placeholder'));
