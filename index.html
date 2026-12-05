@@ -6286,7 +6286,7 @@ Return ONLY JSON — no markdown, no code fences:
                 ${st.hideLearn ? '' : `<div class="co-f"><span>‘Learn more’ color</span><div class="co-swatch" data-cocol="${id}|lmColor">${_coColorTiles(b, 'lmColor')}</div></div>`}
                 <label class="co-f"><span>Default state</span><select onchange="coSetV('${id}','state',this.value)">${Object.keys(CO_STATES).map(k => opt(k, st.state || 'checked', CO_STATES[k])).join('')}</select></label>
                 <label class="co-sw"><input type="checkbox" ${st.afterRemove ? 'checked' : ''} onchange="coSetV('${id}','afterRemove',this.checked); coRender();"><i></i><span>Show only after the line item is removed</span></label>
-                <div class="co-note">${st.afterRemove ? 'The cart line item comes first. Whenever the shopper clicks its Remove, this widget appears (unchecked) so they can add protection back; checking it puts the line back and hides the widget again. Hidden on merchant links (the line is in the order); the SI Interactive Demo clicks through it.' + (_coHasRemove() ? '' : ' <b>Needs a Remove:</b> switch on Show ‘Remove’ link on the ShipInsure Cart Line Item, or use a mockup whose line has one.') : 'Checkout behavior: ShipInsure Checkbox always appears.'}</div>`;
+                <div class="co-note">${st.afterRemove ? (st.state === 'unchecked' ? 'Default state is Unchecked, so the order starts without the line item: this widget shows (unchecked) first. Checking it adds the line and hides the widget; Remove brings it back.' : 'The cart line item comes first. Whenever the shopper clicks its Remove, this widget appears (unchecked) so they can add protection back; checking it puts the line back and hides the widget again. Hidden on merchant links (the line is in the order); the SI Interactive Demo clicks through it.') + (_coHasRemove() ? '' : ' <b>Needs a Remove:</b> switch on Show ‘Remove’ link on the ShipInsure Cart Line Item, or use a mockup whose line has one.') : 'Checkout behavior: ShipInsure Checkbox always appears.'}</div>`;
             return `<div class="co-seth"><span>${_escHtml(b.name)}</span></div>
                 <div class="co-meta">${_escHtml(CO_PAGES[f.page])} · <code>${_escHtml(_coUsing(b, f.slot))}</code></div>
                 ${fields}
@@ -6708,8 +6708,9 @@ Return ONLY JSON — no markdown, no code fences:
         }
         // The widget set to show only when the line item isn't in the order: hidden where shoppers look (merchant
         // links, the demo) while the line is there, shown whenever it's gone (Remove, or skipped in the cart), every
-        // time; the editor always shows it.
-        const _coPPWaits = b => !!(b && b.type === 'si-pp' && (b.set || {}).afterRemove && _mkReadOnly && !(DF.on && !DF.prot));
+        // time; the editor always shows it. Default state Unchecked: the line isn't in the order to begin with,
+        // so the widget shows (unchecked) from the start.
+        const _coPPWaits = b => !!(b && b.type === 'si-pp' && (b.set || {}).afterRemove && _mkReadOnly && (DF.on ? DF.prot : b.on !== false));
         const _coLook = st => JSON.stringify(Object.assign({}, st, { afterRemove: undefined }));   // how it looks (not when it shows)
         function _coOrigShown(b, s) {
             if (!b.orig || s.id !== b.orig.slot) return false;
@@ -7775,9 +7776,20 @@ Return ONLY JSON — no markdown, no code fences:
             }
             _dfBuild();
             if (!DF.steps.length) { document.getElementById('dfStage').innerHTML = '<div class="df-empty">No cart or checkout designs in this link yet.</div>'; _dfPost(); return; }
+            _dfStartProt();
             // Page pixels (button boxes, the ShipInsure line's extent): load them, then repaint.
             DF.steps.forEach(s => { if (s.k === 'mk') _mkPageCanvas(s.pg).then(_dfPaintSoon, () => {}); });
             _dfShow(DF.want != null ? DF.want : 0);
+        }
+        // Where protection starts: a demo that opens on a checkout whose ShipInsure checkbox defaults to Unchecked
+        // starts without it (the widget unchecked, no line item); otherwise it starts in the order.
+        function _dfStartProt() {
+            const s = DF.steps[0], d = s && s.ck && s.k === 'mk' && (DF.ex[s.e] || {}).design;
+            DF.prot = true;
+            if (!d) return;
+            _applyDesignObj(d);
+            const pp = _mk.co && _coPP('checkout');
+            if (pp && (pp.set || {}).state === 'unchecked') DF.prot = false;
         }
         // The ⓘ's lightbox, in the style of where it was tapped: the cart widget's card on a cart, the
         // Checkout Extension's modal on a checkout (as the real store shows them).
