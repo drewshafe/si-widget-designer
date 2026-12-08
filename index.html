@@ -748,6 +748,9 @@
         .co-top .co-sw { margin: 0 0 0 auto; }
         .co-band { background: #fff4e8; color: #8a4b12; border-bottom: 1px solid #f0d9c0; padding: 7px 12px; font-size: 0.76em; }
         .co-band.theme { background: #eef3fb; color: #24467a; border-bottom-color: #d4e0f3; }
+        .co-band.steps { background: #f3f6fb; color: #33415c; border-bottom-color: #e0e6f0; }
+        .co-band.steps b { font-weight: 650; }
+        .co-top select.co-lay { font-weight: 500; }
         .co-add.dis { display: block; color: #a8a8a8; cursor: not-allowed; padding: 3px 6px 3px 29px; }
         .co-add.dis em { font-style: normal; font-size: 0.86em; border: 1px solid #d4d4d4; border-radius: 8px; padding: 0 5px; margin-left: 4px; }
         .co-slot.plusx.empty:not(.dyn) .co-add.dis { display: none; }
@@ -6073,7 +6076,19 @@ Return ONLY JSON — no markdown, no code fences:
             return Object.assign({ id: _mkId('cb'), type, name: (CO_TYPES[type] || {}).name || 'App block', set, on: true }, extra || {});
         }
 
-        function coPage(p) { if (!CO_PAGES[p]) return; _coGet().page = p; _coSel = null; _coMenu = null; coRender(); }
+        function coPage(p) {
+            const [pg, st] = String(p).split(':'); if (!CO_PAGES[pg]) return;
+            const co = _coGet(); co.page = pg; if (st && CO_STEPS[st]) co.step = st;
+            _coSel = null; _coMenu = null; coRender();
+        }
+        // One-page or three-page checkout ('' = as the mockup shows).
+        function coLayout(v) { const co = _coEnsure(); if (v) co.layout = v; else delete co.layout; _coSel = null; _coMenu = null; coRender(); }
+        // The step the Checkout Editor shows ('' on a one-page checkout or another page).
+        function _coViewStep(page) {
+            if (page !== 'checkout' || !_coThree()) return '';
+            const co = _coGet(); if (CO_STEPS[co.step]) return co.step;
+            return _coSteps()[0] || 'info';
+        }
         function coSel(id) { _coSel = _coSel === id ? null : id; _coMenu = null; coRender(); }
         function coAddMenu(slotId) { _coMenu = _coMenu === slotId ? null : slotId; coRender(); }
         const _coUsed = page => new Set(_coSlots(page).flatMap(x => x.blocks.map(b => b.type)));
@@ -6109,7 +6124,8 @@ Return ONLY JSON — no markdown, no code fences:
             const ty = CO_TYPES[b.type];
             const plusx = _coBlocked(page), th = ty && ty.theme;
             const off = !plusx && !th && _mk.co && _mk.pages.length && !_coPlaced.has(b.id);
-            return `<div class="co-it blk${_coSel === b.id ? ' sel' : ''}${off ? ' nomk' : ''}${plusx ? ' plusx' : ''}" draggable="true" data-blk="${b.id}" onclick="coSel('${b.id}')" title="${plusx ? 'Plus only: checkout blocks need Shopify Plus. Move it to Thank you / Order status or remove it. ' : off ? 'Not shown in this mockup: it has no matching spot (see Mockup sections). ' : ''}Drag to move">` +
+            const sid = (_coFind(b.id) || {}).slot, stp = page === 'checkout' && sid && CO_STEP3[sid.id], noPg = off && stp && _coSteps().length && !_coSteps().includes(stp);
+            return `<div class="co-it blk${_coSel === b.id ? ' sel' : ''}${off ? ' nomk' : ''}${plusx ? ' plusx' : ''}" draggable="true" data-blk="${b.id}" onclick="coSel('${b.id}')" title="${plusx ? 'Plus only: checkout blocks need Shopify Plus. Move it to Thank you / Order status or remove it. ' : noPg ? `Not shown in this mockup: it's on the ${CO_STEPS[stp]} step, and the mockup has no ${CO_STEPS[stp]} page. ` : off ? 'Not shown in this mockup: it has no matching spot (see Mockup sections). ' : ''}Drag to move">` +
                 `<i>${ty ? ty.icon : '⧉'}</i><span>${_escHtml(b.name)}</span>` +
                 `<button type="button" class="co-x" title="Remove block" onclick="event.stopPropagation();coRemove('${b.id}')">✕</button></div>`;
         }
@@ -6125,9 +6141,17 @@ Return ONLY JSON — no markdown, no code fences:
                     : `<button type="button" class="co-add" onclick="coAddMenu('${s.id}')" title="${_escHtml(_coTargets(s))}">⊕ Add block</button>${menu}`) + '</div>';
         }
         function _coNodeHtml(n, page) {
-            if (n.k === 'slot') return _coSlotHtml(n, page);
-            if (n.k === 'fix') return `<div class="co-it fix"><i>${n.icon || '▢'}</i><span>${_escHtml(n.name)}</span></div>`;
+            const vs = _coViewStep(page);
+            if (n.k === 'slot') return vs && CO_STEP3[n.id] && CO_STEP3[n.id] !== vs ? '' : _coSlotHtml(n, page);
+            if (n.k === 'fix') {
+                // On the first two steps the action button is Continue to shipping / to payment.
+                const go = vs && vs !== 'payment' && n.name === 'Pay now';
+                if (vs && !go && CO_FIX3[n.name] && CO_FIX3[n.name] !== vs) return '';
+                const nm = go ? 'Continue to ' + (vs === 'info' ? 'shipping' : 'payment') : vs === 'info' && n.name === 'Delivery address' ? 'Shipping address' : n.name;
+                return `<div class="co-it fix"><i>${n.icon || '▢'}</i><span>${_escHtml(nm)}</span></div>`;
+            }
             const kids = n.kids.map(c => _coNodeHtml(c, page)).join('');
+            if (vs && !kids) return '';
             return n.k === 'sec' ? `<div class="co-sec"><div class="co-sh">${_escHtml(n.name)}</div>${kids}</div>`
                 : `<div class="co-sub"><div class="co-it subh"><i>▾</i><span>${_escHtml(n.name)}</span></div><div class="co-subk">${kids}</div></div>`;
         }
@@ -6307,7 +6331,7 @@ Return ONLY JSON — no markdown, no code fences:
                 ${types.map(card).join('')}`;
         }
         function coAddHome(type) {
-            const co = _coGet(), home = (CO_HOME[type] || {})[co.page];
+            const co = _coGet(), st = type === 'si-pp' ? _coViewStep(co.page) : '', home = st ? CO_HOME3[st] : (CO_HOME[type] || {})[co.page];
             const slot = _coSlots(co.page).find(s => s.id === home) || _coSlots(co.page).find(s => _coAllowed({ type }, s, co.page));
             if (slot) coAdd(slot.id, type);
         }
@@ -6361,7 +6385,7 @@ Return ONLY JSON — no markdown, no code fences:
         // block closes its gap. Nothing is painted over the mockup's pixels: each column is
         // re-laid as strips of the original image. Only a stored configuration (_mk.co) changes
         // the page, so old saves and untouched mockups render exactly as before. ──
-        const CO_AV = 5;   // anchor detection version: older pg.coA is found again (hand tags kept)
+        const CO_AV = 6;   // anchor detection version: older pg.coA is found again (hand tags kept)
         const CO_ANCH = {
             express:    { l: 'Express checkout', re: /^express checkout$/i, main: 1 },
             contact:    { l: 'Contact', re: /^contact( information)?$/i, main: 1 },
@@ -6381,6 +6405,15 @@ Return ONLY JSON — no markdown, no code fences:
             item1:      { l: 'First line item', calc: 1 }
         };
         const CO_MAIN = ['express', 'contact', 'delivery', 'shipmethod', 'payment', 'remember', 'billing', 'paynow'];
+        // Shopify's three-page checkout (Cart › Information › Shipping › Payment): each step is its own page, with
+        // the order summary, header and footer on all three. The Main slots each belong to one step.
+        const CO_STEPS = { info: 'Information', shipping: 'Shipping', payment: 'Payment' };
+        const CO_STEP3 = { 'main.top': 'info', contact: 'info', 'addr.before': 'info', 'addr.after': 'info', 'ship.before': 'shipping', 'ship.after': 'shipping', 'pay.before': 'payment', 'pay.after': 'payment', act: 'payment', 'act.end': 'payment' };
+        const CO_FIX3 = { 'Express checkout': 'info', Contact: 'info', 'Delivery address': 'info', 'Shipping method': 'shipping', 'Shipping option list': 'shipping', 'Payment option': 'payment', 'Remember me': 'payment', 'Pay now': 'payment' };
+        // A step page's own spots: the form ends at its Continue button (Continue to shipping / to payment).
+        const CO_AT3 = { 'addr.after': [['top', 'paynow']], 'ship.after': [['top', 'paynow']], 'ship.before': [['top', 'paynow']] };
+        // Where ShipInsure's widget goes by default on each step.
+        const CO_HOME3 = { info: 'addr.after', shipping: 'ship.after', payment: 'pay.after' };
         const CO_SUMK = ['summary', 'discount', 'subtotal', 'shipping', 'total'];
         // Where each slot sits: [edge, anchor] tried in order. top = the gap above the anchor,
         // below = the gap under it (and under a heading's small subtitle line).
@@ -6407,11 +6440,14 @@ Return ONLY JSON — no markdown, no code fences:
         // Section anchors from the page's own text (the same text that's editable), plus hand tags.
         function _coAnchors(pg) {
             if (pg.coA && pg.coA.v === CO_AV) return pg.coA;
-            const A = { v: CO_AV }, T = pg.texts.filter(t => !t.add), crumbs = _coCrumbs(T);
+            const A = { v: CO_AV }, T = pg.texts.filter(t => !t.add), crumbs = _coCrumbs(T), rev = _coReview(T);
             const cy = t => t.y + t.h / 2, rowRight = t => T.some(u => u !== t && u.x > t.x + t.w && Math.abs(cy(u) - cy(t)) < Math.max(t.h, u.h) * 0.7);
+            const step = _coStepOf(T, crumbs);
+            if (step) { A.step = step; A.crumbs = crumbs.size > 0; }
+            if (rev.size) { const R = [...rev]; A.review = { x: Math.min(...R.map(t => t.x)), y: Math.min(...R.map(t => t.y)), w: Math.max(...R.map(t => t.x + t.w)) - Math.min(...R.map(t => t.x)), h: Math.max(...R.map(t => t.y + t.h)) - Math.min(...R.map(t => t.y)) }; }
             Object.keys(CO_ANCH).forEach(key => {
                 const d = CO_ANCH[key]; if (d.region || d.calc) return;
-                const c = T.filter(t => !crumbs.has(t) && d.re.test(_coClean(t.o)));
+                const c = T.filter(t => !crumbs.has(t) && !rev.has(t) && d.re.test(_coClean(t.o)));
                 // A heading in the main column: the first one. A summary row (Subtotal, Shipping, Total): the
                 // one with its amount beside it.
                 const m = (d.main ? c.sort((a, b) => a.y - b.y) : c.sort((a, b) => (rowRight(b) - rowRight(a)) || (a.y - b.y)))[0];
@@ -6441,7 +6477,34 @@ Return ONLY JSON — no markdown, no code fences:
             const cy = t => t.y + t.h / 2;
             return new Set(st.filter(t => st.filter(u => u !== t && Math.abs(cy(u) - cy(t)) < Math.max(t.h, u.h) * 0.7).length >= 1));
         }
-        const _coIsCheckout = A => CO_MAIN.filter(k => A[k]).length >= 2 || ['payment', 'paynow'].some(k => A[k] && A[k].hand);
+        // A step page's review box (Contact / Ship to / Method, each with a Change link): its labels aren't sections.
+        function _coReview(T) {
+            const cy = t => t.y + t.h / 2, row = (a, b) => Math.abs(cy(a) - cy(b)) < Math.max(a.h, b.h) * 0.7;
+            const ch = T.filter(t => /^change$/i.test(_coClean(t.o)));
+            if (!ch.length) return new Set();
+            return new Set(T.filter(t => ch.some(c => c === t || (row(c, t) && t.x + t.w < c.x))));
+        }
+        // Which step of a three-page checkout this page shows ('' for a one-page checkout): its Continue / Return
+        // buttons say it outright; otherwise the breadcrumb's current step, the one that isn't a link (darkest).
+        function _coStepOf(T, crumbs) {
+            const L = T.map(t => _coClean(t.o).toLowerCase()), has = re => L.some(x => re.test(x));
+            if (has(/^continue to (shipping|delivery)( method)?$/) || has(/^return to cart$/)) return 'info';
+            if (has(/^continue to payment( method)?$/) || has(/^return to (customer )?information$/)) return 'shipping';
+            if (has(/^return to (shipping|delivery)( method)?$/)) return 'payment';
+            const cr = [...crumbs].filter(t => /^(information|shipping|delivery|payment)$/i.test(_coClean(t.o)));
+            if (cr.length < 2) return '';
+            const lum = c => { const m = /^#?([0-9a-f]{6})$/i.exec(String(c || '')); if (!m) return 0.5; const n = parseInt(m[1], 16); return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255; };
+            const r = cr.map(t => ({ t, v: lum(t.c) - (t.fw >= 600 ? 0.2 : 0) })).sort((a, b) => a.v - b.v);
+            if (r[1].v - r[0].v < 0.12) return has(/^(pay now|complete order|place order)$/) ? 'payment' : '';
+            const w = _coClean(r[0].t.o).toLowerCase();
+            return w === 'information' ? 'info' : w === 'payment' ? 'payment' : 'shipping';
+        }
+        const _coIsCheckout = A => CO_MAIN.filter(k => A[k]).length >= 2 || ['payment', 'paynow'].some(k => A[k] && A[k].hand) || (!!A.step && CO_MAIN.some(k => A[k]));
+        // A Main slot that belongs to another step than the page shows.
+        const _coOffStep = (A, slotId) => !!(A && A.step && CO_STEP3[slotId] && CO_STEP3[slotId] !== A.step);
+        // The mockup is a three-page checkout (some page is one of its steps), or the rep chose that layout.
+        const _coSteps = () => _mk.pages.map(pg => _coAnchors(pg).step).filter(Boolean);
+        const _coThree = () => { const l = _coGet().layout; return l === 'three' || (l !== 'one' && _coSteps().length > 0); };
         function _coScale(pg) {
             const s = pg.texts.filter(t => !t.add && t.sz >= 6 && t.sz <= 80).map(t => t.sz).sort((a, b) => a - b);
             return s.length ? Math.max(0.6, Math.min(4, s[Math.floor(s.length / 2)] / 14)) : 1;
@@ -6689,7 +6752,8 @@ Return ONLY JSON — no markdown, no code fences:
 
         // Where a slot is on this page: { y, col } or null when the mockup doesn't show that spot.
         function _coSlotAt(pg, A, cols, slotId, cv) {
-            for (const [edge, key] of (CO_AT[slotId] || [])) {
+            if (_coOffStep(A, slotId)) return null;
+            for (const [edge, key] of (CO_AT[slotId] || []).concat(A.step ? CO_AT3[slotId] || [] : [])) {
                 const a = A[key]; if (!a) continue;
                 const col = _coColAt(cols, a.x + Math.min(a.w, 40) / 2);
                 const b = a.box || a;
@@ -6985,7 +7049,7 @@ Return ONLY JSON — no markdown, no code fences:
                 const A = _coAnchors(pg), ck = _coIsCheckout(A);
                 const keys = Object.keys(CO_ANCH).filter(k => A[k] || !CO_ANCH[k].region);
                 if (!ck && !keys.some(k => A[k])) return `<div class="co-pgrow"><b>${_escHtml(pg.name || 'Page ' + (pi + 1))}</b> <span class="co-mut">not a checkout page</span></div>`;
-                return `<div class="co-pgrow"><b>${_escHtml(pg.name || 'Page ' + (pi + 1))}</b>${ck ? '' : ' <span class="co-mut">(tag Payment or Pay now to use it as checkout)</span>'}<div class="co-chips">` +
+                return `<div class="co-pgrow"><b>${_escHtml(pg.name || 'Page ' + (pi + 1))}</b>${A.step ? ` <span class="co-mut">three-page checkout, ${CO_STEPS[A.step]} step</span>` : ''}${ck ? '' : ' <span class="co-mut">(tag Payment or Pay now to use it as checkout)</span>'}<div class="co-chips">` +
                     keys.map(k => A[k] ? `<span class="co-chip on${A[k].hand ? ' hand' : ''}" title="${A[k].hand ? 'Tagged by hand' : 'Found in the mockup'}">${_escHtml(CO_ANCH[k].l)}${A[k].hand ? ` <button type="button" onclick="coTagClear(${pi},'${k}')" title="Remove this tag">✕</button>` : ''}</span>` : `<span class="co-chip">${_escHtml(CO_ANCH[k].l)}</span>`).join('') + '</div></div>';
             }).join('');
             const tag = _coTagAt ? `<div class="co-tagbox"><b>What did you mark on “${_escHtml((_mk.pages[_coTagAt.p] || {}).name || '')}”?</b>
@@ -7110,18 +7174,29 @@ Return ONLY JSON — no markdown, no code fences:
                 <div class="mk2-row"><button type="button" onclick="coImportOutline()">Rebuild tree</button></div>
                 ${_coImportMsg ? `<div class="co-mut" style="margin-top:6px;">${_escHtml(_coImportMsg)}</div>` : ''}</details>`;
         }
+        // Three-page checkout: which mockup page shows each step, and what this step holds.
+        function _coStepsBand(vs) {
+            const at = {};
+            _mk.pages.forEach((pg, i) => { const st = _coAnchors(pg).step; if (st && !at[st]) at[st] = pg.name || 'Page ' + (i + 1); });
+            const what = { info: 'Contact and shipping address, then Continue to shipping.', shipping: 'Shipping method, then Continue to payment.', payment: 'Payment, billing address and Pay now.' };
+            return `<b>Three-page checkout</b> · Cart › ${Object.keys(CO_STEPS).map(k => k === vs ? `<b>${CO_STEPS[k]}</b>` : CO_STEPS[k]).join(' › ')}. ${what[vs]} The order summary, header and footer are on every step.` +
+                (_mk.pages.length ? ` <span class="co-mut">${Object.keys(CO_STEPS).map(k => `${CO_STEPS[k]}: ${at[k] ? _escHtml(at[k]) : 'not in the mockup'}`).join(' · ')}</span>` : '');
+        }
         function coRender() {
             const el = document.getElementById('coEditor'); if (!el) return;
             if (_mkReadOnly) { el.innerHTML = ''; return; }
             if (_coDrag) return;   // never rebuild under a drag
             if (el.contains(document.activeElement) && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName) && document.activeElement.type !== 'checkbox') return;
-            const co = _coGet(), page = CO_PAGES[co.page] ? co.page : 'checkout';
+            const co = _coGet(), page = CO_PAGES[co.page] ? co.page : 'checkout', three = _coThree(), vs = _coViewStep(page);
+            const ckOpts = three ? Object.keys(CO_STEPS).map(k => `<option value="checkout:${k}"${page === 'checkout' && vs === k ? ' selected' : ''}>Checkout · ${CO_STEPS[k]}</option>`).join('') : `<option value="checkout"${page === 'checkout' ? ' selected' : ''}>${CO_PAGES.checkout}</option>`;
             el.innerHTML = `<details class="co-ed"${_coOpen ? ' open' : ''} ontoggle="_coOpen=this.open"><summary>Checkout Editor <span>matches Shopify Admin → Settings → Checkout → Customize</span></summary>
                 <div class="co-top"><select onchange="coPage(this.value)" aria-label="Page">
-                    <optgroup label="Checkout Editor">${['checkout', 'thankyou', 'orderstatus'].map(p => `<option value="${p}"${p === page ? ' selected' : ''}>${CO_PAGES[p]}</option>`).join('')}</optgroup>
+                    <optgroup label="Checkout Editor">${ckOpts}${['thankyou', 'orderstatus'].map(p => `<option value="${p}"${p === page ? ' selected' : ''}>${CO_PAGES[p]}</option>`).join('')}</optgroup>
                     <optgroup label="Theme editor"><option value="cart"${page === 'cart' ? ' selected' : ''}>${CO_PAGES.cart}</option></optgroup></select>
+                    ${page === 'checkout' ? `<select class="co-lay" onchange="coLayout(this.value)" aria-label="Checkout layout" title="Shopify Admin › Settings › Checkout › Customize › Checkout layout">${[['', `Layout: as the mockup (${_coSteps().length ? 'three-page' : 'one-page'})`], ['one', 'One-page checkout'], ['three', 'Three-page checkout']].map(([v, l]) => `<option value="${v}"${(co.layout || '') === v ? ' selected' : ''}>${l}</option>`).join('')}</select>` : ''}
                     <label class="co-sw" title="Checkout page blocks (Information, Shipping, Payment, Order summary) need Shopify Plus. Thank you and Order status don't."><input type="checkbox" ${co.plus !== false ? 'checked' : ''} onchange="coPlus(this.checked)"><i></i><span>Shopify Plus</span></label></div>
                 ${page === 'cart' ? '<div class="co-band theme">Theme editor: app embed / app block. Not controlled by the Checkout Editor.</div>' : _coBlocked(page) ? '<div class="co-band">Not on Shopify Plus: checkout page blocks are Plus only. The mockup shows the checkout as designed.</div>' : ''}
+                ${vs ? `<div class="co-band steps">${_coStepsBand(vs)}</div>` : ''}
                 <div class="co-cols"><div class="co-tree" data-page="${page}">${_coTree(page).map(n => _coNodeHtml(n, page)).join('')}</div>
                 <div class="co-set">${_coSetHtml(co)}</div></div>
                 <div class="co-foot">${_coBrandHtml(co)}${_coSectionsHtml()}${_coImportHtml(page)}</div></details>`;
