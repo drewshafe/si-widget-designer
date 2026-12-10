@@ -8658,7 +8658,7 @@ Return ONLY JSON — no markdown, no code fences:
         function _ilbKitImgs(k, photos) {
             k = k || {}; const out = [];
             const add = (u, l) => { u = typeof u === 'string' ? u.trim() : ''; if (u && !out.some(x => x.u === u)) out.push({ u, l }); };
-            add(k.banner, 'Banner'); add(k.lifestyle, 'Lifestyle photo'); add(k.hero, 'Hero');
+            add(k.banner, 'Banner'); add(k.lifestyle, 'Lifestyle 1'); (Array.isArray(k.lifestyles) ? k.lifestyles : []).forEach((u, i) => add(u, 'Lifestyle ' + (i + 2))); add(k.hero, 'Hero');
             (Array.isArray(photos) ? photos : []).forEach((p, i) => { if (p) add(p.u, p.l || 'Photo ' + (i + 1)); });
             return out;
         }

@@ -501,6 +501,7 @@
   function kitBanSlots() {
     if (!kit || !KIT_BANS) return [];
     const out = KIT_BANS.filter(([k]) => kit[k]).map(([k, label]) => ({ k, label, src: kit[k] }));
+    (Array.isArray(kit.lifestyles) ? kit.lifestyles : []).forEach((u, i) => { if (u && !out.some(x => x.src === u)) out.push({ k: 'ls:' + (i + 2), label: 'Lifestyle ' + (i + 2), src: u }); });
     (Array.isArray(kit.photos) ? kit.photos : []).forEach((p, i) => { if (p && p.u && !out.some(x => x.src === p.u)) out.push({ k: 'photo:' + i, label: 'Photo library: ' + (p.l || 'Photo ' + (i + 1)), src: p.u }); });
     return out;
   }
