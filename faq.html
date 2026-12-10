@@ -509,9 +509,25 @@
   ['fHead', 'fBody'].forEach(id => { $(id).innerHTML = FONTS.map(f => `<option>${f}</option>`).join(''); });
 
   // ── Persistence: draft in this browser, #d= share link, merchant folder saves ──
+  // The working draft is kept per merchant folder (si_faq_draft:<folder id>), so one merchant's FAQ
+  // (its scanned questions, store name, policies) never shows up as the starting point for another.
+  // si_faq_draft (no folder) is the draft from before; it only opens with no merchant picked, or for
+  // the merchant it was made for.
   const DRAFT = 'si_faq_draft';
+  const draftKey = id => id ? DRAFT + ':' + id : DRAFT;
+  let _draftFor = '';   // folder id the open draft belongs to ('' = none)
+  function readDraft(a) {
+    try {
+      const own = JSON.parse(localStorage.getItem(draftKey(a && a.id)) || 'null');
+      if (own || !a) return own;
+      const old = JSON.parse(localStorage.getItem(DRAFT) || 'null');
+      const nm = v => String(v || '').trim().toLowerCase();
+      return old && nm((old.f || {}).store || (old.merchant || {}).store) === nm(a.name) ? old : null;
+    } catch (e) { return null; }
+  }
   let _saveT = 0;
-  function save() { if (VIEW) return; clearTimeout(_saveT); _saveT = setTimeout(() => { try { localStorage.setItem(DRAFT, JSON.stringify(S)); } catch (e) {} }, 300); }
+  function save() { if (VIEW) return; clearTimeout(_saveT); _saveT = setTimeout(saveNow, 300); }
+  function saveNow() { clearTimeout(_saveT); try { localStorage.setItem(draftKey(_draftFor), JSON.stringify(S)); } catch (e) {} }
   function adopt(d) {
     const n = Object.assign(clone(DEFAULTS), d || {});
     n.f = Object.assign(clone(DEFAULTS.f), (d || {}).f || {});
@@ -533,7 +549,7 @@
     const m = location.hash.match(/[#&]d=([^&]+)/);
     let d = null;
     if (m) { try { d = dec(m[1]); } catch (e) {} }
-    if (!d && !VIEW) { try { d = JSON.parse(localStorage.getItem(DRAFT) || 'null'); } catch (e) {} }
+    if (!d && !VIEW) { const a = window.SIsb && SIsb.getActiveFolder(); _draftFor = (a && a.id) || ''; d = readDraft(a); }
     S = adopt(d);
     const q = new URLSearchParams(location.search);
     if (q.get('store') && !S.f.store) S.f.store = q.get('store');
@@ -822,13 +838,24 @@
     const hex = v => /^#?[0-9a-f]{6}$/i.test(String(v || '').trim()) ? '#' + String(v).trim().replace('#', '') : '';
     return { name: m.name || '', logo: m.logo_path || b.logoUrl || cb.logoUrl || '', accent: hex(b.accent || cb.accentHex), font: b.hdrFont || b.font || cb.hdrFont || cb.font || '', domain: m.domain || '' };
   }
+  // getMerchant leaves out the store URL and the Brand kit, so read them here.
+  async function folderExtra(id) {
+    try { const c = await SIsb.client(); const r = await c.from('merchants').select('domain, brand').eq('id', id).single(); return (r && r.data) || {}; }
+    catch (e) { return {}; }
+  }
   async function folderSync() {
     const a = !VIEW && window.SIsb && SIsb.getActiveFolder();
     $('brandBtn').hidden = !a;
+    // Another merchant picked: keep this draft under its own folder and open that merchant's (or a fresh one).
+    if (!VIEW && (a ? a.id : '') !== _draftFor && (a || _draftFor)) {
+      saveNow();
+      _draftFor = a ? a.id : '';
+      S = adopt(readDraft(a)); open.clear(); render();
+    }
     if (!a) return;
     $('brandBtn').textContent = '📁 Use ' + a.name + ' branding';
     try {
-      const m = await SIsb.getMerchant(a.id), f = folderBrand(m || {});
+      const [m, x] = await Promise.all([SIsb.getMerchant(a.id), folderExtra(a.id)]), f = folderBrand(Object.assign({}, m || {}, { domain: x.domain || '' }));
       let changed = false;
       if (!S.f.store && f.name) { S.f.store = f.name; changed = true; }
       if (!S.faqUrl && f.domain) { S.faqUrl = 'https://' + String(f.domain).replace(/^https?:\/\//, '').replace(/\/.*$/, '') + '/pages/faq'; changed = true; }
@@ -852,6 +879,34 @@
     // sb.js gets the kind here until its own list has it).
     if (Array.isArray(SIsb.ASSET_KINDS) && SIsb.ASSET_KINDS.indexOf('faq') < 0) SIsb.ASSET_KINDS.push('faq');
     SIsb.onActiveFolder(folderSync); folderSync();
+  }
+  // Merchant Folders → FAQs → 🎨 Customize FAQ + policies opens this tab with ?kit=1: the active merchant's
+  // draft, its Brand kit logo and colors, then a scan of its FAQ, shipping and returns pages from the store URL.
+  async function kitCustomize() {
+    const a = window.SIsb && SIsb.getActiveFolder();
+    if (!a) { scanSay('Pick the merchant in the folder bar first.', true); return; }
+    await folderSync();
+    try {
+      const [m, x] = await Promise.all([SIsb.getMerchant(a.id), folderExtra(a.id)]);
+      const f = folderBrand(Object.assign({}, m || {}, { domain: x.domain || '' })), col = ((x.brand || {}).colors) || {};
+      const hex = v => /^#?[0-9a-f]{6}$/i.test(String(v || '').trim()) ? '#' + String(v).trim().replace('#', '') : '';
+      const accent = hex(col.primary) || hex(col.accent) || f.accent;
+      if (f.name) S.f.store = f.name;
+      if (f.logo) S.logo = f.logo;
+      if (accent) S.style.cAccent = accent;
+      if (f.font && FONTS.includes(f.font)) S.style.fHead = f.font;
+      S.pages.auto = true;
+      const host = String(f.domain || '').replace(/^https?:\/\//i, '').replace(/\/.*$/, '');
+      if (host && (!S.faqUrl || !S.faqUrl.includes(host))) S.faqUrl = 'https://' + host + '/pages/faq';
+      render();
+      if (!S.faqUrl) { scanSay('Add ' + a.name + '’s store URL to its folder (✎ Edit folder), or paste the FAQ link here, then 🔍 Scan.', true); return; }
+      scan();
+    } catch (e) { scanSay('Couldn’t load ' + a.name + '’s Brand kit: ' + (e.message || e), true); }
+  }
+  if (!VIEW && new URLSearchParams(location.search).get('kit') === '1') {
+    const q = new URLSearchParams(location.search); q.delete('kit');
+    history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash);
+    kitCustomize();
   }
   if (!VIEW && window.SIFolderBar) SIFolderBar.mount({
     kind: 'faq', tool: 'FAQ', before: $('app'),

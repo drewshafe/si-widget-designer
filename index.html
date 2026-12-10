@@ -4609,7 +4609,7 @@ Return ONLY JSON — no markdown, no code fences:
             const token = (localStorage.getItem('si_figma_token') || '').trim();
             link = (link || (document.getElementById('mkFigmaUrl') || {}).value || '').trim();
             if (!token) { const row = document.getElementById('mkFigmaRow'); if (row && row.style.display !== 'block') mkFigmaToggle(); mkFigmaToken(); if (link) document.getElementById('mkFigmaUrl').value = link; _mkStatus('Paste your Figma personal access token (read access to file content), then Import.', 'error'); return; }
-            try { _mkAdopt(await _mkFromFigma(link, token), 'Figma'); }
+            try { return await _mkAdopt(await _mkFromFigma(link, token), 'Figma'); }
             catch (e) { _mkStatus('Figma import failed: ' + e.message, 'error'); }
         }
         async function _mkFromFigma(link, token) {
@@ -4704,18 +4704,35 @@ Return ONLY JSON — no markdown, no code fences:
         async function mkFromFolder(i) {
             const r = _mkFolderRows[i]; if (!r) return;
             document.getElementById('mkFolderPick').innerHTML = '';
-            try {
-                if (r.source === 'link') {
-                    if (/figma\.com\//i.test(r.doc_url || '')) return mkImportFigma(r.doc_url);
-                    let blob;
-                    try { blob = await (await fetch(r.doc_url)).blob(); }
-                    catch (e) { throw new Error('that link can’t be read from here. Download the file and use Upload'); }
-                    return mkImportBlob(blob, r.title || 'Mockup');
-                }
-                _mkStatus(`Downloading ${r.title || 'the file'}…`, 'info');
-                const blob = await (await fetch(await SIsb.docLink(r.file_path, 600))).blob();
-                return mkImportBlob(blob, (r.file_path || '').split('/').pop() || r.title || 'Mockup');
-            } catch (e) { _mkStatus('Import failed: ' + e.message, 'error'); }
+            try { await _mkImportRow(r); } catch (e) { _mkStatus('Import failed: ' + e.message, 'error'); }
+        }
+        // One folder mockup (upload or link) → a merchant view. Resolves once its text is found.
+        async function _mkImportRow(r) {
+            if (r.source === 'link') {
+                if (/figma\.com\//i.test(r.doc_url || '')) return mkImportFigma(r.doc_url);
+                let blob;
+                try { blob = await (await fetch(r.doc_url)).blob(); }
+                catch (e) { throw new Error('that link can’t be read from here. Download the file and use Upload'); }
+                return mkImportBlob(blob, r.title || 'Mockup');
+            }
+            _mkStatus(`Downloading ${r.title || 'the file'}…`, 'info');
+            const blob = await (await fetch(await SIsb.docLink(r.file_path, 600))).blob();
+            return mkImportBlob(blob, r.title || (r.file_path || '').split('/').pop() || 'Mockup');
+        }
+        // Merchant Folders → Checkout Experience → 🎨 Customize Mockup(s): ?mockups=<asset ids>, one view each,
+        // imported one after another (each finishes finding its text before the next comes in).
+        async function mkImportFolderIds(ids) {
+            const a = window.SIsb && SIsb.getActiveFolder();
+            if (!a) { _mkStatus('Pick the merchant in the folder bar at the top first.', 'error'); return; }
+            let rows;
+            try { rows = (await SIsb.listAssets(a.id, 'checkout')).filter(r => (r.source === 'upload' || r.source === 'link') && ids.includes(r.id)); }
+            catch (e) { _mkStatus('Couldn’t open the folder. Sign in from the folder bar first. (' + e.message + ')', 'error'); return; }
+            rows.sort((x, y) => ids.indexOf(x.id) - ids.indexOf(y.id));
+            if (!rows.length) { _mkStatus(`Those mockups aren’t in ${a.name}’s Checkout Experience folder.`, 'error'); return; }
+            const failed = [];
+            for (const r of rows) { try { await _mkImportRow(r); } catch (e) { failed.push((r.title || 'Mockup') + ': ' + e.message); } }
+            if (failed.length) _mkStatus('Not imported: ' + failed.join(' · '), 'error');
+            else if (rows.length > 1) showToast(`${rows.length} mockups loaded, one merchant view each`);
         }
 
         // Several files picked at once: one mockup, a page for each (screenshots of one checkout, say).
@@ -4738,7 +4755,7 @@ Return ONLY JSON — no markdown, no code fences:
                 if (/pdf/i.test(blob.type) || /\.pdf$/i.test(name)) pages = await _mkFromPdf(await blob.arrayBuffer());
                 else if (/^image\//i.test(blob.type) || /\.(png|jpe?g|gif|webp)$/i.test(name)) pages = [await _mkFromImage(await _mkBlobUrl(blob), 'Page 1')];
                 else throw new Error('use a PDF or an image (PNG / JPG)');
-                _mkAdopt(pages, String(name).replace(/\.[^.]+$/, ''));
+                return _mkAdopt(pages, String(name).replace(/\.[^.]+$/, ''));
             } catch (e) { _mkStatus('Import failed: ' + e.message, 'error'); }
         }
         function _mkAdopt(pages, src) {
@@ -4774,7 +4791,7 @@ Return ONLY JSON — no markdown, no code fences:
                 renderMerchantChips();
             }
             _mkPersistImages();
-            if (flat.length) (async () => { for (const i of flat) await mkFindText(i); })();
+            return flat.length ? (async () => { for (const i of flat) { try { await mkFindText(i); } catch (e) {} } })() : Promise.resolve();
         }
 
         // Page images go to public storage once signed in, so links + folder saves stay small.
@@ -8865,6 +8882,16 @@ Return ONLY JSON — no markdown, no code fences:
                 // The short link is the merchant-facing preview (same page as 🔗 Copy Link).
                 shortLink: id => location.origin + location.pathname + '?view=merchant&asset=' + encodeURIComponent(id)
             });
+            // Opened from Merchant Folders: 🎨 Customize Mockup(s) (?mockups=) or Info Lightboxes → 🎨 Customize
+            // from Brand kit (?lightbox=kit: a new lightbox, which the canvas fills from the active merchant's kit).
+            const q = new URLSearchParams(location.search), mkIds = (q.get('mockups') || '').split(',').filter(x => /^[0-9a-f-]{36}$/i.test(x));
+            const lbKit = q.get('lightbox') === 'kit';
+            if (mkIds.length || lbKit) {   // once: a reload doesn't import again
+                q.delete('mockups'); q.delete('lightbox');
+                history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash);
+            }
+            if (mkIds.length) mkImportFolderIds(mkIds);
+            if (lbKit) { _lightbox = null; _lightboxSrc = ''; ilbRender(); ilbDesign(); }
         });
     </script>
 </body>
