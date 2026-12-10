@@ -718,6 +718,9 @@
         .co-imgs { display: flex; flex-wrap: wrap; gap: 6px; }
         .co-imgs button { width: 58px; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px; border: 2px solid #e3e3e3; border-radius: 8px; background: #fff; cursor: pointer; font: 600 9.5px/1.15 inherit; color: #4a4a4a; text-align: center; }
         .co-imgs button.on { border-color: #005bd3; }
+        .co-link { display: flex; gap: 6px; margin-top: 6px; }
+        .co-link input { flex: 1; min-width: 0; font: 11px ui-monospace, Menlo, monospace; color: #4a4a4a; background: #f7f7f7; border: 1px solid #e3e3e3; border-radius: 6px; padding: 4px 6px; }
+        .co-link button { font: 600 11px inherit; padding: 4px 10px; border: 1px solid #c9c9c9; border-radius: 6px; background: #fff; cursor: pointer; white-space: nowrap; }
         .co-imgs button i { width: 44px; height: 44px; border-radius: 6px; background: #f3f3f3 center / contain no-repeat; display: flex; align-items: center; justify-content: center; font-style: normal; font-size: 18px; }
         .co-l-p { font-weight: 500; white-space: nowrap; }
         .co-tile { position: absolute; overflow: hidden; pointer-events: none; }
@@ -889,6 +892,7 @@
 <script src="https://drewshafe.github.io/si-roi-calculator/sb.js"></script>
 <script src="https://drewshafe.github.io/si-rep-hub/folder-bar.js"></script>
 <script src="https://drewshafe.github.io/si-rep-hub/brand-kit.js"></script>
+<script src="lock-builder.js"></script>
 <script src="https://drewshafe.github.io/si-roi-calculator/portal-templates.js"></script>
 <script src="lightbox.js"></script>
 </head>
@@ -6219,15 +6223,63 @@ Return ONLY JSON — no markdown, no code fences:
             return null;
         }
         function _coImgTiles(b) {
-            const st = b.set || {}, pp = _coPP(_coGet().page), kit = _coKitLoad(), cur = st.img || '';
+            const st = b.set || {}, pp = _coPP(_coGet().page), kit = _coKitLoad(), cur = st.img || '', w = b.type === 'si-pp';
             const opts = [{ u: '', l: 'ShipInsure lock', src: 'si-lock.png' }];
-            if (pp && pp.set.img) opts.push({ u: pp.set.img, l: 'Widget image' });
-            if (kit) (window.SIBrand ? SIBrand.SLOTS : []).filter(x => !['banner', 'lifestyle', 'product'].includes(x.k) && kit[x.k]).forEach(x => opts.push({ u: kit[x.k], l: x.label }));
-            if (cur && !opts.some(o => o.u === cur)) opts.push({ u: cur, l: 'Uploaded' });
-            const tile = o => `<button type="button" class="${o.u === cur ? 'on' : ''}" title="${_escHtml(o.l)}" onclick="coLineImg('${b.id}', ${_escHtml(JSON.stringify(o.u))})"><i style="background-image:url('${_escHtml(String(o.src || o.u).replace(/['()\\\s]/g, encodeURIComponent))}')"></i>${_escHtml(o.l)}</button>`;
+            if (!w && pp && pp.set.img) opts.push({ u: pp.set.img, l: 'Widget image' });
+            // The widget's image is a square: the Custom SI lock first, then the folder's other logos.
+            const slots = (window.SIBrand ? SIBrand.SLOTS : []).filter(x => !['banner', 'lifestyle', 'product'].includes(x.k));
+            if (kit) (w ? slots.filter(x => x.k === 'lock').concat(slots.filter(x => x.k !== 'lock')) : slots).filter(x => kit[x.k]).forEach(x => { if (!opts.some(o => o.u === kit[x.k])) opts.push({ u: kit[x.k], l: x.label }); });
+            if (cur && !opts.some(o => o.u === cur)) opts.push({ u: cur, l: /^data:/.test(cur) ? 'Uploaded' : 'Link' });
+            const pick = w ? 'coPPImg' : 'coLineImg';
+            const tile = o => `<button type="button" class="${o.u === cur ? 'on' : ''}" title="${_escHtml(o.l)}" onclick="${pick}('${b.id}', ${_escHtml(JSON.stringify(o.u))})"><i style="background-image:url('${_escHtml(String(o.src || o.u).replace(/['()\\\s]/g, encodeURIComponent))}')"></i>${_escHtml(o.l)}</button>`;
             const a = window.SIsb && SIsb.getActiveFolder && SIsb.getActiveFolder();
-            return opts.map(tile).join('') + `<button type="button" title="Upload an image" onclick="document.getElementById('coImgUp-${b.id}').click()"><i>⬆</i>Upload</button>` +
+            const build = w && window.SILockBuilder && !(kit && kit.lock) ? `<button type="button" title="Put the merchant's logo in the ShipInsure lock" onclick="coBuildLock('${b.id}')"><i>🔒</i>Build lock</button>` : '';
+            return opts.map(tile).join('') + build + `<button type="button" title="Upload an image" onclick="document.getElementById('coImgUp-${b.id}').click()"><i>⬆</i>Upload</button>` +
                 (!a ? '<small style="flex-basis:100%">Pick a merchant folder (bar above) to use its brand kit.</small>' : (_coKit.busy ? '<small style="flex-basis:100%">Loading the brand kit…</small>' : ''));
+        }
+        // The widget image as a link to paste into Shopify's checkout editor (URL for widget image).
+        const CO_LOCK_URL = 'https://drewshafe.github.io/si-widget-designer/si-lock.png';
+        function _coImgLink(b) {
+            const u = (b.set || {}).img || '';
+            if (/^data:/.test(u)) return `<div class="co-link"><input readonly value="" placeholder="No link yet: sign in, then pick or upload it again"></div>`;
+            const link = u || CO_LOCK_URL;
+            return `<div class="co-link"><input readonly value="${_escHtml(link)}" onclick="this.select()" aria-label="Widget image link"><button type="button" onclick="coCopyImg(this, ${_escHtml(JSON.stringify(link))})">Copy link</button></div>`;
+        }
+        function coCopyImg(btn, link) {
+            const done = () => { btn.textContent = 'Copied ✓'; setTimeout(() => { btn.textContent = 'Copy link'; }, 1500); };
+            if (navigator.clipboard) navigator.clipboard.writeText(link).then(done, () => {}); else done();
+        }
+        // A tile picked for the widget: kept when it's square and at least 150px (Shopify's rule), like a pasted link.
+        function coPPImg(id, url) {
+            const f = _coFind(id); if (!f) return;
+            const say = m => { _coImgErr[id] = m; document.querySelectorAll(`[data-imgerr="${id}"]`).forEach(e => { e.textContent = m; }); };
+            const redraw = () => { document.querySelectorAll(`[data-coimgs="${id}"]`).forEach(el => { el.innerHTML = _coImgTiles(f.blk); }); document.querySelectorAll(`[data-coimglink="${id}"]`).forEach(el => { el.innerHTML = _coImgLink(f.blk); }); document.querySelectorAll(`[data-coimgin="${id}"]`).forEach(el => { el.value = f.blk.set.img || ''; }); };
+            _coEnsure();
+            if (!url) { f.blk.set.img = ''; delete f.blk.set.imgIn; say(''); redraw(); _coLive(); return; }
+            say('Checking the image…');
+            const im = new Image();
+            im.onload = () => {
+                const w = im.naturalWidth, h = im.naturalHeight;
+                if (Math.abs(w - h) > 1) { say(`The widget image must be square (this one is ${w}×${h}px).`); return; }
+                if (w < 150) { say(`The widget image must be at least 150px (this one is ${w}×${h}px).`); return; }
+                f.blk.set.img = url; delete f.blk.set.imgIn;
+                say(/^data:/.test(url) ? 'Sign in to get a link for Shopify; for now it only shows in this mockup.' : '');
+                redraw(); _coLive();
+            };
+            im.onerror = () => say('Couldn’t load that image.');
+            im.src = url;
+        }
+        // No Custom SI lock in the brand kit yet: build one from the folder's logo, and save it to the kit.
+        function coBuildLock(id) {
+            const a = window.SIsb && SIsb.getActiveFolder && SIsb.getActiveFolder(), kit = _coKitLoad() || {};
+            SILockBuilder.open({
+                logo: kit.main || '', saveTo: a ? a.name : '', useLabel: '✓ Use for the widget',
+                onUse: async (dataUrl, o) => {
+                    let url = dataUrl;
+                    try { if (a && o && o.save) { const k = await SIBrand.set(a.id, 'lock', dataUrl); _coKit.kit = k; _coKit.id = a.id; url = k.lock || url; } else if (window.SIBrand) url = await SIBrand.store(dataUrl); } catch (e) { _coImgErr[id] = e.message || String(e); }
+                    coPPImg(id, url);
+                }
+            });
         }
         // A block element's own color (checkbox, Learn more, Remove): the checkout's color by default, the
         // merchant's colors (the checkout's found in the mockup, the brand kit's) one click away, or any color.
@@ -6267,11 +6319,13 @@ Return ONLY JSON — no markdown, no code fences:
             r.onload = () => {
                 const im = new Image();
                 im.onload = async () => {
-                    const n = Math.min(im.naturalWidth, im.naturalHeight), S = Math.min(300, n), c = document.createElement('canvas'); c.width = c.height = S;
+                    const w = (_coFind(id) || {}).blk && _coFind(id).blk.type === 'si-pp';
+                    const n = Math.min(im.naturalWidth, im.naturalHeight), S = Math.min(w ? 600 : 300, n), c = document.createElement('canvas'); c.width = c.height = S;
+                    if (w && n < 150) { say(`The widget image must be at least 150px (this one is ${im.naturalWidth}×${im.naturalHeight}px).`); return; }
                     c.getContext('2d').drawImage(im, (im.naturalWidth - n) / 2, (im.naturalHeight - n) / 2, n, n, 0, 0, S, S);
                     let url = c.toDataURL('image/png');
                     try { if (window.SIBrand) url = await SIBrand.store(url); } catch (e) {}
-                    say(''); coLineImg(id, url);
+                    say(''); if (w) coPPImg(id, url); else coLineImg(id, url);
                 };
                 im.onerror = () => say('That file isn’t an image this browser can read.');
                 im.src = r.result;
@@ -6302,7 +6356,11 @@ Return ONLY JSON — no markdown, no code fences:
                 <div class="co-note">Shown in the order summary while protection is in the order.</div>`
                 : b.type !== 'si-pp' ? '<div class="co-empty">This block has no settings. It shows the ShipInsure line in the order summary while protection is in the order.</div>' : `
                 <label class="co-f"><span>Disclaimer</span><textarea rows="3" oninput="coSetV('${id}','disc',this.value)">${_escHtml(st.disc || '')}</textarea></label>
-                <label class="co-f"><span>URL for widget image</span><input type="url" value="${_escHtml(st.imgIn != null ? st.imgIn : st.img || '')}" placeholder="https://…" onchange="coSetImg('${id}',this.value)"><small>Square image, at least 150px.</small><em class="co-err" data-imgerr="${id}">${_escHtml(_coImgErr[id] || '')}</em></label>
+                <div class="co-f"><span>Widget image</span><div class="co-imgs" data-coimgs="${id}">${_coImgTiles(b)}</div>
+                    <input type="file" accept="image/*" hidden id="coImgUp-${id}" onchange="coLineUpload('${id}', this.files[0]); this.value='';">
+                    <div data-coimglink="${id}">${_coImgLink(b)}</div>
+                    <small>Paste this link into Shopify’s checkout editor › ShipInsure Package Protection › URL for widget image. Square, at least 150px.</small><em class="co-err" data-imgerr="${id}">${_escHtml(_coImgErr[id] || '')}</em></div>
+                <label class="co-f"><span>Or paste a URL for widget image</span><input type="url" data-coimgin="${id}" value="${_escHtml(st.imgIn != null ? st.imgIn : /^data:/.test(st.img || '') ? '' : st.img || '')}" placeholder="https://…" onchange="coSetImg('${id}',this.value)"></label>
                 <label class="co-f"><span>Header Text</span><input type="text" value="${_escHtml(st.hdr || '')}" placeholder="${_escHtml(CO_PP_HDR)}" oninput="coSetV('${id}','hdr',this.value)"></label>
                 <label class="co-f"><span>Sub Header Text</span><input type="text" value="${_escHtml(st.sub || '')}" placeholder="${_escHtml(CO_PP_SUB)}" oninput="coSetV('${id}','sub',this.value)"></label>
                 <label class="co-sw"><input type="checkbox" ${st.hideLearn ? 'checked' : ''} onchange="coSetV('${id}','hideLearn',this.checked); coRender();"><i></i><span>Hide 'Learn More'</span></label>
@@ -6376,6 +6434,8 @@ Return ONLY JSON — no markdown, no code fences:
                 if (w !== h) { say(`The image must be square (this one is ${w}×${h}px).`); return; }
                 if (w < 150) { say(`The image must be at least 150px (this one is ${w}×${h}px).`); return; }
                 f.blk.set.img = url; delete f.blk.set.imgIn; say(''); _coLive();
+                document.querySelectorAll(`[data-coimgs="${id}"]`).forEach(el => { el.innerHTML = _coImgTiles(f.blk); });
+                document.querySelectorAll(`[data-coimglink="${id}"]`).forEach(el => { el.innerHTML = _coImgLink(f.blk); });
             };
             im.onerror = () => { if (f.blk.set.imgIn === url) say('Couldn’t load that image.'); };
             im.src = url;
