@@ -1005,7 +1005,7 @@
         if (typeof lock === 'string' && lock) d.kitLock = lock;
       } catch (e) {}
       try {
-        const cfgs = (await SIsb.listConfigs()).filter(c => c.merchant_ref === f.id).sort((a, b) => (Date.parse(b.updated_at) || 0) - (Date.parse(a.updated_at) || 0));
+        const cfgs = (await SIsb.listConfigs({ all: true })).filter(c => c.merchant_ref === f.id).sort((a, b) => (Date.parse(b.updated_at) || 0) - (Date.parse(a.updated_at) || 0));
         for (const c of cfgs.slice(0, 4)) {
           const full = await SIsb.loadConfig(c.id);
           const q = new URLSearchParams(((full && full.data && full.data.q) || '').replace(/^\?/, ''));
