@@ -785,6 +785,13 @@
         .ilb-row select { flex: 1 1 150px; min-width: 0; font-size: 0.78em; padding: 5px 6px; border: 1px solid #d0d4e8; border-radius: 6px; background: #fff; }
         .ilb-btn { font-size: 0.74em; font-weight: 700; padding: 5px 9px; border: 1px solid #d0d4e8; border-radius: 6px; background: #fff; color: #3a467f; cursor: pointer; text-decoration: none; white-space: nowrap; }
         .ilb-btn:hover { border-color: #6675ff; }
+        .ilb-kit { flex: 1 1 100%; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+        .ilb-kit[hidden] { display: none; }
+        .ilb-kit .ilb-lbl { font-weight: 700; }
+        .ilb-kit button { width: 44px; height: 26px; padding: 0; border: 1px solid #d0d4e8; border-radius: 5px; background: #fff; cursor: pointer; overflow: hidden; }
+        .ilb-kit button img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .ilb-kit button:hover, .ilb-kit button:focus-visible { border-color: #6675ff; outline: none; }
+        .ilb-kit button.on { border: 2px solid #6675ff; }
         /* ✏️ Design: the lightbox canvas editor (lightbox.html?canvas=1) over this page */
         #mmc { position: fixed; inset: 0; z-index: 2147483000; background: rgba(17,20,33,0.58); display: flex; align-items: center; justify-content: center; padding: 20px; }
         .mmc-bx { background: #fff; border-radius: 16px; width: min(1180px, 100%); max-height: 100%; overflow: auto; padding: 18px 20px; box-shadow: 0 18px 60px rgba(0,0,0,0.3); display: flex; flex-direction: column; gap: 14px; font-size: 13px; color: #2a3050; }
@@ -1018,6 +1025,7 @@
                     <select data-ilb-pick onchange="ilbPick(this.value)"><option value="default">ShipInsure default</option></select>
                     <button type="button" class="ilb-btn" onclick="ilbPreview()">Preview</button>
                     <button type="button" class="ilb-btn" onclick="ilbDesign()" title="Open the lightbox here and edit it on the canvas">✏️ Design</button>
+                    <div class="ilb-kit" id="ilbKit" hidden></div>
                 </div>
 
                 <!-- Dual Checkout config -->
@@ -8631,6 +8639,7 @@ Return ONLY JSON — no markdown, no code fences:
             const cur = !_lightbox ? 'default' : vals.indexOf(_lightboxSrc) >= 0 ? _lightboxSrc : 'current';
             if (cur === 'current') h += `<option value="current">${_lightboxSrc === 'custom' ? 'Designed here (✏️ Design)' : 'Saved with this design'}</option>`;
             sel.innerHTML = h; sel.value = cur;
+            ilbKitMark();
         }
         async function ilbPick(v) {
             if (v === 'default') { _lightbox = null; _lightboxSrc = ''; }
@@ -8642,6 +8651,55 @@ Return ONLY JSON — no markdown, no code fences:
             ilbRender(); ilbPreview();
         }
         function ilbPreview() { if (window.SILightbox) SILightbox.open(_lbCur()); }
+        // Lightbox banner from the Brand kit: the active folder's banner, lifestyle, hero and saved photos as
+        // one-click choices. A click sets this design's lightbox banner (as the ✏️ Design canvas's Folder banner
+        // would); loading or switching folders never changes it.
+        var _ilbKitSeq = 0;
+        function _ilbKitImgs(k, photos) {
+            k = k || {}; const out = [];
+            const add = (u, l) => { u = typeof u === 'string' ? u.trim() : ''; if (u && !out.some(x => x.u === u)) out.push({ u, l }); };
+            add(k.banner, 'Banner'); add(k.lifestyle, 'Lifestyle photo'); add(k.hero, 'Hero');
+            (Array.isArray(photos) ? photos : []).forEach((p, i) => { if (p) add(p.u, p.l || 'Photo ' + (i + 1)); });
+            return out;
+        }
+        async function ilbKitSync() {
+            const el = document.getElementById('ilbKit'); if (!el) return;
+            const seq = ++_ilbKitSeq, a = window.SIsb && SIsb.getActiveFolder();
+            let list = [];
+            if (a && window.SIBrand) {
+                try {
+                    const k = (await SIBrand.get(a.id)) || {};
+                    let photos = k.photos;
+                    if (!Array.isArray(photos)) {   // a brand-kit.js without photos yet: read merchants.brand.photos
+                        try { const c = await SIsb.client(); const r = await c.from('merchants').select('brand').eq('id', a.id).single(); photos = ((r.data || {}).brand || {}).photos; } catch (e) {}
+                    }
+                    list = _ilbKitImgs(k, photos);
+                } catch (e) {}
+            }
+            if (seq !== _ilbKitSeq) return;   // a newer folder switch won
+            el.innerHTML = ''; el.hidden = !list.length;
+            if (!list.length) return;
+            const lb = document.createElement('span'); lb.className = 'ilb-lbl'; lb.textContent = 'Banner from Brand kit:'; el.appendChild(lb);
+            list.forEach(it => {
+                const b = document.createElement('button'), im = document.createElement('img');
+                b.type = 'button'; b._u = it.u; b.title = it.l + ': use as the lightbox banner'; b.setAttribute('aria-label', 'Use ' + it.l + ' as the lightbox banner');
+                im.src = it.u; im.alt = ''; im.loading = 'lazy'; b.appendChild(im);
+                b.onclick = () => ilbKitUse(it.u);
+                el.appendChild(b);
+            });
+            ilbKitMark();
+        }
+        function ilbKitMark() {
+            const u = _lightbox && _lightbox.banner;
+            document.querySelectorAll('#ilbKit button').forEach(b => b.classList.toggle('on', !!u && b._u === u));
+        }
+        function ilbKitUse(u) {
+            const c = JSON.parse(JSON.stringify(_lbCur()));
+            c.banner = u; c.banSrc = 'folder';
+            _lightbox = c; _lightboxSrc = 'custom';   // like ✏️ Design → Done: kept on this design
+            ilbRender(); showToast('Lightbox banner set from Brand kit');
+            document.dispatchEvent(new Event('change'));
+        }
         // ✏️ Design: the lightbox opens right here on a canvas (lightbox.html?canvas=1, same form and logic as the
         // standalone page) with its settings docked beside it. Done keeps it as this design's lightbox.
         function ilbDesign() {
@@ -8818,8 +8876,8 @@ Return ONLY JSON — no markdown, no code fences:
                 SILightbox.bind(document.getElementById('widgetPreviewArea'), () => _lbCur());
                 SILightbox.bind(document.getElementById('lineItemPreviewArea'), () => _lbCur());
             }
-            ilbRender(); ilbOptions();
-            if (window.SIsb) SIsb.onActiveFolder(ilbOptions);
+            ilbRender(); ilbOptions(); ilbKitSync();
+            if (window.SIsb) { SIsb.onActiveFolder(ilbOptions); SIsb.onActiveFolder(ilbKitSync); }
             // This browser's latest merchant views, for the SI Interactive Demo (like the other tools' drafts).
             let _coDraftT = null;
             const coDraftSoon = () => { clearTimeout(_coDraftT); _coDraftT = setTimeout(() => {
