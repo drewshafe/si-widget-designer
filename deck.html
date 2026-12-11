@@ -84,6 +84,8 @@
   .pk .tiles { display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; }
   .pk .tiles button { border:2px solid var(--line); border-radius:8px; background:var(--field); padding:4px; cursor:pointer; display:flex; flex-direction:column; gap:3px; font-size:10px; font-weight:600; color:var(--muted); }
   .pk .tiles button.on { border-color:var(--accent); }
+  .pk .pk-g { grid-column:1 / -1; font-size:10.5px; font-weight:800; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin-top:4px; }
+  .pk .tiles button { min-width:0; } .pk .tiles button { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .pk .tiles i { display:block; height:52px; border-radius:5px; background:#e6e8f2 center / contain no-repeat; }
   .pk-bg { display:flex; flex-direction:column; gap:6px; border-top:1px solid var(--line); padding-top:9px; }
   .pk-bg .sws { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
@@ -359,12 +361,24 @@
     closePicker();
     const k = KIND_IMG[kind], o = IMGS.find(x => x.k === k), cur = (slot && S.slot[slot]) || S.img[k] || '';
     const kit = KIT || {}, seen = new Set(), tiles = [];
-    const add = (u, l) => { if (u && !seen.has(u)) { seen.add(u); tiles.push({ u, l }); } };
-    (window.SIBrand ? SIBrand.SLOTS : []).forEach(x => add(kit[x.k], x.label));
-    Object.values(S.img).forEach(u => add(u, 'In this deck'));
+    const add = (u, l, g) => { if (u && typeof u === 'string' && !seen.has(u)) { seen.add(u); tiles.push({ u, l, g: g || '' }); } };
+    if (o.photo) {
+      // Photo spots: every lifestyle and product image saved for the merchant, both kinds in either picker
+      // (this kind's first), then the photo library and the deck's own picks.
+      const life = () => { add(kit.lifestyle, 'Lifestyle 1', 'Lifestyle photos'); (kit.lifestyles || []).forEach((u, i) => add(u, 'Lifestyle ' + (i + 2), 'Lifestyle photos')); };
+      const prod = () => { add(kit.product, 'Product 1', 'Product photos'); (kit.prodshots || []).forEach((u, i) => add(u, 'Product ' + (i + 2), 'Product photos'));
+        (kit.products || []).forEach(x => add(x.img, x.name || 'Product', 'Product photos')); };
+      if (k === 'product') { prod(); life(); } else { life(); prod(); }
+      (kit.photos || []).forEach(x => add(x.u, x.l || 'Photo', 'Photo library'));
+      add(kit.hero, 'Hero', 'Photo library'); add(kit.banner, 'Banner', 'Photo library');
+      [S.img.lifestyle, S.img.product, ...Object.values(S.slot || {})].forEach(u => add(u, 'In this deck', 'In this deck'));
+    } else {
+      (window.SIBrand ? SIBrand.SLOTS : []).forEach(x => add(kit[x.k], x.label));
+      Object.values(S.img).forEach(u => add(u, 'In this deck'));
+    }
     const el = document.createElement('div'); el.className = 'pk'; el.id = 'pk';
     el.innerHTML = `<h4>${esc(o.l)}</h4>
-      <div class="tiles">${tiles.map(t => `<button type="button" data-u="${esc(t.u)}" class="${t.u === cur ? 'on' : ''}"><i style="background-image:${cssUrl(t.u)};${o.photo ? 'background-size:cover;' : ''}${o.dark ? 'background-color:#06001e;' : ''}"></i>${esc(t.l)}</button>`).join('') || '<div class="hint" style="grid-column:1/-1">No brand kit images yet: pick a merchant folder, or upload one.</div>'}</div>
+      <div class="tiles">${tiles.map((t, i) => (t.g && (i === 0 || tiles[i - 1].g !== t.g) ? `<div class="pk-g">${esc(t.g)} · ${tiles.filter(x => x.g === t.g).length}</div>` : '') + `<button type="button" data-u="${esc(t.u)}" class="${t.u === cur ? 'on' : ''}"><i style="background-image:${cssUrl(t.u)};${o.photo ? 'background-size:cover;' : ''}${o.dark ? 'background-color:#06001e;' : ''}"></i>${esc(t.l)}</button>`).join('') || '<div class="hint" style="grid-column:1/-1">No brand kit images yet: pick a merchant folder, or upload one.</div>'}</div>
       ${o.photo ? `<div class="pk-bg"><b style="font-size:12px">Background</b><div class="sws" id="pkBg"></div><small>Fills behind see-through (no-background) images.</small></div>` : ''}
       ${slot ? `<label><input type="checkbox" id="pkOnly"${o.photo ? ' checked' : ''}> Only this spot (slide ${posOf(+slot.slice(1, slot.indexOf('_')))})</label>` : ''}
       ${window.SIsb && SIsb.getActiveFolder() ? `<label><input type="checkbox" id="pkKit" checked> Save uploads to the brand kit (${esc(o.l)})</label>` : ''}
