@@ -133,6 +133,10 @@
       <div class="hint">The merchant's real cart and checkout with ShipInsure in them, from a Checkout Experience save.</div>
     </div>
     <div class="grp">
+      <div class="lbl">Deck template</div>
+      <div class="fld"><select id="tplSel"></select></div>
+    </div>
+    <div class="grp">
       <div class="lbl">Slides · drag ⣿ to reorder</div>
       <div class="sl" id="slides"></div>
     </div>
@@ -178,7 +182,7 @@
     { n: 6, name: 'Checkout Experience: cart', s: [{ id: 'p6_i7', k: 'cart', r: [304, 280, 992, 620] }] },
     { n: 7, name: 'Checkout Experience: checkout', s: [{ id: 'p7_i7', k: 'checkout', r: [313, 291, 974, 609] }] },
     { n: 8, name: 'Branded Email Automation', s: [{ id: 'p8_i9', k: 'lifestyle', r: [128, 287, 392, 206] }, { id: 'p8_i8', k: 'logo', r: [293, 250, 62, 21], bg: '#ffffff' }, { id: 'p8_i25', k: 'logo', r: [693, 272, 35, 12], bg: '#ffffff' }, { id: 'p8_i27', k: 'logo', r: [1018, 272, 35, 12], bg: '#ffffff' }, { id: 'p8_i29', k: 'logo', r: [1343, 272, 35, 12], bg: '#ffffff' }] },
-    { n: 9, name: 'Branded emails, up close', s: [{ id: 'p9_i9', k: 'logo', r: [240, 166, 54, 18], bg: '#ffffff' }, { id: 'p9_i11', k: 'logo', r: [743, 166, 54, 18], bg: '#ffffff' }, { id: 'p9_i13', k: 'logo', r: [1248, 166, 54, 18], bg: '#ffffff' }] },
+    { n: 9, v1: 1, name: 'Branded emails, up close', s: [{ id: 'p9_i9', k: 'logo', r: [240, 166, 54, 18], bg: '#ffffff' }, { id: 'p9_i11', k: 'logo', r: [743, 166, 54, 18], bg: '#ffffff' }, { id: 'p9_i13', k: 'logo', r: [1248, 166, 54, 18], bg: '#ffffff' }] },
     { n: 10, name: 'Customizable Claims Process', s: [{ id: 'p10_i17', k: 'logo', r: [672, 162, 35, 12], bg: '#ffffff' }, { id: 'p10_i36', k: 'logo', r: [1016, 163, 35, 12], bg: '#ffffff' }, { id: 'p10_i44', k: 'logo', r: [1359, 163, 35, 12], bg: '#ffffff' }] },
     { n: 11, name: 'Cashback incentives', s: [{ id: 'p11_i2', k: 'lifestyle', r: [733, 294, 410, 351], lifts: [[623, 560, 535, 109], [731, 582, 282, 20], [1098, 582, 56, 20], [731, 610, 347, 35], [1033, 641, 171, 58]] }, { id: 'p11_i15', k: 'product', r: [1175, 223, 425, 349], lifts: [[1196, 569, 404, 161], [1555, 570, 1, 159]] }, { id: 'p11_i5', k: 'logo', r: [658, 608, 38, 13], bg: '#f4f4f9' }, { id: 'p11_i14', k: 'logo', r: [1377, 185, 58, 19], bg: '#ffffff' }] },
     { n: 12, name: 'Merchant Portal', s: [] },
@@ -187,7 +191,14 @@
     { n: 15, name: 'Cashback bonus', s: [] },
     { n: 16, name: 'Thank you', s: [{ id: 'p16_i5', k: 'logo-dark', r: [865, 713, 219, 35], bg: '#06001e' }] }
   ];
-  const bgOf = n => 'deck/s' + String(n).padStart(2, '0') + '.jpg';
+  // Templates: 2 = the current deck (Dec 2026: refreshed merchant logos + integrations, no "Branded emails, up close"),
+  // its renders in deck/v2/; 1 = the Nov 2026 deck (deck/). New decks use 2; saved decks and links keep theirs.
+  const TPLS = [{ v: 2, l: 'Current deck (Dec 2026)' }, { v: 1, l: 'Previous deck (Nov 2026)' }];
+  const slidesOf = t => SLIDES.filter(sl => !(sl.v1 && t >= 2));
+  const bgOf = n => 'deck/' + (S.tpl >= 2 ? 'v2/' : '') + 's' + String(n).padStart(2, '0') + '.jpg';
+  // Where a slide sits in this deck (1-based), for the labels.
+  const posOf = n => S.order.indexOf(n) + 1;
+  const kindSlides = k => S.order.filter(n => (SLIDES.find(sl => sl.n === n) || { s: [] }).s.some(p => (KIND_IMG[p.k] || '') === k || (k === 'logoDark' && p.k === 'logo-dark'))).map(posOf);
   // The images the deck uses, and the brand kit slot each one comes from by default.
   const IMGS = [
     { k: 'logo', l: 'Logo', sub: 'On light backgrounds', kit: ['main'] },
@@ -200,13 +211,19 @@
 
   // S: the deck. img = the images (URLs); by[k] = 'kit' when it came from the brand kit (kept in step with it)
   // or 'user'; slot = one spot's own image; order / off = the slides; co = the Checkout Experience save.
-  const DEFAULTS = { v: 1, name: '', img: { logo: '', logoDark: '', lifestyle: '', product: '' }, by: {}, slot: {}, order: SLIDES.map(s => s.n), off: {}, co: null, colors: {} };
+  const DEFAULTS = { v: 1, tpl: 2, name: '', img: { logo: '', logoDark: '', lifestyle: '', product: '' }, by: {}, slot: {}, order: SLIDES.map(s => s.n), off: {}, co: null, colors: {} };
   let S = clone(DEFAULTS), KIT = null, CO_ROWS = [];
-  function adopt(d) {
+  // draft: this browser's work in progress moves to the current template; a saved deck or link keeps the one it was made with.
+  function adopt(d, draft) {
     const n = Object.assign(clone(DEFAULTS), d || {});
+    n.tpl = d ? (+d.tpl || (draft ? 2 : 1)) : 2;
+    if (!TPLS.some(t => t.v === n.tpl)) n.tpl = 2;
     n.img = Object.assign(clone(DEFAULTS.img), (d || {}).img || {});
-    const ord = (Array.isArray(n.order) ? n.order : []).filter(x => SLIDES.some(s => s.n === x));
-    n.order = ord.concat(SLIDES.map(s => s.n).filter(x => !ord.includes(x)));
+    const list = slidesOf(n.tpl);
+    const ord = (Array.isArray(n.order) ? n.order : []).filter(x => list.some(s => s.n === x));
+    // A slide the order is missing goes back in after the one before it in the template.
+    list.map(s => s.n).forEach(x => { if (ord.includes(x)) return; const prev = ord.filter(y => y < x).sort((p, q) => q - p)[0]; ord.splice(prev === undefined ? 0 : ord.indexOf(prev) + 1, 0, x); });
+    n.order = ord;
     ['by', 'slot', 'off', 'colors'].forEach(k => { if (!n[k] || typeof n[k] !== 'object') n[k] = {}; });
     return n;
   }
@@ -281,13 +298,14 @@
     if (document.activeElement !== $('nameIn')) $('nameIn').value = S.name || '';
     $('imgs').innerHTML = IMGS.map(o => {
       const u = S.img[o.k] || (o.k === 'logoDark' && S.img.logo ? S.img.logo : '');
-      return `<button type="button" class="im${o.photo ? ' photo' : ''}${o.dark ? ' dark' : ''}" data-pick="${o.k === 'logoDark' ? 'logo-dark' : o.k === 'logo' ? 'logo' : o.k}"><i style="${u ? `background-image:${cssUrl(u)};${o.k === 'logoDark' && !S.img.logoDark ? 'filter:brightness(0) invert(1);' : ''}` : ''}"></i><b>${esc(o.l)}</b><small>${S.img[o.k] ? (S.by[o.k] === 'kit' ? 'From the brand kit' : 'Chosen here') : esc(o.sub)}</small></button>`;
+      return `<button type="button" class="im${o.photo ? ' photo' : ''}${o.dark ? ' dark' : ''}" data-pick="${o.k === 'logoDark' ? 'logo-dark' : o.k === 'logo' ? 'logo' : o.k}"><i style="${u ? `background-image:${cssUrl(u)};${o.k === 'logoDark' && !S.img.logoDark ? 'filter:brightness(0) invert(1);' : ''}` : ''}"></i><b>${esc(o.l)}</b><small>${S.img[o.k] ? (S.by[o.k] === 'kit' ? 'From the brand kit' : 'Chosen here') : esc(o.photo ? (kindSlides(o.k).length ? 'Slides ' + kindSlides(o.k).sort((x, y) => x - y).join(', ') : 'Not on a shown slide') : o.sub)}</small></button>`;
     }).join('');
     const opts = CO_ROWS.map(r => `<option value="${esc(r.id)}">📁 ${esc(r.title || 'Checkout Experience')}</option>`);
     if (S.co && S.co.id && !CO_ROWS.some(r => r.id === S.co.id)) opts.push(`<option value="${esc(S.co.id)}">📁 ${esc(S.co.title || 'Saved checkout')}</option>`);
     if (coDraft() || (S.co && S.co.data)) opts.push('<option value="draft">💻 My latest (this browser)</option>');
     $('coSel').innerHTML = opts.join('') + '<option value="">— None (slides 6–7 left out) —</option>';
     $('coSel').value = S.co && S.co.id ? S.co.id : S.co && S.co.data ? 'draft' : '';
+    $('tplSel').innerHTML = TPLS.map(t => `<option value="${t.v}"${t.v === S.tpl ? ' selected' : ''}>${esc(t.l)}</option>`).join('');
     $('slides').innerHTML = S.order.map((n, i) => {
       const sl = SLIDES.find(s => s.n === n);
       return `<div class="sl-r${S.off[n] ? ' off' : ''}" draggable="true" data-n="${n}"><span class="gr">⣿</span><input type="checkbox" data-on="${n}"${S.off[n] ? '' : ' checked'} title="Include this slide"><img src="${bgOf(n)}" alt=""><span>${i + 1}. ${esc(sl.name)}</span>${ready(sl) ? '' : '<em>needs a save</em>'}</div>`;
@@ -305,6 +323,7 @@
     else S.co = id ? { id, title: r ? r.title : '' } : null;
     render();
   });
+  $('tplSel').addEventListener('change', e => { S.tpl = +e.target.value; S = adopt(S); render(); toast(S.tpl >= 2 ? 'Using the current deck' : 'Using the previous deck'); });
   $('slides').addEventListener('change', e => { const n = +e.target.dataset.on; if (!n) return; if (e.target.checked) delete S.off[n]; else S.off[n] = true; render(); });
   $('slides').addEventListener('click', e => { const r = e.target.closest('.sl-r'); if (!r || e.target.closest('input')) return; const w = document.querySelector(`.sw[data-n="${r.dataset.n}"]`); if (w) w.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
   // ⣿ drag a slide up or down the list
@@ -330,7 +349,7 @@
     const el = document.createElement('div'); el.className = 'pk'; el.id = 'pk';
     el.innerHTML = `<h4>${esc(o.l)}</h4>
       <div class="tiles">${tiles.map(t => `<button type="button" data-u="${esc(t.u)}" class="${t.u === cur ? 'on' : ''}"><i style="background-image:${cssUrl(t.u)};${o.photo ? 'background-size:cover;' : ''}${o.dark ? 'background-color:#06001e;' : ''}"></i>${esc(t.l)}</button>`).join('') || '<div class="hint" style="grid-column:1/-1">No brand kit images yet: pick a merchant folder, or upload one.</div>'}</div>
-      ${slot ? `<label><input type="checkbox" id="pkOnly"> Only this spot (slide ${esc(slot.slice(1, slot.indexOf('_')))})</label>` : ''}
+      ${slot ? `<label><input type="checkbox" id="pkOnly"> Only this spot (slide ${posOf(+slot.slice(1, slot.indexOf('_')))})</label>` : ''}
       ${window.SIsb && SIsb.getActiveFolder() ? `<label><input type="checkbox" id="pkKit" checked> Save uploads to the brand kit (${esc(o.l)})</label>` : ''}
       <div class="btns"><button class="btn" type="button" data-act="up">⬆ Upload</button><button class="btn" type="button" data-act="clear">Use the brand kit's</button><button class="btn" type="button" data-act="close">Close</button></div>
       <input type="file" accept="image/*" hidden id="pkFile">`;
@@ -427,7 +446,7 @@
     const asset = Q.get('asset'), fromHash = dec(hp('d'));
     if (asset && window.SIsb) { try { const r = await SIsb.getAsset(asset); S = adopt(r.data); } catch (e) { S = adopt(null); } }
     else if (fromHash) S = adopt(fromHash);
-    else if (!VIEW) { try { S = adopt(JSON.parse(localStorage.getItem(DRAFT) || 'null')); } catch (e) { S = adopt(null); } }
+    else if (!VIEW) { try { S = adopt(JSON.parse(localStorage.getItem(DRAFT) || 'null'), true); } catch (e) { S = adopt(null); } }
     render();
     if (!VIEW) loadFolder();
   })();
