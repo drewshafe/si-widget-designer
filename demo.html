@@ -39,6 +39,7 @@
   .pc-h { display:flex; align-items:center; gap:8px; font-size:13px; font-weight:700; }
   .pc-h small { margin-left:auto; font-size:11px; font-weight:600; color:var(--muted); }
   .pc select { width:100%; border:1px solid var(--line); background:var(--field); border-radius:8px; padding:6px 8px; font-size:12.5px; }
+  .pc-gone { font-size:11.5px; color:var(--muted); line-height:1.45; padding:2px 2px 0; }
   .pc a { font-size:11.5px; color:var(--p); text-decoration:none; font-weight:600; }
   .hint { font-size:11.5px; line-height:1.45; color:var(--muted); }
   .btn { border:1px solid var(--line); background:var(--card); border-radius:9px; padding:8px 12px; font-size:12.5px; font-weight:700; cursor:pointer; }
@@ -216,7 +217,22 @@
     { k: 'cl', kind: 'claim', name: 'Claim flow', emoji: '🛡️', tool: 'Claim Wizard', href: ROOT + 'si-claim-wizard/', draftKey: 'si_exp_claim', parse: s => dec(s) },
     { k: 'fq', kind: 'faq', name: 'FAQ page', emoji: '❓', tool: 'FAQ', href: 'faq.html', draftKey: 'si_faq_draft', parse: s => JSON.parse(s) }
   ];
-  let SPEC = { v: 1, name: '', pieces: {} };
+  // A piece whose tool tab the rep hid in the Rep Hub (⚙ Customize tabs) is left out of the demo
+  // entirely: no picker for it, and it's never in a link they build. (Same-origin: the hub's saved tab layout.)
+  const HUB_TAB = { co: 'widget-designer', lb: 'widget-designer', em: 'email-automation', cl: 'claim-wizard', fq: 'faq' };
+  function hubOff() {
+    try {
+      const mine = JSON.parse(localStorage.getItem('si_hub_layout') || 'null'); if (mine && Array.isArray(mine.off)) return mine.off;
+      const t = JSON.parse(localStorage.getItem('si_hub_team') || 'null'); if (t && t.layout && Array.isArray(t.layout.off)) return t.layout.off;
+    } catch (e) {}
+    return [];
+  }
+  const tabHidden = K => !VIEW && hubOff().includes(HUB_TAB[K.k]);
+  const hidDropped = new Set();   // pieces taken out only because their tab is hidden (put back if it's shown again)
+  function dropHidden() { KINDS.forEach(K => { if (tabHidden(K)) { if (SPEC.pieces[K.k]) hidDropped.add(K.k); SPEC.pieces[K.k] = null; } }); }
+  // lay 2: demos built from now on. On a phone their steps bar defaults to the left of the phone and the hint
+  // & buttons to its right; older saved demos (no lay) keep the steps bar on top and the hint below.
+  let SPEC = { v: 1, lay: 2, name: '', pieces: {} };
   let folderRows = {};   // kind → [{ id, title, updated_at }]
   const drafts = {};
   KINDS.forEach(K => { if (!K.draftKey) return; try { const raw = localStorage.getItem(K.draftKey); const d = raw && K.parse(raw); if (d && typeof d === 'object') drafts[K.k] = d; } catch (e) {} });
@@ -404,6 +420,9 @@
     document.querySelectorAll('#devSeg button').forEach(b => b.classList.toggle('on', (b.dataset.dev === 'mobile') === mobile));
     ['shopF', 'emailF', 'claimF', 'faqF'].forEach(n => tellDevice($(n)));
     if (STEPS[step] && (STEPS[step].pane === 'lb' || STEPS[step].pane === 'faq')) go(step, { keep: true });
+    // No steps bar / hint position picked yet: follow the device's default.
+    if (typeof hdrPref === 'function' && !SPEC.header) setHeader(hdrPref());
+    if (typeof navPref === 'function' && !SPEC.nudge) setNav(navPref());
     fit();
   }
   // The rep's pick is saved with the demo (link + folder save). A viewer just switches; a signed-in rep
@@ -434,7 +453,8 @@
   // ── Steps bar: top (default), stacked left of the phone, or hidden. ?hdr= / #hdr= (0 | side) first, else
   //    what the demo was saved with ──
   const HDR = { top: 'shows the steps bar', side: 'stacks the steps beside the phone', hide: 'hides the steps bar' };
-  const hdrPref = () => { const v = Q.get('hdr') || hp('hdr'); return v === '0' ? 'hide' : v === 'side' ? 'side' : v ? 'top' : HDR[SPEC.header] ? SPEC.header : 'top'; };
+  const defHdr = () => (SPEC.lay >= 2 && mobile ? 'side' : 'top');
+  const hdrPref = () => { const v = Q.get('hdr') || hp('hdr'); return v === '0' ? 'hide' : v === 'side' ? 'side' : v ? 'top' : HDR[SPEC.header] ? SPEC.header : defHdr(); };
   let _hdrShown = 'top';
   function setHeader(mode) {
     if (mode === true || mode == null) mode = 'top'; if (mode === false) mode = 'hide';
@@ -446,8 +466,8 @@
   }
   function pickHeader(mode) {
     setHeader(mode);
-    if (mode === 'top') delete SPEC.header; else SPEC.header = mode;
-    keepSpec({ header: mode }, d => (HDR[d.header] ? d.header : 'top') === mode, 'Saved: this link ' + HDR[mode]);
+    SPEC.header = mode;
+    keepSpec({ header: mode }, d => (HDR[d.header] ? d.header : d.lay >= 2 && mobile ? 'side' : 'top') === mode, 'Saved: this link ' + HDR[mode]);
   }
   $('hideHdr').onclick = () => pickHeader('hide');
   $('showHdr').onclick = () => pickHeader(_hdrShown);
@@ -455,7 +475,8 @@
 
   // ── Hint & buttons: below the phone (default), left, right, or alternating with each step. ?nudge= first ──
   const NAV = { below: 'below the phone', left: 'left of the phone', right: 'right of the phone', alt: 'alternating sides', hide: 'hidden (just the ‹ › buttons)' };
-  const navPref = () => { const v = Q.get('nudge') || hp('nudge'); return NAV[v] ? v : NAV[SPEC.nudge] ? SPEC.nudge : 'below'; };
+  const defNav = () => (SPEC.lay >= 2 && mobile ? 'right' : 'below');
+  const navPref = () => { const v = Q.get('nudge') || hp('nudge'); return NAV[v] ? v : NAV[SPEC.nudge] ? SPEC.nudge : defNav(); };
   let _nav = 'below';
   function placeNav() {
     const side = _nav === 'alt' ? (step % 2 ? 'right' : 'left') : _nav === 'hide' ? 'below' : _nav, b = document.body;
@@ -467,8 +488,8 @@
   function setNav(v) { _nav = NAV[v] ? v : 'below'; document.querySelectorAll('#navSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === _nav)); placeNav(); fit(); }
   function pickNav(v) {
     setNav(v);
-    if (v === 'below') delete SPEC.nudge; else SPEC.nudge = v;
-    keepSpec({ nudge: v }, d => (NAV[d.nudge] ? d.nudge : 'below') === v, 'Saved: the hint and buttons go ' + NAV[v]);
+    SPEC.nudge = v;
+    keepSpec({ nudge: v }, d => (NAV[d.nudge] ? d.nudge : d.lay >= 2 && mobile ? 'right' : 'below') === v, 'Saved: the hint and buttons go ' + NAV[v]);
   }
   $('navSeg').onclick = e => { const b = e.target.closest('[data-v]'); if (b) pickNav(b.dataset.v); };
 
@@ -477,7 +498,8 @@
   function renderSide() {
     if (VIEW) return;
     $('nameIn').value = SPEC.name || '';
-    $('pieces').innerHTML = KINDS.map(K => {
+    const gone = KINDS.filter(tabHidden);
+    $('pieces').innerHTML = KINDS.filter(K => !tabHidden(K)).map(K => {
       const rows = folderRows[K.kind] || [], p = SPEC.pieces[K.k];
       const cur = !p ? 'off' : p.id ? 'a:' + p.id : 'draft';
       let o = rows.map(r => `<option value="a:${esc(r.id)}">📁 ${esc(optLabel(r))}</option>`).join('');
@@ -486,7 +508,7 @@
       o += `<option value="off">— Leave out —</option>`;
       return `<div class="pc${p ? '' : ' off'}"><div class="pc-h"><span>${K.emoji}</span>${esc(K.name)}<small>${rows.length ? rows.length + ' in folder' : ''}</small></div>
         <select data-k="${K.k}">${o}</select><a href="${esc(K.href)}" target="_blank" rel="noopener">Open ${esc(K.tool)} ↗</a></div>`;
-    }).join('');
+    }).join('') + (gone.length ? `<div class="pc-gone">Left out: ${gone.map(K => esc(K.name)).join(', ')}. Its tab is hidden in your Rep Hub tabs (show it in ⚙ Customize tabs to add it).</div>` : '');
     document.querySelectorAll('#pieces select').forEach(s => { const p = SPEC.pieces[s.dataset.k]; s.value = !p ? 'off' : p.id ? 'a:' + p.id : 'draft'; });
     const a = window.SIsb && SIsb.getActiveFolder();
     $('srcHint').textContent = a ? (Object.keys(folderRows).length ? `Using ${a.name}’s folder: the newest save of each piece is picked.` : `Nothing saved in ${a.name}’s folder yet (or sign in to see it).`) : 'Pick a merchant folder (bar above) to use its saved designs. Without one, your latest drafts in this browser are used.';
@@ -527,9 +549,11 @@
     const p = {};
     Object.entries(SPEC.pieces).forEach(([k, v]) => { if (v) p[k] = v.id ? { id: v.id, title: v.title || '' } : { data: v.data }; });
     const o = { v: 1, name: SPEC.name || '', pieces: p };
+    if (SPEC.lay) o.lay = SPEC.lay;
     if (SPEC.device) o.device = SPEC.device === 'desktop' ? 'desktop' : 'mobile';
-    if (SPEC.header === 'hide' || SPEC.header === 'side') o.header = SPEC.header;
-    if (SPEC.nudge && SPEC.nudge !== 'below') o.nudge = SPEC.nudge;
+    // A picked position is kept as picked (older demos stored only non-default ones).
+    if (HDR[SPEC.header] && (SPEC.lay || SPEC.header !== 'top')) o.header = SPEC.header;
+    if (NAV[SPEC.nudge] && (SPEC.lay || SPEC.nudge !== 'below')) o.nudge = SPEC.nudge;
     return o;
   }
   const demoLink = () => location.origin + location.pathname + '?view=1#d=' + enc(linkSpec());
@@ -540,6 +564,7 @@
   $('openBtn').onclick = () => window.open(demoLink(), '_blank', 'noopener');
 
   async function rebuild() {
+    dropHidden();
     await resolve();
     SHOP = { labels: null, meta: {}, hasInfo: null };   // the cart frame reloads and reports its screens again
     ['shopF', 'emailF', 'claimF', 'faqF'].forEach(n => { delete $(n).dataset.src; });
@@ -560,6 +585,16 @@
     setNav(navPref());
     await rebuild();
   })();
+  // Tabs hidden or shown again in the hub while this is open.
+  if (!VIEW) window.addEventListener('storage', e => { if (e.key === 'si_hub_layout' || e.key === 'si_hub_team') { autoPickShown(); rebuild(); } });
+  function autoPickShown() {
+    KINDS.forEach(K => {
+      if (tabHidden(K) || SPEC.pieces[K.k] || !hidDropped.has(K.k)) return;
+      hidDropped.delete(K.k);
+      const rows = folderRows[K.kind] || [];
+      if (rows.length) SPEC.pieces[K.k] = { id: rows[0].id, title: rows[0].title }; else if (drafts[K.k]) SPEC.pieces[K.k] = { draft: true, data: drafts[K.k] };
+    });
+  }
   if (!VIEW && window.SIsb) SIsb.onActiveFolder(async () => { SPEC.name = ''; await loadFolder(); autoPick(); rebuild(); });
   if (!VIEW && window.SIFolderBar) {
     // merchant_assets kind 'demo' (needs si-rep-hub/lightbox-demo-kind.sql; sb.js gets the kind here until its own list has it).
