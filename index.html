@@ -8827,6 +8827,62 @@ Return ONLY JSON — no markdown, no code fences:
         document.addEventListener('keydown', e => { if (e.key === 'Escape') { const dd = document.getElementById('calcFolderDD'); if (dd) dd.remove(); } });
         if (window.SIsb) { SIsb.onActiveFolder(_calcFolderSync); _calcFolderSync(); }
 
+        // ── Pricing → "Match a saved calc": the active folder's ROI scenarios at the top of the Pricing list.
+        // Picking one copies only its premium rate (template + premium, and its min when the list has that
+        // "% Min $" option); AOV, mode and the rest stay as they are (Load From Calc loads everything). ──
+        const _calcPrices = {};
+        let _calcPriceSeq = 0;
+        function _calcPriceLabel(c) {
+            const sel = document.getElementById('pricingTemplate');
+            const n = v => String(+v), pct = n(c.premium || 0) + '%';
+            if (c.template === 'percentage') return c.premium ? pct + (c.minp ? ' · min $' + (+c.minp).toFixed(2) : '') : '%-Based';
+            if (c.template === 'flat_dollar') return '$' + (+c.premium || 0).toFixed(2) + ' flat';
+            const o = sel && Array.from(sel.options).find(x => x.value === c.template && !x.value.startsWith('calc:'));
+            return o ? o.textContent : (c.premt === 'usd' ? '$' + (+c.premium || 0).toFixed(2) : pct);
+        }
+        function _calcPriceResolve(c) {
+            const sel = document.getElementById('pricingTemplate'), has = v => Array.from(sel.options).some(o => o.value === v);
+            if (c.template === 'percentage' && c.minp) { const k = String(+c.premium) + '_' + (+c.minp).toFixed(2); if (has(k)) return { template: k }; }
+            if (c.template && has(c.template)) return { template: c.template, premium: c.premium };
+            return { template: c.premt === 'usd' ? 'flat_dollar' : 'percentage', premium: c.premium };   // e.g. a Full Coverage calc
+        }
+        async function calcPriceSync() {
+            const seq = ++_calcPriceSeq, sel = document.getElementById('pricingTemplate'); if (!sel) return;
+            const old = sel.querySelector('optgroup[data-calcs]'); if (old) old.remove();
+            const a = window.SIsb && SIsb.getActiveFolder();
+            if (!a) return;
+            try {
+                if (!(await SIsb.currentUser())) return;
+                const rows = ((await SIsb.folderContents(a.id)).scenarios || []).filter(r => r.kind === 'roi' || r.kind === 'proposal').slice(0, 12);
+                const full = await Promise.all(rows.map(r => SIsb.loadConfig(r.id).catch(() => null)));
+                if (seq !== _calcPriceSeq) return;
+                const opts = [];
+                full.forEach((row, i) => {
+                    const q = row && (row.data || {}).q; if (!q) return;
+                    const p = new URLSearchParams(q), c = { title: rows[i].title || 'ROI scenario', template: p.get('template') || 'percentage', premium: p.get('premium') || '', minp: p.get('minp') || '', premt: p.get('premt') || '' };
+                    _calcPrices[rows[i].id] = c;
+                    opts.push('<option value="calc:' + _escHtml(rows[i].id) + '">📦 ' + _escHtml(c.title.slice(0, 40)) + ' — ' + _escHtml(_calcPriceLabel(c)) + '</option>');
+                });
+                if (!opts.length) return;
+                const g = document.createElement('optgroup'); g.dataset.calcs = '1'; g.label = 'Match a saved calc (' + a.name + ')';
+                g.innerHTML = opts.join('');
+                sel.insertBefore(g, sel.firstChild);
+                if (typeof _mkSyncProxies === 'function') _mkSyncProxies();
+            } catch (e) {}
+        }
+        // Runs before the Pricing control's own listeners: a calc pick becomes that calc's template + premium.
+        document.addEventListener('change', e => {
+            const t = e.target; if (!t || t.id !== 'pricingTemplate' || !String(t.value).startsWith('calc:')) return;
+            const c = _calcPrices[t.value.slice(5)]; if (!c) { t.value = 'percentage'; return; }
+            const r = _calcPriceResolve(c);
+            t.value = r.template;
+            if (r.premium != null && r.premium !== '') { const pe = document.getElementById('protectionPremium'); if (pe) pe.value = r.premium; }
+            toggleProtectionPremiumVisibility();
+            document.querySelectorAll('[data-proxy="pricingTemplate"]').forEach(px => { px.value = t.value; });
+            showToast('Pricing matched to “' + c.title + '”: ' + _calcPriceLabel(c));
+        }, true);
+        if (window.SIsb) { SIsb.onActiveFolder(calcPriceSync); calcPriceSync(); }
+
         function onControlChange(e) {
             if (e.target.id === 'pricingTemplate') toggleProtectionPremiumVisibility();
             if (e.target.id === 'widgetMode')      { syncCashbackVisibility(); syncContributionVisibility(); }
