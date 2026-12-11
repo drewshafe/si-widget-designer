@@ -85,6 +85,13 @@
   .pk .tiles button { border:2px solid var(--line); border-radius:8px; background:var(--field); padding:4px; cursor:pointer; display:flex; flex-direction:column; gap:3px; font-size:10px; font-weight:600; color:var(--muted); }
   .pk .tiles button.on { border-color:var(--accent); }
   .pk .tiles i { display:block; height:52px; border-radius:5px; background:#e6e8f2 center / contain no-repeat; }
+  .pk-bg { display:flex; flex-direction:column; gap:6px; border-top:1px solid var(--line); padding-top:9px; }
+  .pk-bg .sws { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+  .pk-bg .sw-c { width:24px; height:24px; border-radius:50%; border:1px solid rgba(0,0,0,.18); cursor:pointer; padding:0; }
+  .pk-bg .sw-c.on { outline:2px solid var(--accent); outline-offset:2px; }
+  .pk-bg input[type=color] { width:28px; height:26px; border:1px solid var(--line); border-radius:6px; padding:1px; background:none; cursor:pointer; }
+  .pk-bg .drop { border:1px solid var(--line); background:var(--field); border-radius:8px; padding:3px 8px; font-size:12px; font-weight:700; cursor:pointer; }
+  .pk-bg small { font-size:10.5px; color:var(--muted); }
   .pk label { display:flex; align-items:center; gap:6px; font-size:12px; font-weight:600; }
 
   /* View link + present */
@@ -211,7 +218,8 @@
 
   // S: the deck. img = the images (URLs); by[k] = 'kit' when it came from the brand kit (kept in step with it)
   // or 'user'; slot = one spot's own image; order / off = the slides; co = the Checkout Experience save.
-  const DEFAULTS = { v: 1, tpl: 2, name: '', img: { logo: '', logoDark: '', lifestyle: '', product: '' }, by: {}, slot: {}, order: SLIDES.map(s => s.n), off: {}, co: null, colors: {} };
+  // bg: a photo spot's background color (behind see-through, no-background images), white when not set.
+  const DEFAULTS = { v: 1, tpl: 2, bg: {}, name: '', img: { logo: '', logoDark: '', lifestyle: '', product: '' }, by: {}, slot: {}, order: SLIDES.map(s => s.n), off: {}, co: null, colors: {} };
   let S = clone(DEFAULTS), KIT = null, CO_ROWS = [];
   // draft: this browser's work in progress moves to the current template; a saved deck or link keeps the one it was made with.
   function adopt(d, draft) {
@@ -224,7 +232,7 @@
     // A slide the order is missing goes back in after the one before it in the template.
     list.map(s => s.n).forEach(x => { if (ord.includes(x)) return; const prev = ord.filter(y => y < x).sort((p, q) => q - p)[0]; ord.splice(prev === undefined ? 0 : ord.indexOf(prev) + 1, 0, x); });
     n.order = ord;
-    ['by', 'slot', 'off', 'colors'].forEach(k => { if (!n[k] || typeof n[k] !== 'object') n[k] = {}; });
+    ['by', 'slot', 'off', 'colors', 'bg'].forEach(k => { if (!n[k] || typeof n[k] !== 'object') n[k] = {}; });
     return n;
   }
   const DRAFT = 'si_deck_draft';
@@ -236,6 +244,14 @@
   // The Checkout Experience screens: a folder save by id, or this browser's latest draft carried along.
   const coSrc = () => 'index.html?view=merchant&flow=1&still=1' + (S.co.id ? '&asset=' + encodeURIComponent(S.co.id) : '#s=' + enc({ name: S.co.data.name || '', examples: S.co.data.examples || [] }));
   const shown = n => !S.off[n] && ready(SLIDES.find(s => s.n === n));
+  const HEX6 = v => {
+    v = String(v || '').trim(); const m = v.match(/^rgba?\((\d+),\s*(\d+),\s*(\d+)/i);
+    if (m) v = '#' + m.slice(1, 4).map(n => (+n).toString(16).padStart(2, '0')).join('');
+    return /^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : '';
+  };
+  const bgOf2 = id => HEX6(S.bg[id]) || '#ffffff';
+  // Every photo spot of a kind (lifestyle / product) in the deck's slides.
+  const spotsOf = kind => slidesOf(S.tpl).flatMap(sl => sl.s.filter(p => p.k === kind).map(p => p.id));
 
   // ── A slide ──
   function slideHtml(sl) {
@@ -245,7 +261,7 @@
     sl.s.forEach(p => {
       const u = S.slot[p.id] || S.img[KIND_IMG[p.k]] || '';
       if (p.k === 'lifestyle' || p.k === 'product') {
-        if (u) h += `<div class="fill" style="${R(p.r)}background-image:${cssUrl(u)};"></div>`;
+        if (u) h += `<div class="fill" style="${R(p.r)}background-image:${cssUrl(u)};background-color:${esc(bgOf2(p.id))};"></div>`;
         else if (VIEW) h += `<div class="fill none" style="${R(p.r)}--b1:${esc(b1)};--b2:${esc(b2)};"></div>`;
         if (u || VIEW) (p.lifts || []).forEach(l => { h += `<div class="lift" style="${R(l)}background-image:url('${bg}');background-position:${-l[0]}px ${-l[1]}px;"></div>`; });
         top += `<div class="ph${u ? '' : ' empty'}" style="${R(p.r)}"><button type="button" data-pick="${p.k}" data-slot="${p.id}">🖼 ${p.k === 'lifestyle' ? 'Lifestyle' : 'Product'} photo</button></div>`;
@@ -349,7 +365,8 @@
     const el = document.createElement('div'); el.className = 'pk'; el.id = 'pk';
     el.innerHTML = `<h4>${esc(o.l)}</h4>
       <div class="tiles">${tiles.map(t => `<button type="button" data-u="${esc(t.u)}" class="${t.u === cur ? 'on' : ''}"><i style="background-image:${cssUrl(t.u)};${o.photo ? 'background-size:cover;' : ''}${o.dark ? 'background-color:#06001e;' : ''}"></i>${esc(t.l)}</button>`).join('') || '<div class="hint" style="grid-column:1/-1">No brand kit images yet: pick a merchant folder, or upload one.</div>'}</div>
-      ${slot ? `<label><input type="checkbox" id="pkOnly"> Only this spot (slide ${posOf(+slot.slice(1, slot.indexOf('_')))})</label>` : ''}
+      ${o.photo ? `<div class="pk-bg"><b style="font-size:12px">Background</b><div class="sws" id="pkBg"></div><small>Fills behind see-through (no-background) images.</small></div>` : ''}
+      ${slot ? `<label><input type="checkbox" id="pkOnly"${o.photo ? ' checked' : ''}> Only this spot (slide ${posOf(+slot.slice(1, slot.indexOf('_')))})</label>` : ''}
       ${window.SIsb && SIsb.getActiveFolder() ? `<label><input type="checkbox" id="pkKit" checked> Save uploads to the brand kit (${esc(o.l)})</label>` : ''}
       <div class="btns"><button class="btn" type="button" data-act="up">⬆ Upload</button><button class="btn" type="button" data-act="clear">Use the brand kit's</button><button class="btn" type="button" data-act="close">Close</button></div>
       <input type="file" accept="image/*" hidden id="pkFile">`;
@@ -358,6 +375,35 @@
     el.style.left = Math.max(8, Math.min(innerWidth - 340, r.left)) + 'px';
     el.style.top = Math.max(8, Math.min(innerHeight - el.offsetHeight - 8, r.bottom + 6)) + 'px';
     const only = () => slot && $('pkOnly') && $('pkOnly').checked;
+    // Background: this spot, or (Only this spot off / no spot) every spot of this kind.
+    if (o.photo) {
+      const curBg = slot ? bgOf2(slot) : bgOf2(spotsOf(kind)[0]);
+      const sw = [['#ffffff', 'White'], ['#000000', 'Black']];
+      const kc = (KIT && KIT.colors) || {};
+      [[kc.primary, 'Brand primary'], [kc.accent, 'Brand accent'], [S.colors.primary, 'Brand primary'], [S.colors.accent, 'Brand accent']]
+        .forEach(([c, l]) => { c = HEX6(c); if (c && !sw.some(x => x[0] === c)) sw.push([c, l]); });
+      const paint = (extra) => {
+        const list = sw.concat(extra || []), now = slot ? bgOf2(slot) : bgOf2(spotsOf(kind)[0]);
+        if (!list.some(x => x[0] === now)) list.push([now, 'Custom']);
+        $('pkBg').innerHTML = list.map(([c, l]) => `<button type="button" class="sw-c${c === now ? ' on' : ''}" data-bg="${c}" title="${esc(l)} ${c}" aria-label="${esc(l)} ${c}" style="background:${c}"></button>`).join('') +
+          `<input type="color" id="pkBgIn" value="${now}" title="Pick any color">` +
+          (window.EyeDropper ? '<button type="button" class="drop" data-act="drop" title="Pick a color from anywhere on the screen">💧 Eyedropper</button>' : '');
+        $('pkBgIn').addEventListener('input', e => setBg(e.target.value));
+      };
+      const setBg = c => {
+        c = HEX6(c); if (!c) return;
+        (only() ? [slot] : spotsOf(kind)).forEach(id => { if (c === '#ffffff') delete S.bg[id]; else S.bg[id] = c; });
+        renderDeck(); save(); paint(_pal);
+      };
+      let _pal = [];
+      paint();
+      // The photo's own colors, as more swatches.
+      if (cur && window.SIBrand && SIBrand.palette) SIBrand.palette(cur).then(p => { if (!$('pk') || !$('pkBg')) return; _pal = (p || []).slice(0, 4).map(HEX6).filter(c => c && !sw.some(x => x[0] === c)).map(c => [c, 'From the photo']); paint(_pal); }).catch(() => {});
+      el.addEventListener('click', async e => {
+        const b = e.target.closest('[data-bg]'); if (b) return setBg(b.dataset.bg);
+        if (e.target.closest('[data-act="drop"]')) { try { const r = await new EyeDropper().open(); setBg(r.sRGBHex); } catch (x) {} }
+      });
+    }
     const apply = u => {
       if (only()) { if (u) S.slot[slot] = u; else delete S.slot[slot]; }
       else { if (slot) delete S.slot[slot]; if (u) { S.img[k] = u; S.by[k] = 'user'; } else { S.by[k] = 'kit'; S.img[k] = kitFor(k); } }
