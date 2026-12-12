@@ -187,7 +187,7 @@ body{margin:0}
 
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"audience":{"editor":"enum","options":["Sales team","Store leads","Support team"],"default":"Sales team","section":"Version"},"merchant":{"editor":"text","default":"[Merchant]","section":"Version"},"repName":{"editor":"text","default":"Drew","section":"Contact"},"repEmail":{"editor":"text","default":"drew@shipinsure.io","section":"Contact"},"accent":{"editor":"color","default":"#4F46E5","options":["#4F46E5","#2563EB","#0F766E","#15123B"],"section":"Look"},"showCta":{"editor":"boolean","default":true,"section":"Call to action"},"ctaTitle":{"editor":"text","default":"Need a hand?","section":"Call to action"},"ctaSub":{"editor":"text","default":"Message your ShipInsure contact","section":"Call to action"},"ctaButton":{"editor":"text","default":"Get help","section":"Call to action"},"$preview":{"width":1056,"height":816}}'>
+<script type="text/x-dc" data-dc-script data-props='{"audience":{"editor":"enum","options":["Sales team","Store leads","Support team"],"default":"Sales team","section":"Version"},"merchant":{"editor":"text","default":"[Merchant]","section":"Version"},"repName":{"editor":"text","default":"[Rep name]","section":"Contact"},"repEmail":{"editor":"text","default":"[Rep email]","section":"Contact"},"accent":{"editor":"color","default":"#4F46E5","options":["#4F46E5","#2563EB","#0F766E","#15123B"],"section":"Look"},"showCta":{"editor":"boolean","default":true,"section":"Call to action"},"ctaTitle":{"editor":"text","default":"Need a hand?","section":"Call to action"},"ctaSub":{"editor":"text","default":"Message your ShipInsure contact","section":"Call to action"},"ctaButton":{"editor":"text","default":"Get help","section":"Call to action"},"$preview":{"width":1056,"height":816}}'>
 class Component extends DCLogic {
   renderVals() {
     const audience = this.props.audience ?? 'Sales team';
@@ -201,8 +201,8 @@ class Component extends DCLogic {
       isLeads: audience === 'Store leads',
       isSupport: audience === 'Support team',
       merchant: this.props.merchant ?? '[Merchant]',
-      repName: this.props.repName ?? 'Drew',
-      repEmail: this.props.repEmail ?? 'drew@shipinsure.io',
+      repName: this.props.repName ?? '[Rep name]',
+      repEmail: this.props.repEmail ?? '[Rep email]',
       accent: this.props.accent ?? '#4F46E5'
     };
   }

@@ -43,23 +43,6 @@ body{margin:0}
 
 <div style="display: flex; flex-direction: column; gap: 22px; min-width: 0">
 
-<section style="display: flex; flex-direction: column; gap: 12px">
-<div style="font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: {{accent}}">What we want out of this call</div>
-<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px">
-<li style="display: flex; gap: 12px; align-items: baseline">
-<div style="flex: none; width: 7px; height: 7px; border-radius: 2px; background: {{accent}}; transform: translateY(-2px)"></div>
-<div style="font-size: 15px; line-height: 1.5">[Outcome #1, e.g. confirm how you ship and who owns claims today]</div>
-</li>
-<li style="display: flex; gap: 12px; align-items: baseline">
-<div style="flex: none; width: 7px; height: 7px; border-radius: 2px; background: {{accent}}; transform: translateY(-2px)"></div>
-<div style="font-size: 15px; line-height: 1.5">[Outcome #2, e.g. agree on a next step and date]</div>
-</li>
-<li style="display: flex; gap: 12px; align-items: baseline">
-<div style="flex: none; width: 7px; height: 7px; border-radius: 2px; background: {{accent}}; transform: translateY(-2px)"></div>
-<div style="font-size: 15px; line-height: 1.5">[Outcome #3]</div>
-</li>
-</ul>
-</section>
 <section style="display: flex; flex-direction: column; gap: 10px">
 <div style="font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: {{accent}}">Agenda</div>
 <table style="width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.4">
@@ -71,6 +54,27 @@ body{margin:0}
 <tr><td style="padding: 10px 12px 10px 0; border-bottom: 1px solid #E1E1EC; font-weight: 700">[Next steps]</td><td style="padding: 10px 12px 10px 0; border-bottom: 1px solid #E1E1EC">[5 min]</td><td style="padding: 10px 0 10px 0; border-bottom: 1px solid #E1E1EC">[Name]</td></tr>
 </tbody>
 </table>
+</section>
+<section style="display: flex; flex-direction: column; gap: 12px">
+<div style="font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: {{accent}}">What we want out of this call</div>
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px">
+<li style="display: flex; gap: 12px; align-items: baseline">
+<div style="flex: none; width: 7px; height: 7px; border-radius: 2px; background: {{accent}}; transform: translateY(-2px)"></div>
+<div style="font-size: 15px; line-height: 1.5">[Outcome #1, e.g. confirm how you ship and who owns claims today]</div>
+</li>
+<li style="display: flex; gap: 12px; align-items: baseline">
+<div style="flex: none; width: 7px; height: 7px; border-radius: 2px; background: {{accent}}; transform: translateY(-2px)"></div>
+<div style="font-size: 15px; line-height: 1.5">[Outcome #2]</div>
+</li>
+<li style="display: flex; gap: 12px; align-items: baseline">
+<div style="flex: none; width: 7px; height: 7px; border-radius: 2px; background: {{accent}}; transform: translateY(-2px)"></div>
+<div style="font-size: 15px; line-height: 1.5">Install the app for a staged preview</div>
+</li>
+<li style="display: flex; gap: 12px; align-items: baseline">
+<div style="flex: none; width: 7px; height: 7px; border-radius: 2px; background: {{accent}}; transform: translateY(-2px)"></div>
+<div style="font-size: 15px; line-height: 1.5">Agree on a next step and date</div>
+</li>
+</ul>
 </section>
 <section style="display: flex; flex-direction: column; gap: 12px">
 <div style="font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: {{accent}}">Helpful to have on hand</div>
@@ -95,9 +99,7 @@ body{margin:0}
 <aside style="display: flex; flex-direction: column; gap: 16px">
 <div style="background: #F3F3FC; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
 <div style="font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: {{accent}}">Call details</div>
-<div style="display: flex; flex-direction: column; gap: 2px"><div style="font-size: 12px; font-weight: 600; color: #4A4960">Date and time</div><div style="font-size: 14px; font-weight: 600; line-height: 1.4">{{meetingDate}}</div></div>
-<div style="display: flex; flex-direction: column; gap: 2px"><div style="font-size: 12px; font-weight: 600; color: #4A4960">Length</div><div style="font-size: 14px; font-weight: 600; line-height: 1.4">[30 min]</div></div>
-<div style="display: flex; flex-direction: column; gap: 2px"><div style="font-size: 12px; font-weight: 600; color: #4A4960">Join link</div><div style="font-size: 14px; font-weight: 600; line-height: 1.4">[Meeting link]</div></div>
+<div style="display: flex; flex-direction: row; gap: 12px; align-items: flex-start"><div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 2px"><div style="font-size: 12px; font-weight: 600; color: #4A4960">Date and time</div><div style="font-size: 14px; font-weight: 600; line-height: 1.4">{{meetingDate}}</div></div><div style="flex: none; display: flex; flex-direction: column; gap: 2px"><div style="font-size: 12px; font-weight: 600; color: #4A4960">Length</div><div style="font-size: 14px; font-weight: 600; line-height: 1.4; white-space: nowrap">[30 min]</div></div></div>
 <div style="display: flex; flex-direction: column; gap: 2px"><div style="font-size: 12px; font-weight: 600; color: #4A4960">Attendees</div><div style="font-size: 14px; font-weight: 600; line-height: 1.4">[Names, titles]</div></div>
 </div>
 <div style="border: 1px solid #3C3A7A; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 6px; background: radial-gradient(ellipse 110% 130% at 85% 105%, rgba(70, 82, 230, 0.75) 0%, rgba(70, 82, 230, 0) 70%), #15123B">
@@ -122,7 +124,7 @@ body{margin:0}
 </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props="{&quot;merchant&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;[Merchant]&quot;,&quot;section&quot;:&quot;Version&quot;},&quot;meetingDate&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;[Date]&quot;,&quot;section&quot;:&quot;Version&quot;},&quot;audience&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;[Recipient name]&quot;,&quot;section&quot;:&quot;Version&quot;},&quot;showMerchantLogo&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;section&quot;:&quot;Header&quot;},&quot;siLogo&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Auto&quot;,&quot;Horizontal · blue&quot;,&quot;Horizontal · blue/white&quot;,&quot;Horizontal · light grey&quot;,&quot;Horizontal · dark&quot;,&quot;Horizontal · black&quot;,&quot;Vertical · blue&quot;,&quot;Vertical · blue/white&quot;,&quot;Vertical · light grey&quot;,&quot;Vertical · dark&quot;],&quot;default&quot;:&quot;Auto&quot;,&quot;section&quot;:&quot;Header&quot;},&quot;siLogoH&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;min&quot;:16,&quot;max&quot;:96,&quot;step&quot;:2,&quot;unit&quot;:&quot;px&quot;,&quot;default&quot;:30,&quot;section&quot;:&quot;Header&quot;},&quot;showHero&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;section&quot;:&quot;Header&quot;},&quot;heroSize&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;min&quot;:40,&quot;max&quot;:200,&quot;step&quot;:4,&quot;unit&quot;:&quot;px&quot;,&quot;default&quot;:100,&quot;section&quot;:&quot;Header&quot;},&quot;repName&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Drew Shafer&quot;,&quot;section&quot;:&quot;Contact&quot;},&quot;repEmail&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;drew@shipinsure.io&quot;,&quot;section&quot;:&quot;Contact&quot;},&quot;repPhone&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;(801) 368 - 1134&quot;,&quot;section&quot;:&quot;Contact&quot;},&quot;accent&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#4652E6&quot;,&quot;options&quot;:[&quot;#4652E6&quot;,&quot;#15123B&quot;,&quot;#0F766E&quot;,&quot;#B45309&quot;],&quot;section&quot;:&quot;Look&quot;},&quot;showCta&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;section&quot;:&quot;Call to action&quot;},&quot;ctaTitle&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Pick a time&quot;,&quot;section&quot;:&quot;Call to action&quot;},&quot;ctaSub&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Confirm your call slot&quot;,&quot;section&quot;:&quot;Call to action&quot;},&quot;ctaButton&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Confirm time&quot;,&quot;section&quot;:&quot;Call to action&quot;},&quot;$preview&quot;:{&quot;width&quot;:816,&quot;height&quot;:1056}}">
+<script type="text/x-dc" data-dc-script data-props="{&quot;merchant&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;[Merchant]&quot;,&quot;section&quot;:&quot;Version&quot;},&quot;meetingDate&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;[Date]&quot;,&quot;section&quot;:&quot;Version&quot;},&quot;audience&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;[Recipient name]&quot;,&quot;section&quot;:&quot;Version&quot;},&quot;showMerchantLogo&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;section&quot;:&quot;Header&quot;},&quot;siLogo&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Auto&quot;,&quot;Horizontal · blue&quot;,&quot;Horizontal · blue/white&quot;,&quot;Horizontal · light grey&quot;,&quot;Horizontal · dark&quot;,&quot;Horizontal · black&quot;,&quot;Vertical · blue&quot;,&quot;Vertical · blue/white&quot;,&quot;Vertical · light grey&quot;,&quot;Vertical · dark&quot;],&quot;default&quot;:&quot;Auto&quot;,&quot;section&quot;:&quot;Header&quot;},&quot;siLogoH&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;min&quot;:16,&quot;max&quot;:96,&quot;step&quot;:2,&quot;unit&quot;:&quot;px&quot;,&quot;default&quot;:30,&quot;section&quot;:&quot;Header&quot;},&quot;showHero&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;section&quot;:&quot;Header&quot;},&quot;heroSize&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;min&quot;:40,&quot;max&quot;:200,&quot;step&quot;:4,&quot;unit&quot;:&quot;px&quot;,&quot;default&quot;:100,&quot;section&quot;:&quot;Header&quot;},&quot;repName&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;[Rep name]&quot;,&quot;section&quot;:&quot;Contact&quot;},&quot;repEmail&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;[Rep email]&quot;,&quot;section&quot;:&quot;Contact&quot;},&quot;repPhone&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;[Rep phone]&quot;,&quot;section&quot;:&quot;Contact&quot;},&quot;accent&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#4652E6&quot;,&quot;options&quot;:[&quot;#4652E6&quot;,&quot;#15123B&quot;,&quot;#0F766E&quot;,&quot;#B45309&quot;],&quot;section&quot;:&quot;Look&quot;},&quot;showCta&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;section&quot;:&quot;Call to action&quot;},&quot;ctaTitle&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Pick a time&quot;,&quot;section&quot;:&quot;Call to action&quot;},&quot;ctaSub&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Confirm your call slot&quot;,&quot;section&quot;:&quot;Call to action&quot;},&quot;ctaButton&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Confirm time&quot;,&quot;section&quot;:&quot;Call to action&quot;},&quot;$preview&quot;:{&quot;width&quot;:816,&quot;height&quot;:1056}}">
 class Component extends DCLogic {
   renderVals() {
     var p = this.props;
@@ -148,9 +150,9 @@ class Component extends DCLogic {
       showMerchantLogo: p.showMerchantLogo ?? true,
       showHero: p.showHero ?? true,
       heroSize: p.heroSize ?? 100,
-      repName: p.repName ?? 'Drew Shafer',
-      repEmail: p.repEmail ?? 'drew@shipinsure.io',
-      repPhone: p.repPhone ?? '(801) 368 - 1134',
+      repName: p.repName ?? '[Rep name]',
+      repEmail: p.repEmail ?? '[Rep email]',
+      repPhone: p.repPhone ?? '[Rep phone]',
       accent: p.accent ?? '#4652E6'
     };
   }

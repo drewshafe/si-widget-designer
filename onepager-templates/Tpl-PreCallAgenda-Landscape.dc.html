@@ -16,10 +16,19 @@ body{margin:0}
 <div style="width: 1056px; height: 816px; box-sizing: border-box; display: flex; flex-direction: column; background: #FFFFFF; color: #17152B; font-family: 'Montserrat', system-ui, sans-serif; overflow: hidden; position: relative">
 
 <header style="position: relative; flex: none; box-sizing: border-box; min-height: 104px; background: #FFFFFF; border-bottom: 1px solid #E1E1EC; overflow: hidden">
-<sc-if value="{{showHero}}" hint-placeholder-val="{{ true }}">
-<img src="onepager-assets/si2-hero-grey.png" alt="" aria-hidden="true" style="position: absolute; right: 56px; top: 50%; transform: translateY(-50%); height: {{heroSize}}px; width: auto">
-</sc-if>
 <div style="position: relative; box-sizing: border-box; min-height: 104px; padding: 16px 56px; display: flex; flex-direction: row; align-items: center; gap: 28px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h1 style="margin: 0; font-size: 30px; font-weight: 800; line-height: 1.12; letter-spacing: -0.015em; color: #17152B">Call agenda</h1>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="font-size: 15px; font-weight: 500; color: #4A4960">{{merchant}} × ShipInsure</div>
+<div style="display: flex; flex-direction: row; gap: 32px; align-items: flex-start"><div style="display: flex; flex-direction: column; gap: 1px"><div style="font-size: 11px; font-weight: 600; color: #4A4960">Date and time</div><div style="font-size: 13px; font-weight: 700; line-height: 1.35; white-space: nowrap">{{meetingDate}}</div></div><div style="display: flex; flex-direction: column; gap: 1px"><div style="font-size: 11px; font-weight: 600; color: #4A4960">Length</div><div style="font-size: 13px; font-weight: 700; line-height: 1.35; white-space: nowrap">30 min</div></div><div style="display: flex; flex-direction: column; gap: 1px"><div style="font-size: 11px; font-weight: 600; color: #4A4960">Attendees</div><div style="font-size: 13px; font-weight: 700; line-height: 1.35">[Names, titles]</div></div></div>
+</div>
+</div>
+<div style="flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center">
+<sc-if value="{{showHero}}" hint-placeholder-val="{{ true }}">
+<img src="onepager-assets/si2-hero-grey.png" alt="" aria-hidden="true" style="display: block; height: {{heroSize}}px; width: auto">
+</sc-if>
+</div>
 <div style="display: flex; align-items: center; gap: 16px">
 <img src="{{siLogoSrc}}" alt="ShipInsure" style="display: block; height: {{siLogoH}}px; width: auto">
 <sc-if value="{{showMerchantLogo}}" hint-placeholder-val="{{ true }}">
@@ -29,78 +38,77 @@ body{margin:0}
 </div>
 </sc-if>
 </div>
-<div style="display: flex; flex-direction: column; gap: 8px">
-<h1 style="margin: 0; font-size: 30px; font-weight: 800; line-height: 1.12; letter-spacing: -0.015em; color: #17152B">Call agenda</h1>
-<div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap">
-<div style="font-size: 15px; font-weight: 500; color: #4A4960">{{merchant}} × ShipInsure · {{meetingDate}}</div>
-<div style="font-size: 12px; font-weight: 600; padding: 5px 11px; border: 1px solid #C9C9DA; border-radius: 6px; background: #FFFFFF; color: #17152B">For: {{audience}}</div>
-</div>
-</div>
 </div>
 </header>
 
-<main style="flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 250px; grid-template-rows: auto auto; column-gap: 28px; row-gap: 18px; align-content: start; align-items: start; padding: 20px 56px 12px">
+<main style="flex: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 250px; grid-template-rows: auto auto; column-gap: 32px; row-gap: 52px; align-content: start; align-items: start; padding: 42px 56px 40px; position: relative; isolation: isolate">
+<sc-if value="{{glassOn}}" hint-placeholder-val="{{ false }}">
+<div aria-hidden="true" style="position: absolute; left: 20px; top: 10px; width: 300px; height: 230px; border-radius: 999px; background: #6B73FF; opacity: 0.45; filter: blur(52px); z-index: -1"></div>
+<div aria-hidden="true" style="position: absolute; left: 430px; top: 330px; width: 320px; height: 150px; border-radius: 999px; background: #2FC9B8; opacity: 0.4; filter: blur(52px); z-index: -1"></div>
+<div aria-hidden="true" style="position: absolute; right: 30px; top: 300px; width: 260px; height: 170px; border-radius: 999px; background: #A78BFA; opacity: 0.35; filter: blur(52px); z-index: -1"></div>
+</sc-if>
 
 <div style="display: contents">
 
-<section style="display: flex; flex-direction: column; gap: 12px">
-<div style="font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: {{accent}}">What we want out of this call</div>
-<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px">
-<li style="display: flex; gap: 12px; align-items: baseline">
-<div style="flex: none; width: 7px; height: 7px; border-radius: 2px; background: {{accent}}; transform: translateY(-2px)"></div>
-<div style="font-size: 15px; line-height: 1.5">[Outcome #1, e.g. confirm how you ship and who owns claims today]</div>
-</li>
-<li style="display: flex; gap: 12px; align-items: baseline">
-<div style="flex: none; width: 7px; height: 7px; border-radius: 2px; background: {{accent}}; transform: translateY(-2px)"></div>
-<div style="font-size: 15px; line-height: 1.5">[Outcome #2, e.g. agree on a next step and date]</div>
-</li>
-<li style="display: flex; gap: 12px; align-items: baseline">
-<div style="flex: none; width: 7px; height: 7px; border-radius: 2px; background: {{accent}}; transform: translateY(-2px)"></div>
-<div style="font-size: 15px; line-height: 1.5">[Outcome #3]</div>
-</li>
-</ul>
-</section>
-<section style="display: flex; flex-direction: column; gap: 10px">
+<sc-if value="{{showPanel}}" hint-placeholder-val="{{ true }}">
+<div aria-hidden="true" style="grid-column: 2 / span 2; grid-row: 1; align-self: stretch; margin: -26px -22px -26px -18px; border-radius: 22px; border: {{panelBorder}}; background: {{panelBg}}; box-shadow: {{panelShadow}}; backdrop-filter: {{cardBlur}}; -webkit-backdrop-filter: {{cardBlur}}"></div>
+</sc-if>
+
+<section style="grid-column: 1; grid-row: 1; display: flex; flex-direction: column; gap: 10px">
 <div style="font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: {{accent}}">Agenda</div>
 <table style="width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.4">
-<thead><tr><th style="text-align: left; font-size: 12px; font-weight: 700; color: #4A4960; border-bottom: 1px solid #C9C9DA; padding: 0 12px 8px 0">Topic</th><th style="text-align: left; font-size: 12px; font-weight: 700; color: #4A4960; border-bottom: 1px solid #C9C9DA; padding: 0 12px 8px 0; width: 72px">Time</th><th style="text-align: left; font-size: 12px; font-weight: 700; color: #4A4960; border-bottom: 1px solid #C9C9DA; padding: 0 0 8px 0; width: 90px">Lead</th></tr></thead>
+<thead><tr><th style="text-align: left; font-size: 12px; font-weight: 700; color: #4A4960; border-bottom: 1px solid #C9C9DA; padding: 0 12px 8px 0">Topic</th><th style="text-align: left; font-size: 12px; font-weight: 700; color: #4A4960; border-bottom: 1px solid #C9C9DA; padding: 0 12px 8px 0; width: 72px">Time</th></tr></thead>
 <tbody>
-<tr><td style="padding: 10px 12px 10px 0; border-bottom: 1px solid #E1E1EC; font-weight: 700">[Intro and goals]</td><td style="padding: 10px 12px 10px 0; border-bottom: 1px solid #E1E1EC">[5 min]</td><td style="padding: 10px 0 10px 0; border-bottom: 1px solid #E1E1EC">[Name]</td></tr>
-<tr><td style="padding: 10px 12px 10px 0; border-bottom: 1px solid #E1E1EC; font-weight: 700">[Your current setup]</td><td style="padding: 10px 12px 10px 0; border-bottom: 1px solid #E1E1EC">[10 min]</td><td style="padding: 10px 0 10px 0; border-bottom: 1px solid #E1E1EC">[Name]</td></tr>
-<tr><td style="padding: 10px 12px 10px 0; border-bottom: 1px solid #E1E1EC; font-weight: 700">[How ShipInsure fits]</td><td style="padding: 10px 12px 10px 0; border-bottom: 1px solid #E1E1EC">[15 min]</td><td style="padding: 10px 0 10px 0; border-bottom: 1px solid #E1E1EC">[Name]</td></tr>
-<tr><td style="padding: 10px 12px 10px 0; border-bottom: 1px solid #E1E1EC; font-weight: 700">[Next steps]</td><td style="padding: 10px 12px 10px 0; border-bottom: 1px solid #E1E1EC">[5 min]</td><td style="padding: 10px 0 10px 0; border-bottom: 1px solid #E1E1EC">[Name]</td></tr>
+<tr><td style="padding: 15px 12px 15px 0; border-bottom: 1px solid #E1E1EC; font-weight: 700">Intro and goals</td><td style="padding: 15px 12px 15px 0; border-bottom: 1px solid #E1E1EC">5 min</td></tr>
+<tr><td style="padding: 15px 12px 15px 0; border-bottom: 1px solid #E1E1EC; font-weight: 700">Your current setup</td><td style="padding: 15px 12px 15px 0; border-bottom: 1px solid #E1E1EC">10 min</td></tr>
+<tr><td style="padding: 15px 12px 15px 0; border-bottom: 1px solid #E1E1EC; font-weight: 700">How ShipInsure fits</td><td style="padding: 15px 12px 15px 0; border-bottom: 1px solid #E1E1EC">15 min</td></tr>
+<tr><td style="padding: 15px 12px 15px 0; border-bottom: 1px solid #E1E1EC; font-weight: 700">Next steps</td><td style="padding: 15px 12px 15px 0; border-bottom: 1px solid #E1E1EC">5 min</td></tr>
 </tbody>
 </table>
 </section>
-<section style="grid-column: 1 / span 2; display: flex; flex-direction: column; gap: 12px">
+<section style="grid-column: 2; grid-row: 1; position: relative; display: flex; flex-direction: column; gap: 12px">
+<div style="font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: {{accent}}">What we want out of this call</div>
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px">
+<li style="display: flex; gap: 12px; align-items: baseline">
+<div style="flex: none; width: 7px; height: 7px; border-radius: 2px; background: {{accent}}; transform: translateY(-2px)"></div>
+<div style="font-size: 15px; line-height: 1.5">Confirm how you ship and who owns claims today</div>
+</li>
+<li style="display: flex; gap: 12px; align-items: baseline">
+<div style="flex: none; width: 7px; height: 7px; border-radius: 2px; background: {{accent}}; transform: translateY(-2px)"></div>
+<div style="font-size: 15px; line-height: 1.5">Show you how we can help &amp; align on the economics</div>
+</li>
+<li style="display: flex; gap: 12px; align-items: baseline">
+<div style="flex: none; width: 7px; height: 7px; border-radius: 2px; background: {{accent}}; transform: translateY(-2px)"></div>
+<div style="font-size: 15px; line-height: 1.5">Install the app for a staged preview</div>
+</li>
+<li style="display: flex; gap: 12px; align-items: baseline">
+<div style="flex: none; width: 7px; height: 7px; border-radius: 2px; background: {{accent}}; transform: translateY(-2px)"></div>
+<div style="font-size: 15px; line-height: 1.5">Agree on a next step and date</div>
+</li>
+</ul>
+</section>
+<section style="grid-column: 1 / span 3; grid-row: 2; display: flex; flex-direction: column; gap: 12px">
 <div style="font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: {{accent}}">Helpful to have on hand</div>
-<div style="display: flex; flex-direction: column; gap: 10px">
-<div style="display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 10px; background: #F3F3FC">
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 4px; padding: 20px 20px; border-radius: 12px; background: {{cardBg}}; border: {{cardBorder}}; box-shadow: {{cardShadow}}; backdrop-filter: {{cardBlur}}; -webkit-backdrop-filter: {{cardBlur}}">
 <div style="font-size: 14.5px; font-weight: 700">Order and shipping volume</div>
-<div style="font-size: 13px; line-height: 1.45; color: #4A4960">[Monthly orders, average order value]</div>
+<div style="font-size: 13px; line-height: 1.45; color: #4A4960">Monthly orders, average order value</div>
 </div>
-<div style="display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 10px; background: #F3F3FC">
+<div style="display: flex; flex-direction: column; gap: 4px; padding: 20px 20px; border-radius: 12px; background: {{cardBg}}; border: {{cardBorder}}; box-shadow: {{cardShadow}}; backdrop-filter: {{cardBlur}}; -webkit-backdrop-filter: {{cardBlur}}">
 <div style="font-size: 14.5px; font-weight: 700">Current protection or claims process</div>
-<div style="font-size: 13px; line-height: 1.45; color: #4A4960">[Provider, who handles claims]</div>
+<div style="font-size: 13px; line-height: 1.45; color: #4A4960">Provider or who handles claims</div>
 </div>
-<div style="display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 10px; background: #F3F3FC">
+<div style="display: flex; flex-direction: column; gap: 4px; padding: 20px 20px; border-radius: 12px; background: {{cardBg}}; border: {{cardBorder}}; box-shadow: {{cardShadow}}; backdrop-filter: {{cardBlur}}; -webkit-backdrop-filter: {{cardBlur}}">
 <div style="font-size: 14.5px; font-weight: 700">Who else should join</div>
-<div style="font-size: 13px; line-height: 1.45; color: #4A4960">[Roles that decide or implement]</div>
+<div style="font-size: 13px; line-height: 1.45; color: #4A4960">Roles that decide or implement</div>
 </div>
 </div>
 </section>
 
 </div>
 
-<aside style="grid-column: 3; grid-row: 1 / span 2; display: flex; flex-direction: column; gap: 16px">
-<div style="background: #F3F3FC; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
-<div style="font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: {{accent}}">Call details</div>
-<div style="display: flex; flex-direction: column; gap: 2px"><div style="font-size: 12px; font-weight: 600; color: #4A4960">Date and time</div><div style="font-size: 14px; font-weight: 600; line-height: 1.4">{{meetingDate}}</div></div>
-<div style="display: flex; flex-direction: column; gap: 2px"><div style="font-size: 12px; font-weight: 600; color: #4A4960">Length</div><div style="font-size: 14px; font-weight: 600; line-height: 1.4">[30 min]</div></div>
-<div style="display: flex; flex-direction: column; gap: 2px"><div style="font-size: 12px; font-weight: 600; color: #4A4960">Join link</div><div style="font-size: 14px; font-weight: 600; line-height: 1.4">[Meeting link]</div></div>
-<div style="display: flex; flex-direction: column; gap: 2px"><div style="font-size: 12px; font-weight: 600; color: #4A4960">Attendees</div><div style="font-size: 14px; font-weight: 600; line-height: 1.4">[Names, titles]</div></div>
-</div>
-<div style="border: 1px solid #3C3A7A; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 6px; background: radial-gradient(ellipse 110% 130% at 85% 105%, rgba(70, 82, 230, 0.75) 0%, rgba(70, 82, 230, 0) 70%), #15123B">
+<aside style="grid-column: 3; grid-row: 1; position: relative; display: flex; flex-direction: column; gap: 16px">
+<div style="border: {{contactBorder}}; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 6px; background: {{contactBg}}; box-shadow: {{contactShadow}}; backdrop-filter: {{cardBlur}}; -webkit-backdrop-filter: {{cardBlur}}">
 <div style="font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #C5C7F6">Your ShipInsure contact</div>
 <div style="font-size: 16px; font-weight: 700; color: #FFFFFF">{{repName}}</div>
 <div style="font-size: 13px; color: #D5D6F5">{{repEmail}}</div>
@@ -111,17 +119,17 @@ body{margin:0}
 </main>
 
 <sc-if value="{{showCta}}" hint-placeholder-val="{{ true }}">
-<div style="position: relative; flex: none; margin: 4px 56px 20px; height: 106px"><div style="position: absolute; left: -26px; top: -22px; width: 210px; height: 150px; border-radius: 999px; background: #6B73FF; opacity: 0.6; filter: blur(36px)"></div><div style="position: absolute; right: 150px; bottom: -28px; width: 230px; height: 90px; border-radius: 999px; background: #2FC9B8; opacity: 0.5; filter: blur(34px)"></div><div style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; border-radius: 24px; background: linear-gradient(135deg, rgba(255,255,255,0.18), rgba(255,255,255,0) 45%), rgba(21,36,74,0.78); -webkit-backdrop-filter: blur(22px) saturate(1.7); backdrop-filter: blur(22px) saturate(1.7); border: 1px solid rgba(255,255,255,0.22); box-shadow: inset 0 1px 0 rgba(255,255,255,0.4), inset 0 -1px 0 rgba(255,255,255,0.08), 0 10px 30px rgba(21,36,74,0.28)"></div><div style="position: relative; height: 106px; display: flex; align-items: center; gap: 12px; padding: 0 0 0 24px">
-<div style="flex: none; width: 112px; font-size: 22px; line-height: 1.12; font-weight: 300; color: #FFFFFF">Keeping merchants the <span style="font-weight: 800; color: #6B73FF">hero</span></div>
+<div style="position: relative; flex: none; margin: 4px 56px 20px; width: 1032px; display: block; margin-left: 10px; height: 105px; margin-bottom: 10px"><div style="position: absolute; left: 0px; top: 0px; width: 184px; height: 128px; border-radius: 999px; background: #6B73FF; opacity: 0.6; filter: blur(36px)"></div><div style="position: absolute; right: 150px; bottom: -28px; width: 230px; height: 90px; border-radius: 999px; background: #2FC9B8; opacity: 0.5; filter: blur(34px)"></div><div style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; border-radius: 24px; background: linear-gradient(135deg, rgba(255,255,255,0.18), rgba(255,255,255,0) 45%), rgba(21,36,74,0.78); -webkit-backdrop-filter: blur(22px) saturate(1.7); backdrop-filter: blur(22px) saturate(1.7); border: 1px solid rgba(255,255,255,0.22); box-shadow: inset 0 1px 0 rgba(255,255,255,0.4), inset 0 -1px 0 rgba(255,255,255,0.08), 0 10px 30px rgba(21,36,74,0.28)"></div><div style="position: relative; height: 106px; display: flex; align-items: center; gap: 12px; padding: 0 0 0 24px">
+<div style="flex: none; font-size: 32px; line-height: 1.12; font-weight: 300; color: #FFFFFF; display: block; position: static">Keeping merchants the <span style="font-weight: 800; color: #6B73FF">hero</span></div>
 <div style="flex: none; width: 1px; height: 54px; background: #3A4A74"></div>
-<div style="flex: none; width: 176px; display: flex; flex-direction: column; gap: 3px"><div style="font-size: 15px; font-weight: 700; color: #FFFFFF">{{ctaTitle}}</div><div style="font-size: 12.5px; color: #C9D0EA">{{ctaSub}}</div></div>
-<div style="flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center"><div style="flex: none; display: flex; align-items: center; gap: 10px; padding: 12px 20px; border-radius: 999px; background: linear-gradient(180deg, #8A90FF, #6B73FF); border: 1px solid rgba(255,255,255,0.4); color: #FFFFFF; font-size: 13px; font-weight: 700; box-shadow: inset 0 1px 0 rgba(255,255,255,0.55), 0 4px 14px rgba(107,115,255,0.45)">{{ctaButton}}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4l8 8-8 8"></path></svg></div></div><img src="onepager-assets/dc/cta-package.png" alt="" style="flex: none; align-self: flex-end; margin: 0 21px 3px 0; height: 101px; width: 100px; display: block; object-fit: cover; object-position: 50% 0%">
+<div style="flex: none; width: 176px; display: flex; flex-direction: column; gap: 3px"><div style="font-size: 20px; font-weight: 700; color: #FFFFFF">{{ctaTitle}}</div><div style="font-size: 12.5px; color: #C9D0EA">{{ctaSub}}</div></div>
+<div style="flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; width: 239px"><div style="flex: none; display: flex; align-items: center; gap: 10px; padding: 12px 20px; border-radius: 999px; background: linear-gradient(180deg, #8A90FF, #6B73FF); border: 1px solid rgba(255,255,255,0.4); color: #FFFFFF; font-size: 13px; font-weight: 700; box-shadow: inset 0 1px 0 rgba(255,255,255,0.55), 0 4px 14px rgba(107,115,255,0.45)">{{ctaButton}}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4l8 8-8 8"></path></svg></div></div><img src="onepager-assets/dc/cta-package.png" alt="" style="flex: none; align-self: flex-end; margin: 0 21px 3px 0; height: 101px; width: 100px; display: block; object-fit: contain">
 </div>
 </div>
 </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props="{&quot;merchant&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;[Merchant]&quot;,&quot;section&quot;:&quot;Version&quot;},&quot;meetingDate&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;[Date]&quot;,&quot;section&quot;:&quot;Version&quot;},&quot;audience&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;[Recipient name]&quot;,&quot;section&quot;:&quot;Version&quot;},&quot;showMerchantLogo&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;section&quot;:&quot;Header&quot;},&quot;siLogo&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Auto&quot;,&quot;Horizontal · blue&quot;,&quot;Horizontal · blue/white&quot;,&quot;Horizontal · light grey&quot;,&quot;Horizontal · dark&quot;,&quot;Horizontal · black&quot;,&quot;Vertical · blue&quot;,&quot;Vertical · blue/white&quot;,&quot;Vertical · light grey&quot;,&quot;Vertical · dark&quot;],&quot;default&quot;:&quot;Auto&quot;,&quot;section&quot;:&quot;Header&quot;},&quot;siLogoH&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;min&quot;:16,&quot;max&quot;:96,&quot;step&quot;:2,&quot;unit&quot;:&quot;px&quot;,&quot;default&quot;:30,&quot;section&quot;:&quot;Header&quot;},&quot;showHero&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;section&quot;:&quot;Header&quot;},&quot;heroSize&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;min&quot;:40,&quot;max&quot;:200,&quot;step&quot;:4,&quot;unit&quot;:&quot;px&quot;,&quot;default&quot;:100,&quot;section&quot;:&quot;Header&quot;},&quot;repName&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Drew Shafer&quot;,&quot;section&quot;:&quot;Contact&quot;},&quot;repEmail&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;drew@shipinsure.io&quot;,&quot;section&quot;:&quot;Contact&quot;},&quot;repPhone&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;(801) 368 - 1134&quot;,&quot;section&quot;:&quot;Contact&quot;},&quot;accent&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#4652E6&quot;,&quot;options&quot;:[&quot;#4652E6&quot;,&quot;#15123B&quot;,&quot;#0F766E&quot;,&quot;#B45309&quot;],&quot;section&quot;:&quot;Look&quot;},&quot;showCta&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;section&quot;:&quot;Call to action&quot;},&quot;ctaTitle&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Pick a time&quot;,&quot;section&quot;:&quot;Call to action&quot;},&quot;ctaSub&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Confirm your call slot&quot;,&quot;section&quot;:&quot;Call to action&quot;},&quot;ctaButton&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Confirm time&quot;,&quot;section&quot;:&quot;Call to action&quot;},&quot;$preview&quot;:{&quot;width&quot;:1056,&quot;height&quot;:816}}">
+<script type="text/x-dc" data-dc-script data-props="{&quot;merchant&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;[Merchant]&quot;,&quot;section&quot;:&quot;Version&quot;},&quot;meetingDate&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Date&quot;,&quot;section&quot;:&quot;Version&quot;},&quot;showMerchantLogo&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;section&quot;:&quot;Header&quot;},&quot;siLogo&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Auto&quot;,&quot;Horizontal · blue&quot;,&quot;Horizontal · blue/white&quot;,&quot;Horizontal · light grey&quot;,&quot;Horizontal · dark&quot;,&quot;Horizontal · black&quot;,&quot;Vertical · blue&quot;,&quot;Vertical · blue/white&quot;,&quot;Vertical · light grey&quot;,&quot;Vertical · dark&quot;],&quot;default&quot;:&quot;Auto&quot;,&quot;section&quot;:&quot;Header&quot;},&quot;siLogoH&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;min&quot;:16,&quot;max&quot;:96,&quot;step&quot;:2,&quot;unit&quot;:&quot;px&quot;,&quot;default&quot;:30,&quot;section&quot;:&quot;Header&quot;},&quot;showHero&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;section&quot;:&quot;Header&quot;},&quot;heroSize&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;min&quot;:40,&quot;max&quot;:200,&quot;step&quot;:4,&quot;unit&quot;:&quot;px&quot;,&quot;default&quot;:100,&quot;section&quot;:&quot;Header&quot;},&quot;repName&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;[Rep name]&quot;,&quot;section&quot;:&quot;Contact&quot;},&quot;repEmail&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;[Rep email]&quot;,&quot;section&quot;:&quot;Contact&quot;},&quot;repPhone&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;[Rep phone]&quot;,&quot;section&quot;:&quot;Contact&quot;},&quot;blockStyle&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Current&quot;,&quot;Frosted&quot;,&quot;Liquid glass&quot;],&quot;default&quot;:&quot;Current&quot;,&quot;section&quot;:&quot;Blocks&quot;},&quot;showPanel&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;section&quot;:&quot;Background&quot;},&quot;panelBgUrl&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;&quot;,&quot;section&quot;:&quot;Background&quot;},&quot;accent&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#4652E6&quot;,&quot;options&quot;:[&quot;#4652E6&quot;,&quot;#15123B&quot;,&quot;#0F766E&quot;,&quot;#B45309&quot;],&quot;section&quot;:&quot;Look&quot;},&quot;showCta&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;section&quot;:&quot;Call to action&quot;},&quot;ctaTitle&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Pick a time&quot;,&quot;section&quot;:&quot;Call to action&quot;},&quot;ctaSub&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Confirm your call slot&quot;,&quot;section&quot;:&quot;Call to action&quot;},&quot;ctaButton&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Confirm time&quot;,&quot;section&quot;:&quot;Call to action&quot;},&quot;$preview&quot;:{&quot;width&quot;:1056,&quot;height&quot;:816}}">
 class Component extends DCLogic {
   renderVals() {
     var p = this.props;
@@ -134,7 +142,39 @@ class Component extends DCLogic {
     };
     // Auto = Horizontal dark (these pages use a light header)
     var siLogo = p.siLogo ?? 'Auto';
+    var bs = p.blockStyle ?? 'Current';
+    var G = {
+      'Current': {
+        cardBg: '#F3F3FC', cardBorder: 'none', cardShadow: 'none', cardBlur: 'none',
+        panelBorder: '1px solid #E1E1EC', panelShadow: 'none',
+        contactBorder: '1px solid #3C3A7A', contactShadow: 'none',
+        contactBg: 'radial-gradient(ellipse 110% 130% at 85% 105%, rgba(70, 82, 230, 0.75) 0%, rgba(70, 82, 230, 0) 70%), #15123B'
+      },
+      'Frosted': {
+        cardBg: 'rgba(255,255,255,0.55)', cardBorder: '1px solid rgba(255,255,255,0.75)', cardShadow: '0 4px 18px rgba(21,18,59,0.08)', cardBlur: 'blur(14px)',
+        panelBorder: '1px solid rgba(255,255,255,0.7)', panelShadow: '0 6px 24px rgba(21,18,59,0.08)',
+        contactBorder: '1px solid rgba(255,255,255,0.25)', contactShadow: '0 6px 24px rgba(21,18,59,0.18)',
+        contactBg: 'rgba(21,18,59,0.78)'
+      },
+      'Liquid glass': {
+        cardBg: 'linear-gradient(135deg, rgba(255,255,255,0.75), rgba(255,255,255,0.22) 50%), rgba(243,243,252,0.35)', cardBorder: '1px solid rgba(255,255,255,0.85)',
+        cardShadow: 'inset 0 1px 0 rgba(255,255,255,0.95), inset 0 -1px 0 rgba(70,82,230,0.10), 0 10px 30px rgba(70,82,230,0.16)', cardBlur: 'blur(22px) saturate(1.8)',
+        panelBorder: '1px solid rgba(255,255,255,0.85)', panelShadow: 'inset 0 1px 0 rgba(255,255,255,0.95), inset 0 -1px 0 rgba(70,82,230,0.08), 0 12px 34px rgba(70,82,230,0.16)',
+        contactBorder: '1px solid rgba(255,255,255,0.3)', contactShadow: 'inset 0 1px 0 rgba(255,255,255,0.4), inset 0 -1px 0 rgba(255,255,255,0.08), 0 10px 30px rgba(21,36,74,0.28)',
+        contactBg: 'linear-gradient(135deg, rgba(255,255,255,0.20), rgba(255,255,255,0) 45%), rgba(21,36,74,0.74)'
+      }
+    };
+    var g = G[bs] || G['Current'];
+    var glassOn = bs !== 'Current';
+    var panelBgBase = (p.panelBgUrl && String(p.panelBgUrl).trim())
+        ? 'linear-gradient(rgba(255,255,255,0.8), rgba(255,255,255,0.8)), url("' + String(p.panelBgUrl).trim().replace(/"/g, '') + '") center / cover no-repeat'
+        : 'radial-gradient(ellipse 70% 90% at 12% 0%, rgba(107,115,255,0.30) 0%, rgba(107,115,255,0) 70%), radial-gradient(ellipse 60% 80% at 100% 100%, rgba(47,201,184,0.24) 0%, rgba(47,201,184,0) 70%), linear-gradient(180deg, #F6F6FE, #EEEEFB)';
+    var panelBg = bs === 'Current' ? panelBgBase : (bs === 'Frosted' ? 'rgba(255,255,255,0.42)' : 'linear-gradient(135deg, rgba(255,255,255,0.6), rgba(255,255,255,0.15) 55%), rgba(255,255,255,0.18)');
     return {
+      glassOn: glassOn,
+      cardBg: g.cardBg, cardBorder: g.cardBorder, cardShadow: g.cardShadow, cardBlur: g.cardBlur,
+      panelBorder: g.panelBorder, panelShadow: g.panelShadow,
+      contactBorder: g.contactBorder, contactShadow: g.contactShadow, contactBg: g.contactBg,
       showCta: p.showCta ?? true,
       ctaTitle: p.ctaTitle ?? "Pick a time",
       ctaSub: p.ctaSub ?? "Confirm your call slot",
@@ -143,13 +183,14 @@ class Component extends DCLogic {
       siLogoH: p.siLogoH ?? 30,
       merchant: p.merchant ?? '[Merchant]',
       meetingDate: p.meetingDate ?? '[Date]',
-      audience: p.audience ?? '[Recipient name]',
       showMerchantLogo: p.showMerchantLogo ?? true,
       showHero: p.showHero ?? true,
       heroSize: p.heroSize ?? 100,
-      repName: p.repName ?? 'Drew Shafer',
-      repEmail: p.repEmail ?? 'drew@shipinsure.io',
-      repPhone: p.repPhone ?? '(801) 368 - 1134',
+      repName: p.repName ?? '[Rep name]',
+      repEmail: p.repEmail ?? '[Rep email]',
+      repPhone: p.repPhone ?? '[Rep phone]',
+      showPanel: p.showPanel ?? true,
+      panelBg: panelBg,
       accent: p.accent ?? '#4652E6'
     };
   }
