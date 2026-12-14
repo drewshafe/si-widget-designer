@@ -10,6 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://drewshafe.github.io/si-roi-calculator/sb.js"></script>
 <script src="https://drewshafe.github.io/si-roi-calculator/portal-templates.js"></script>
+<script src="https://drewshafe.github.io/si-roi-calculator/roi-engine.js"></script>
 <script src="https://drewshafe.github.io/si-rep-hub/folder-bar.js"></script>
 <style>
   /* One-Pager ("Deal Doc") — the Post-Meeting One-Pager canvas as fill-in pages.
@@ -161,6 +162,37 @@
   .t-guide footer { margin:0 56px; padding:18px 0 32px; border-top:1px solid #E1E1EC; display:flex; justify-content:space-between; align-items:center; gap:16px; font-size:13px; color:#4A4960; }
   .pg-rep { font-weight:700; color:#17152B; }
   .pg-site { font-weight:700; color:var(--ac); white-space:nowrap; }
+  /* Group summary (a group folder): the guide's frame; combined numbers, then a row per brand with its next step */
+  .t-group header { padding:36px 56px 30px; }
+  .t-group main { gap:24px; padding:30px 56px 0; min-height:0; }
+  .gp-tot { border-radius:14px; background:#15123B; color:#fff; padding:22px 24px; display:flex; flex-direction:column; gap:14px; }
+  .gp-tot .pg-lbl { color:#C9CBFF; }
+  .gp-hero { display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; }
+  .gp-big { font-size:44px; font-weight:800; letter-spacing:-0.01em; line-height:1; }
+  .gp-big small { font-size:18px; color:#C9CBFF; font-weight:700; }
+  .gp-hs { font-size:14px; color:#D5D6F5; }
+  .gp-kpis { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:10px; }
+  .gp-kpi { background:rgba(255,255,255,.08); border-radius:9px; padding:10px 12px; }
+  .gp-kpi span { display:block; font-size:11px; color:#C9CBFF; font-weight:600; }
+  .gp-kpi b { display:block; font-size:19px; margin-top:3px; }
+  .gp-rows { display:flex; flex-direction:column; }
+  .gp-row { display:grid; grid-template-columns:160px minmax(0,1fr) 220px; gap:14px; padding:10px 0; border-top:1px solid #E1E1EC; align-items:start; }
+  .gp-row.off { opacity:.55; }
+  .gp-b { display:flex; flex-direction:column; gap:5px; min-width:0; }
+  .gp-lg { height:26px; display:flex; align-items:center; }
+  .gp-lg img { max-height:26px; max-width:120px; object-fit:contain; }
+  .gp-nm { font-size:15px; font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .gp-st { font-size:12px; color:#5E5D73; line-height:1.4; }
+  .gp-v { font-size:17px; font-weight:800; color:var(--ac); }
+  .gp-v small { font-size:11px; color:#5E5D73; font-weight:600; }
+  .gp-built { display:flex; flex-wrap:wrap; gap:3px; margin-top:4px; }
+  .gp-built span { font-size:10px; font-weight:700; padding:2px 6px; border-radius:999px; background:#EEEEFB; color:#15123B; }
+  .gp-built span.no { background:#F3F3F6; color:#9A99AD; }
+  .gp-nx { display:flex; flex-direction:column; gap:3px; }
+  .gp-nx .pg-lbl { font-size:10.5px; }
+  .gp-next { font-size:13px; line-height:1.45; color:#17152B; }
+  .gp-empty { font-size:15px; line-height:1.5; color:#4A4960; background:#F3F3FC; border-radius:12px; padding:22px; }
+  .t-group footer { margin:auto 56px 0; padding:16px 0 28px; }
   /* Gifted coverage (JacquesMarieMage-DraftOrders.dc.html): the guide's frame, a little roomier */
   .t-gift header { padding:38px 56px 34px; gap:18px; }
   .t-gift .pg-tt { gap:10px; }
@@ -411,6 +443,14 @@
       </div>
     </div>
 
+    <!-- Group summary: the group's brands and numbers -->
+    <div class="grp" data-only="group">
+      <span class="lbl">Group</span>
+      <div class="fld"><label for="f-contactName2">Who it's for</label><input id="f-contactName2" data-b="contactName" placeholder="Name, title" autocomplete="off"></div>
+      <div class="hint" id="grpMsg">The group in the folder bar: its brands, what's built for each, and the combined numbers from its Portfolio calculator.</div>
+      <div class="acts"><button class="btn" type="button" id="grpRef">↻ Refresh brands &amp; numbers</button></div>
+    </div>
+
     <!-- Gifted coverage: who it's for -->
     <div class="grp" data-only="gift">
       <span class="lbl">Version</span>
@@ -582,14 +622,14 @@
   if (window.SIsb && Array.isArray(SIsb.ASSET_KINDS) && SIsb.ASSET_KINDS.indexOf('onepager') < 0) SIsb.ASSET_KINDS.push('onepager');
 
   const ASSET = 'onepager-assets/';
-  const DEF_ACCENT = { recap: '#4652E6', guide: '#4F46E5', gift: '#4F46E5' };
-  const SWATCHES = { recap: ['#4652E6', '#15123B', '#0F766E', '#B45309'], guide: ['#4F46E5', '#2563EB', '#0F766E', '#15123B'], gift: ['#4F46E5', '#2563EB', '#0F766E', '#15123B'] };
+  const DEF_ACCENT = { recap: '#4652E6', guide: '#4F46E5', gift: '#4F46E5', group: '#4F46E5' };
+  const SWATCHES = { recap: ['#4652E6', '#15123B', '#0F766E', '#B45309'], guide: ['#4F46E5', '#2563EB', '#0F766E', '#15123B'], gift: ['#4F46E5', '#2563EB', '#0F766E', '#15123B'], group: ['#4F46E5', '#2563EB', '#0F766E', '#15123B'] };
   // Template picker. 'dc:<file>' = a template from the Post-Meeting One-Pager design canvas, copied into
   // onepager-templates/<file>.dc.html by onepager-templates/sync.py and listed in onepager-templates/manifest.json
   // (its /_blob/ images point at onepager-assets/), rendered by renderDc(). "<file>-Landscape" is the landscape
   // version of <file> (the Portrait / Landscape switch). The rest are built by hand here (Fathom drafting, block
   // styling, deal SKU bands).
-  const TPL_BUILTIN = [['recap', 'Meeting recap', 'Meeting recap · Fathom draft + blocks', 'first'],
+  const TPL_BUILTIN = [['recap', 'Meeting recap', 'Meeting recap · Fathom draft + blocks', 'first'], ['group', 'One-sheeters', 'Group summary · brands + combined numbers', 'first'],
     ['guide', 'Draft orders', 'Draft-order guide · SKU from the deal', 'first'], ['gift', 'Draft orders', 'Gifted coverage', 'last']];
   const TPL_GROUPS = ['Meeting recap', 'One-sheeters', 'Topic pages', 'Draft orders'];
   let MAN = { templates: [] };   // onepager-templates/manifest.json
@@ -787,6 +827,14 @@
     footQ: 'Questions? Message', site: 'shipinsure.io'
   };
 
+  // Group summary: a multi-brand merchant (a group folder). Next steps are per brand: S.copy.group['n_' + brand id].
+  COPY.group = {
+    eye: 'ShipInsure ×', pill: 'For:',
+    title: 'One partner for every brand', sub: 'Protection, claims and the post-purchase experience across your portfolio, each brand in its own look.',
+    totLabel: 'Your brands together', brLabel: 'Brand by brand', nextLabel: 'Next step',
+    footQ: 'Questions? Message', site: 'shipinsure.io'
+  };
+
   // ROI calculator presets (si-roi-calculator index.html pricingTemplates) for SKU bands + pricing text.
   const CALC_TIERS = {
     f_150: [{ min: 0, max: 1000, premium: 1.50 }], f_175: [{ min: 0, max: 2000, premium: 1.75 }], f_195: [{ min: 0, max: 2000, premium: 1.95 }],
@@ -849,6 +897,7 @@
     // Canvas templates come from the manifest, which may still be loading: any dc:<id> is kept (a missing one says so).
     if (!TPL_NAME[S.template] && !/^dc:[\w-]+$/.test(String(S.template))) S.template = 'recap';
     if (S.roi && typeof S.roi !== 'object') S.roi = null;
+    if (S.grp && (typeof S.grp !== 'object' || !Array.isArray(S.grp.brands))) S.grp = null;
     S.dc = (S.dc && typeof S.dc === 'object') ? S.dc : {};
     S.copy = Object.assign({ sales: {}, leads: {}, support: {}, shared: {}, recap: {}, gift: {} }, (d && d.copy) || {});
     S.r = Object.assign(blankR(), (d && d.r) || {});
@@ -1102,6 +1151,62 @@
         '</div>' +
       '</main>' +
       '<footer><div>' + E(g, 'footQ') + '&nbsp;' + B('repName', 'pg-rep', 'Your name') + ', ShipInsure · ' + B('repEmail', '', 'you@shipinsure.io') + '</div>' + E(g, 'site', 'div', 'pg-site') + '</footer>';
+  }
+
+  // ── Group summary ── S.grp: a snapshot of the group (brands, their numbers and what's built), taken from
+  // the folder and the Portfolio calculator; ↻ in the side panel refreshes it.
+  const gMoney = n => '$' + Math.round(+n || 0).toLocaleString('en-US');
+  const gNum = n => Math.round(+n || 0).toLocaleString('en-US');
+  function renderGroup() {
+    const g = 'group', G = S.grp, per = G && G.view === 'annual' ? 'yr' : 'mo';
+    const lg = (G && G.logo) || S.logo;
+    const logo = lg ? '<div class="pg-logo"><img alt="" src="' + esc(lg) + '"></div>' : '';
+    const t = (G && G.t) || {}, bs = (G && G.brands) || [];
+    const BUILT = [['calc', 'ROI'], ['checkout', 'Checkout'], ['email', 'Emails'], ['claim', 'Claims'], ['deck', 'Deck']];
+    const tot = G && t.n ? '<section class="gp-tot">' + E(g, 'totLabel', 'div', 'pg-lbl') +
+        '<div class="gp-hero"><div class="gp-big">' + gMoney(t.value) + '<small> / ' + per + '</small></div><div class="gp-hs">value to ' + esc(G.name) + ' across ' + t.n + ' brand' + (t.n === 1 ? '' : 's') + (t.kept ? ' · ' + Math.round(t.kept) + '% of premiums come back to you' : '') + '</div></div>' +
+        '<div class="gp-kpis"><div class="gp-kpi"><span>Protected orders / ' + per + '</span><b>' + gNum(t.protectedOrders) + '</b></div><div class="gp-kpi"><span>Premiums collected</span><b>' + gMoney(t.premiumPool) + '</b></div>' +
+        '<div class="gp-kpi"><span>Claims ShipInsure covers</span><b>' + gMoney(t.claimsFunded) + '</b></div><div class="gp-kpi"><span>Rev share to you</span><b>' + gMoney(t.revShare) + '</b></div></div></section>' : '';
+    const rows = bs.map(b => '<div class="gp-row' + (b.on ? '' : ' off') + '"><div class="gp-b"><div class="gp-lg">' + (b.logo ? '<img alt="" src="' + esc(b.logo) + '">' : '') + '</div><div class="gp-nm">' + esc(b.name) + '</div>' +
+        (b.domain ? '<div class="gp-st">' + esc(b.domain) + '</div>' : '') + '</div>' +
+        '<div class="gp-b">' + (b.has ? '<div class="gp-v">' + gMoney(b.value) + '<small> / ' + per + (b.on ? '' : ' · not in the total') + '</small></div><div class="gp-st">' + gNum(b.orders) + ' orders / ' + per + ' · ' + gMoney(b.aov) + ' AOV</div>' : '<div class="gp-st">Numbers to come</div>') +
+        '<div class="gp-built">' + BUILT.map(([k, l]) => '<span class="' + (b.built && b.built[k] ? '' : 'no') + '">' + (b.built && b.built[k] ? '✓ ' : '') + l + '</span>').join('') + '</div></div>' +
+        '<div class="gp-nx"><div class="pg-lbl">' + esc(txt(g, 'nextLabel')) + '</div>' + E(g, 'n_' + b.id, 'div', 'gp-next', 'Next step for ' + b.name) + '</div></div>').join('');
+    page.className = 'op-page t-guide t-group';
+    page.innerHTML =
+      '<header class="dk">' +
+        '<div class="pg-top"><div class="pg-brand">' + logo + '<div class="pg-eye">' + E(g, 'eye') + ' ' + B('merchant', '', 'Group') + '</div></div>' +
+          '<div class="pg-pill">' + E(g, 'pill') + ' ' + B('contactName', '', 'Name, title') + '</div></div>' +
+        '<div class="pg-tt">' + E(g, 'title', 'h1') + E(g, 'sub', 'p') + '</div>' +
+      '</header>' +
+      '<main>' + (G ? tot + '<section class="pg-tp">' + E(g, 'brLabel', 'div', 'pg-lbl') + '<div class="gp-rows">' + rows + '</div></section>'
+        : '<div class="gp-empty"><b>Pick a group in the folder bar</b> (a merchant with several brands) to fill this page with its brands, their combined numbers from the Portfolio calculator, and a next step per brand.</div>') +
+      '</main>' +
+      '<footer><div>' + E(g, 'footQ') + '&nbsp;' + B('repName', 'pg-rep', 'Your name') + ', ShipInsure · ' + B('repEmail', '', 'you@shipinsure.io') + '</div>' + E(g, 'site', 'div', 'pg-site') + '</footer>';
+  }
+  let _grpBusy = false;
+  async function groupLoad() {
+    if (_grpBusy || !window.SIsb || document.body.classList.contains('view')) return;
+    const a = SIsb.getActiveFolder(); if (!a) return;
+    _grpBusy = true; const say = $('grpMsg'); if (say) say.textContent = 'Loading the group…';
+    try {
+      const fam = SIsb.folderFamily ? await SIsb.folderFamily(a.id) : null;
+      if (!fam || String(fam.group.id) !== String(a.id)) { if (say) say.textContent = a.name + ' isn’t a group. Pick a group in the folder bar (a merchant with several brands).'; return; }
+      const sum = window.SIROI && SIROI.group ? await SIROI.group(a.id).catch(() => null) : null;
+      const brands = await Promise.all(fam.brands.map(async b => {
+        const x = sum && sum.brands.find(y => String(y.id) === String(b.id)), r = (x && x.r) || {};
+        const kinds = {}; try { (await SIsb.listAssets(b.id)).forEach(r => { kinds[r.kind] = 1; }); } catch (e) {}
+        const m = SIsb.getMerchant ? await SIsb.getMerchant(b.id).catch(() => null) : null;
+        return { id: b.id, name: b.name, logo: b.logo_path || '', domain: String((m && m.domain) || '').replace(/^https?:\/\//, '').replace(/\/.*$/, ''),
+          on: x ? x.on : true, has: !!(x && x.has && x.r), orders: r.orders || 0, aov: r.aov || 0, value: r.value || 0,
+          built: { calc: !!(x && x.calc), checkout: !!kinds.checkout, email: !!kinds.email, claim: !!kinds.claim, deck: !!kinds.deck } };
+      }));
+      S.grp = { id: a.id, name: fam.group.name, logo: fam.group.logo_path || '', view: sum ? sum.view : 'monthly', at: new Date().toISOString(), t: sum ? sum.t : {}, brands };
+      if (!S.merchant) S.merchant = fam.group.name;
+      if (say) say.textContent = 'Brands and numbers as of ' + new Date().toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + '.';
+      paintAll(); saveDraft();
+    } catch (e) { if (say) say.textContent = 'Couldn’t load the group: ' + (e.message || e); }
+    finally { _grpBusy = false; }
   }
 
   const secOn = k => k === 'heard' ? (S.r.sections.heard == null ? S.r.audience !== 'Executive summary' : !!S.r.sections.heard) : S.r.sections[k] !== false && (S.r.sections[k] != null || k === 'details' || k === 'contact');
@@ -1757,7 +1862,7 @@
     page.removeAttribute('style');
     pageSize();
     if (fit.s && fit.s !== 1) page.style.transform = 'scale(' + fit.s + ')';
-    recap() ? renderRecap() : isDc() ? renderDc() : S.template === 'gift' ? renderGift() : renderGuide();
+    recap() ? renderRecap() : isDc() ? renderDc() : S.template === 'gift' ? renderGift() : S.template === 'group' ? renderGroup() : renderGuide();
     if (document.body.classList.contains('view')) page.querySelectorAll('[contenteditable]').forEach(el => el.setAttribute('contenteditable', 'false'));
     const ac = legible(S.accent), acA = hexRgb(ac);
     page.style.setProperty('--ac', ac);
@@ -2172,6 +2277,7 @@
     const cur = isDc() ? TPL_INFO[dcId()] : null, l = LAND[v.replace(/^dc:/, '')];
     if (cur && cur.landscapeOf && v.indexOf('dc:') === 0 && l) v = 'dc:' + l;
     setTemplate(v);
+    if (v === 'group') groupLoad();
     if (isDc() && (!DC[dcId()] || DC[dcId()].loading)) { dcLoad(dcId()); paintAll(); saveDraft(); return; }
     if (!S.accentSet && !S.brandAccent) S.accent = defAcc();
     paintAll(); saveDraft();
@@ -2271,11 +2377,12 @@
     try { applyDeal(await dealData(), true); toast('Filled from the deal data'); } finally { b.disabled = false; b.textContent = '↻ Refill from deal'; }
   });
   $('resetBtn').addEventListener('click', () => {
-    const which = recap() ? 'the Meeting recap (all audiences)' : isDc() ? TPL_NAME[S.template] + ' (text, Tweaks and replaced images)' : S.template === 'gift' ? 'Gifted coverage' : 'the Draft-order guide (all three versions)';
+    const which = recap() ? 'the Meeting recap (all audiences)' : isDc() ? TPL_NAME[S.template] + ' (text, Tweaks and replaced images)' : S.template === 'gift' ? 'Gifted coverage' : S.template === 'group' ? 'the Group summary (next steps stay)' : 'the Draft-order guide (all three versions)';
     if (!confirm('Put the page text of ' + which + ' back to the template?\nMerchant, rep, date, accent, images and links stay as they are.')) return;
     if (recap()) { S.copy.recap = {}; Object.keys(S.copy).forEach(g => { if (g.indexOf('lens:') === 0) delete S.copy[g]; }); applyDealCopyOnly(); }
     else if (isDc()) { delete S.dc[dcId()]; paintAll(); saveDraft(); toast('Back to the template'); return; }
     else if (S.template === 'gift') S.copy.gift = {};
+    else if (S.template === 'group') { const n = {}; Object.keys(S.copy.group || {}).forEach(k => { if (k.indexOf('n_') === 0) n[k] = S.copy.group[k]; }); S.copy.group = n; }
     else ['sales', 'leads', 'support', 'shared'].forEach(g => { S.copy[g] = {}; });
     render(); saveDraft(); toast('Text reset to the template');
   });
@@ -2344,7 +2451,7 @@
     _tight.busy = true;
     const b = $('tightBtn'); b.disabled = true; b.textContent = '✂ Tightening…';
     try {
-      const prompt = 'Tighten the copy on a one-page ' + (recap() ? S.r.meetingType.toLowerCase() + ' recap' : S.template === 'gift' ? 'gifted-coverage overview' : 'draft-order guide') + ' that a ShipInsure rep sends to ' + (S.merchant || 'a merchant') +
+      const prompt = 'Tighten the copy on a one-page ' + (recap() ? S.r.meetingType.toLowerCase() + ' recap' : S.template === 'gift' ? 'gifted-coverage overview' : S.template === 'group' ? 'multi-brand partnership summary' : 'draft-order guide') + ' that a ShipInsure rep sends to ' + (S.merchant || 'a merchant') +
         '. It runs ' + Math.round(overBy()) + 'px past the bottom of a US Letter page, so the ' + total + ' characters below must shrink by about ' + pct + '% in total.\n\n' +
         'Style (Caveman Cliff Notes): lead with the point. Short sentences. Strong verbs, no adverbs (really, truly, quickly, simply, just). No hedging, filler or clichés. Every word earns its keep. ' +
         'This is a printed, client-ready page, so stay polished: no emoji, no slang, no koans, no em dashes.\n\n' +
@@ -2393,6 +2500,7 @@
   const fileName = () => (recap()
     ? ['ShipInsure', S.merchant || 'Merchant', S.r.meetingType + ' recap', S.r.audience]
     : S.template === 'gift' ? ['ShipInsure', S.merchant || 'Merchant', 'gifted coverage']
+    : S.template === 'group' ? ['ShipInsure', S.merchant || 'Group', 'brands summary']
     : isDc() ? ['ShipInsure', S.merchant || 'Merchant', TPL_NAME[S.template]]
     : ['ShipInsure', S.merchant || 'Merchant', AUD[S.audience], 'draft-order guide']).join(' – ').replace(/[\\/:*?"<>|]+/g, '');
   let _title = document.title;
@@ -2722,7 +2830,10 @@
     try { localStorage.setItem(DKEY(S.folderId), JSON.stringify(S)); } catch (e) {}
     startFor(f);
     dealData().then(d => applyDeal(d, false));
+    if (S.template === 'group') groupLoad();
   });
+  $('grpRef').addEventListener('click', () => groupLoad());
+  if (S.template === 'group' && !wantAsset) groupLoad();
 })();
 </script>
 </body>

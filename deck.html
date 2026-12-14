@@ -11,6 +11,8 @@
 <script src="https://drewshafe.github.io/si-roi-calculator/sb.js"></script>
 <script src="https://drewshafe.github.io/si-rep-hub/folder-bar.js"></script>
 <script src="https://drewshafe.github.io/si-rep-hub/brand-kit.js"></script>
+<script src="https://drewshafe.github.io/si-roi-calculator/portal-templates.js"></script>
+<script src="https://drewshafe.github.io/si-roi-calculator/roi-engine.js"></script>
 <style>
   /* Custom Deck: the ShipInsure custom deck template ("ShipInsure custom deck - editable template"), filled from
      the merchant folder: its brand kit (logos, lifestyle and product photos) and its Checkout Experience save
@@ -78,6 +80,46 @@
   .sw:hover .ph button, .ph button:focus { opacity:1; }
   body:not(.view) .ph.empty { outline:3px dashed rgba(102,117,255,.7); outline-offset:-3px; }
 
+  /* Portfolio deck (a group folder): the slides drawn here, not from the template */
+  .gen { position:absolute; inset:0; background:radial-gradient(circle at 85% 15%, #2a1f7a 0, transparent 45%), #0b0724; color:#fff; font-family:Montserrat,-apple-system,sans-serif; padding:84px 96px; display:flex; flex-direction:column; }
+  .gen h2 { font-size:56px; font-weight:800; line-height:1.1; letter-spacing:-.01em; }
+  .gen h2 em { font-style:normal; color:#a99cff; }
+  .gen .sub { font:500 22px/1.4 -apple-system,'Segoe UI',sans-serif; color:rgba(255,255,255,.7); margin-top:14px; }
+  .gen .cards { margin-top:auto; display:grid; gap:22px; }
+  .gen .card { background:#fff; color:#14141f; border-radius:22px; padding:28px 26px; display:flex; flex-direction:column; gap:14px; min-width:0; }
+  .gen .card .lg { height:64px; display:flex; align-items:center; }
+  .gen .card .lg img { max-height:64px; max-width:100%; object-fit:contain; }
+  .gen .card .lg span, .gen .ini { font:800 26px/1 Montserrat,sans-serif; }
+  .gen .card b { font-size:24px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .gen .card .st { font:600 18px/1.4 -apple-system,sans-serif; color:#5b6080; }
+  .gen .card .v { font-size:34px; font-weight:800; color:#4b3fe0; margin-top:auto; }
+  .gen .card .v small { font-size:16px; color:#6b7090; font-weight:700; }
+  .gen .hero { margin-top:40px; display:flex; align-items:flex-end; gap:30px; }
+  .gen .big { font-size:120px; font-weight:800; line-height:1; letter-spacing:-.02em; }
+  .gen .big small { font-size:40px; color:rgba(255,255,255,.7); }
+  .gen .kpis { display:grid; grid-template-columns:repeat(4, 1fr); gap:18px; margin-top:42px; }
+  .gen .kpi { background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.12); border-radius:18px; padding:20px 22px; }
+  .gen .kpi span { display:block; font:600 17px/1.3 -apple-system,sans-serif; color:rgba(255,255,255,.65); }
+  .gen .kpi b { display:block; font-size:36px; margin-top:8px; }
+  .gen .bars { margin-top:auto; display:flex; flex-direction:column; gap:14px; }
+  .gen .bar { display:grid; grid-template-columns:260px 1fr 190px; align-items:center; gap:18px; font-size:22px; font-weight:700; }
+  .gen .bar .nm { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .gen .bar .tr { height:26px; border-radius:13px; background:rgba(255,255,255,.1); overflow:hidden; }
+  .gen .bar .tr i { display:block; height:100%; border-radius:13px; background:linear-gradient(90deg, #6675ff, #a99cff); }
+  .gen .bar .am { text-align:right; }
+  .gen .none { margin:auto 0; font:600 24px/1.5 -apple-system,sans-serif; color:rgba(255,255,255,.7); }
+  .gstrip { position:absolute; left:0; top:572px; width:722px; height:92px; background:#fff; display:flex; align-items:center; gap:26px; padding:0 34px 0 40px; box-shadow:0 8px 24px rgba(0,0,0,.18); }
+  .gstrip .gl { font:800 13px/1.2 -apple-system,sans-serif; text-transform:uppercase; letter-spacing:.08em; color:#8a8fa8; flex:0 0 auto; }
+  .gstrip .gi { height:44px; flex:1 1 0; min-width:0; display:flex; align-items:center; justify-content:center; }
+  .gstrip .gi img { max-height:44px; max-width:100%; object-fit:contain; }
+  .gstrip .gi span { font:800 17px/1.1 Montserrat,sans-serif; color:#14141f; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .ptag { position:absolute; z-index:5; font:800 15px/1 Montserrat,sans-serif; color:#fff; background:rgba(11,7,36,.72); padding:7px 12px; border-radius:20px; }
+  .sl-r .gth { width:52px; height:29px; border-radius:3px; background:#0b0724; color:#fff; display:flex; align-items:center; justify-content:center; font-size:13px; flex:0 0 auto; }
+  .gbox { border:1px solid var(--line); border-radius:10px; background:var(--field); padding:10px; display:flex; flex-direction:column; gap:7px; font-size:12.5px; }
+  .gbox .gb { display:flex; flex-wrap:wrap; gap:5px; }
+  .gbox .gb span { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:2px 8px; font-size:11.5px; font-weight:600; }
+  .gbox label { display:flex; gap:6px; align-items:center; font-weight:600; }
+
   /* Picker */
   .pk { position:fixed; z-index:100; width:330px; max-height:70vh; overflow:auto; background:var(--card); border:1px solid var(--line); border-radius:12px; box-shadow:0 14px 40px rgba(20,26,60,.25); padding:12px; display:flex; flex-direction:column; gap:10px; }
   .pk h4 { font-size:13px; }
@@ -131,6 +173,10 @@
       <div class="lbl">Merchant</div>
       <div class="fld"><input id="nameIn" placeholder="Store name"></div>
       <div class="hint" id="srcHint"></div>
+    </div>
+    <div class="grp" id="grpBox" hidden>
+      <div class="lbl">Portfolio deck</div>
+      <div class="gbox" id="grpIn"></div>
     </div>
     <div class="grp">
       <div class="lbl">Images</div>
@@ -198,12 +244,15 @@
     { n: 13, name: 'Integrations', s: [] },
     { n: 14, name: '90-day Quality Guarantee', s: [] },
     { n: 15, name: 'Cashback bonus', s: [] },
+    { n: 101, name: 'Your brands', s: [], gen: 'brands', grp: 1 },
+    { n: 102, name: 'Your brands together: ROI', s: [], gen: 'roi', grp: 1 },
     { n: 16, name: 'Thank you', s: [{ id: 'p16_i5', k: 'logo-dark', r: [865, 713, 219, 35], bg: '#06001e' }] }
   ];
   // Templates: 2 = the current deck (Dec 2026: refreshed merchant logos + integrations, no "Branded emails, up close"),
   // its renders in deck/v2/; 1 = the Nov 2026 deck (deck/). New decks use 2; saved decks and links keep theirs.
   const TPLS = [{ v: 2, l: 'Current deck (Dec 2026)' }, { v: 1, l: 'Previous deck (Nov 2026)' }];
-  const slidesOf = t => SLIDES.filter(sl => !(sl.v1 && t >= 2));
+  // g: the deck is a group's (portfolio deck): its two slides (Your brands, the combined ROI) are in.
+  const slidesOf = (t, g) => SLIDES.filter(sl => !(sl.v1 && t >= 2) && (!sl.grp || g));
   const bgOf = n => 'deck/' + (S.tpl >= 2 ? 'v2/' : '') + 's' + String(n).padStart(2, '0') + '.jpg';
   // Where a slide sits in this deck (1-based), for the labels.
   const posOf = n => S.order.indexOf(n) + 1;
@@ -221,7 +270,7 @@
   // S: the deck. img = the images (URLs); by[k] = 'kit' when it came from the brand kit (kept in step with it)
   // or 'user'; slot = one spot's own image; order / off = the slides; co = the Checkout Experience save.
   // bg: a photo spot's background color (behind see-through, no-background images), white when not set.
-  const DEFAULTS = { v: 1, tpl: 2, bg: {}, name: '', img: { logo: '', logoDark: '', lifestyle: '', product: '' }, by: {}, slot: {}, order: SLIDES.map(s => s.n), off: {}, co: null, colors: {} };
+  const DEFAULTS = { v: 1, tpl: 2, bg: {}, name: '', img: { logo: '', logoDark: '', lifestyle: '', product: '' }, by: {}, slot: {}, order: SLIDES.filter(s => !s.grp).map(s => s.n), off: {}, co: null, colors: {}, group: null };
   let S = clone(DEFAULTS), KIT = null, CO_ROWS = [];
   // draft: this browser's work in progress moves to the current template; a saved deck or link keeps the one it was made with.
   function adopt(d, draft) {
@@ -229,10 +278,17 @@
     n.tpl = d ? (+d.tpl || (draft ? 2 : 1)) : 2;
     if (!TPLS.some(t => t.v === n.tpl)) n.tpl = 2;
     n.img = Object.assign(clone(DEFAULTS.img), (d || {}).img || {});
-    const list = slidesOf(n.tpl);
+    if (!n.group || typeof n.group !== 'object' || !Array.isArray(n.group.brands)) n.group = null;
+    const list = slidesOf(n.tpl, !!n.group);
     const ord = (Array.isArray(n.order) ? n.order : []).filter(x => list.some(s => s.n === x));
     // A slide the order is missing goes back in after the one before it in the template.
-    list.map(s => s.n).forEach(x => { if (ord.includes(x)) return; const prev = ord.filter(y => y < x).sort((p, q) => q - p)[0]; ord.splice(prev === undefined ? 0 : ord.indexOf(prev) + 1, 0, x); });
+    // The group slides: Your brands after the cover, the combined ROI before Thank you.
+    list.map(s => s.n).forEach(x => {
+      if (ord.includes(x)) return;
+      if (x === 101) { const i = ord.indexOf(1); ord.splice(i < 0 ? 0 : i + 1, 0, x); return; }
+      if (x === 102) { const i = ord.indexOf(16); ord.splice(i < 0 ? ord.length : i, 0, x); return; }
+      const prev = ord.filter(y => y < x).sort((p, q) => q - p)[0]; ord.splice(prev === undefined ? 0 : ord.indexOf(prev) + 1, 0, x);
+    });
     n.order = ord;
     ['by', 'slot', 'off', 'colors', 'bg'].forEach(k => { if (!n[k] || typeof n[k] !== 'object') n[k] = {}; });
     return n;
@@ -253,17 +309,52 @@
   };
   const bgOf2 = id => HEX6(S.bg[id]) || '#ffffff';
   // Every photo spot of a kind (lifestyle / product) in the deck's slides.
-  const spotsOf = kind => slidesOf(S.tpl).flatMap(sl => sl.s.filter(p => p.k === kind).map(p => p.id));
+  const spotsOf = kind => slidesOf(S.tpl, !!S.group).flatMap(sl => sl.s.filter(p => p.k === kind).map(p => p.id));
 
   // ── A slide ──
+  // ── Portfolio deck: S.group = { id, name, logo, view, at, rot, brands:[{ id, name, logo, domain, life, prod, on, has, orders, aov, value }], t:{…} }
+  // A snapshot taken in the editor (the link and the saved deck show it as it was), refreshed with ↻.
+  const money = n => '$' + Math.round(+n || 0).toLocaleString('en-US');
+  const num = n => Math.round(+n || 0).toLocaleString('en-US');
+  const perOf = () => S.group && S.group.view === 'annual' ? 'yr' : 'mo';
+  const gLogo = (b, cls) => b.logo ? `<img src="${esc(b.logo)}" alt="${esc(b.name)}">` : `<span class="${cls || ''}">${esc(b.name)}</span>`;
+  function genHtml(sl) {
+    const g = S.group || { brands: [], t: {} }, per = perOf(), bs = g.brands || [];
+    if (sl.gen === 'brands') {
+      const cols = Math.min(4, Math.max(1, bs.length)), show = bs.slice(0, 8);
+      return `<div class="gen"><h2>Your brands, <em>one partner</em></h2>
+        <div class="sub">${esc(g.name || 'Your group')} · ${bs.length} brand${bs.length === 1 ? '' : 's'}, each with its own checkout, emails and claims in its own look.</div>
+        <div class="cards" style="grid-template-columns:repeat(${cols}, minmax(0,1fr))">${show.map(b => `<div class="card"><div class="lg">${b.logo ? gLogo(b) : ''}</div><b>${esc(b.name)}</b>
+          <div class="st">${b.domain ? esc(b.domain) + '<br>' : ''}${b.has ? num(b.orders) + ' orders / ' + per + ' · ' + money(b.aov) + ' AOV' : 'Numbers to come'}</div>
+          ${b.has ? `<div class="v">${money(b.value)}<small> / ${per}</small></div>` : ''}</div>`).join('')}</div></div>`;
+    }
+    const t = g.t || {}, live = bs.filter(b => b.on && b.has), max = Math.max(1, ...live.map(b => Math.abs(b.value || 0)));
+    if (!live.length) return `<div class="gen"><h2>Your brands <em>together</em></h2><div class="none">Fill each brand’s numbers in the Portfolio calculator (Merchant Folders → the group → 📊), then ↻ Refresh here.</div></div>`;
+    return `<div class="gen"><h2>Your brands <em>together</em></h2>
+      <div class="hero"><div class="big">${money(t.value)}<small> / ${per}</small></div><div class="sub" style="margin:0 0 14px">Value to ${esc(g.name || 'you')} across ${live.length} brand${live.length === 1 ? '' : 's'}${t.kept ? ' · ' + Math.round(t.kept) + '% of premiums come back to you' : ''}</div></div>
+      <div class="kpis"><div class="kpi"><span>Protected orders / ${per}</span><b>${num(t.protectedOrders)}</b></div><div class="kpi"><span>Premiums collected</span><b>${money(t.premiumPool)}</b></div>
+        <div class="kpi"><span>Claims ShipInsure covers</span><b>${money(t.claimsFunded)}</b></div><div class="kpi"><span>Rev share to you</span><b>${money(t.revShare)}</b></div></div>
+      <div class="bars">${live.slice().sort((a, b) => (b.value || 0) - (a.value || 0)).slice(0, 6).map(b => `<div class="bar"><span class="nm">${esc(b.name)}</span><span class="tr"><i style="width:${Math.max(2, Math.abs(b.value || 0) / max * 100)}%"></i></span><span class="am">${money(b.value)}</span></div>`).join('')}</div></div>`;
+  }
+  // Photo spots in a portfolio deck: the brands' photos in turn (spot 1 → brand 1, spot 2 → brand 2, …).
+  function rotPhoto(p) {
+    if (!S.group || S.group.rot === false) return null;
+    const key = p.k === 'product' ? 'prod' : 'life', withImg = (S.group.brands || []).filter(b => b[key] || b.life || b.prod);
+    if (!withImg.length) return null;
+    const b = withImg[spotsOf(p.k).indexOf(p.id) % withImg.length];
+    return b ? { u: b[key] || b.life || b.prod, name: b.name } : null;
+  }
   function slideHtml(sl) {
+    if (sl.gen) return `<div class="slide" data-n="${sl.n}">${genHtml(sl)}</div>`;
     const R = r => `left:${r[0]}px;top:${r[1]}px;width:${r[2]}px;height:${r[3]}px;`;
     const bg = bgOf(sl.n), b1 = S.colors.primary || '#dfe3f5', b2 = S.colors.accent || '#c3c9ee';
     let h = `<img class="bg" src="${bg}" alt="" draggable="false">`, top = '';
     sl.s.forEach(p => {
-      const u = S.slot[p.id] || S.img[KIND_IMG[p.k]] || '';
+      const rp = (p.k === 'lifestyle' || p.k === 'product') && !S.slot[p.id] ? rotPhoto(p) : null;
+      const u = S.slot[p.id] || (rp && rp.u) || S.img[KIND_IMG[p.k]] || '';
       if (p.k === 'lifestyle' || p.k === 'product') {
         if (u) h += `<div class="fill" style="${R(p.r)}background-image:${cssUrl(u)};background-color:${esc(bgOf2(p.id))};"></div>`;
+        if (u && rp && p.r[2] > 300) top += `<div class="ptag" style="left:${p.r[0] + p.r[2] - 14}px;top:${p.r[1] + p.r[3] - 46}px;transform:translateX(-100%)">${esc(rp.name)}</div>`;
         else if (VIEW) h += `<div class="fill none" style="${R(p.r)}--b1:${esc(b1)};--b2:${esc(b2)};"></div>`;
         if (u || VIEW) (p.lifts || []).forEach(l => { h += `<div class="lift" style="${R(l)}background-image:url('${bg}');background-position:${-l[0]}px ${-l[1]}px;"></div>`; });
         top += `<div class="ph${u ? '' : ' empty'}" style="${R(p.r)}"><button type="button" data-pick="${p.k}" data-slot="${p.id}">🖼 ${p.k === 'lifestyle' ? 'Lifestyle' : 'Product'} photo</button></div>`;
@@ -284,6 +375,11 @@
         else top += `<div class="ph empty" style="${R(p.r)}"><button type="button" data-goco="1">🛒 Pick a Checkout Experience save (left)</button></div>`;
       }
     });
+    // The cover of a portfolio deck: a strip of the brands' logos under the group's.
+    if (sl.n === 1 && S.group && (S.group.brands || []).length) {
+      const bs = S.group.brands.slice(0, 5);
+      h += `<div class="gstrip"><span class="gl">Our brands</span>${bs.map(b => `<span class="gi">${gLogo(b)}</span>`).join('')}${S.group.brands.length > 5 ? `<span class="gl">+${S.group.brands.length - 5}</span>` : ''}</div>`;
+    }
     return `<div class="slide" data-n="${sl.n}">${h}${top}</div>`;
   }
   function renderDeck() {
@@ -326,8 +422,19 @@
     $('tplSel').innerHTML = TPLS.map(t => `<option value="${t.v}"${t.v === S.tpl ? ' selected' : ''}>${esc(t.l)}</option>`).join('');
     $('slides').innerHTML = S.order.map((n, i) => {
       const sl = SLIDES.find(s => s.n === n);
-      return `<div class="sl-r${S.off[n] ? ' off' : ''}" draggable="true" data-n="${n}"><span class="gr">⣿</span><input type="checkbox" data-on="${n}"${S.off[n] ? '' : ' checked'} title="Include this slide"><img src="${bgOf(n)}" alt=""><span>${i + 1}. ${esc(sl.name)}</span>${ready(sl) ? '' : '<em>needs a save</em>'}</div>`;
+      return `<div class="sl-r${S.off[n] ? ' off' : ''}" draggable="true" data-n="${n}"><span class="gr">⣿</span><input type="checkbox" data-on="${n}"${S.off[n] ? '' : ' checked'} title="Include this slide">${sl.gen ? '<span class="gth">' + (sl.gen === 'roi' ? '📊' : '🏷') + '</span>' : `<img src="${bgOf(n)}" alt="">`}<span>${i + 1}. ${esc(sl.name)}</span>${ready(sl) ? '' : '<em>needs a save</em>'}</div>`;
     }).join('');
+    $('grpBox').hidden = !S.group;
+    if (S.group) {
+      const g = S.group, when = g.at ? new Date(g.at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
+      $('grpIn').innerHTML = `<div><b>${esc(g.name)}</b>: a group, so this is a portfolio deck. The cover gets the brands’ logos, and “Your brands” and the combined ROI slides are added.</div>
+        <div class="gb">${g.brands.map(b => `<span title="${b.has ? '' : 'No calculator numbers yet'}">${esc(b.name)}${b.has ? '' : ' ·  no numbers'}</span>`).join('')}</div>
+        <label><input type="checkbox" id="grpRot"${g.rot === false ? '' : ' checked'}> Photo slides take turns with each brand’s photos</label>
+        <div class="hint">Numbers from the Portfolio calculator${when ? ', as of ' + esc(when) : ''}.</div>
+        <div class="btns"><button class="btn" type="button" id="grpRef">↻ Refresh brands &amp; numbers</button></div>`;
+      $('grpRot').onchange = e => { S.group.rot = e.target.checked; render(); };
+      $('grpRef').onclick = () => loadFolder();
+    }
     const a = window.SIsb && SIsb.getActiveFolder();
     $('srcHint').textContent = a ? (KIT ? `Using ${a.name}’s brand kit${CO_ROWS.length ? ' and Checkout Experience saves' : ''}.` : `Loading ${a.name}’s brand kit…`) : 'Pick a merchant folder (bar above) to fill the deck from its brand kit and saves.';
   }
@@ -468,6 +575,27 @@
     renderSide();
     try { KIT = await SIBrand.get(a.id); } catch (e) { KIT = {}; }
     try { CO_ROWS = (await SIsb.listAssets(a.id)).filter(r => r.kind === 'checkout' && r.source !== 'upload' && r.source !== 'link'); } catch (e) { CO_ROWS = []; }
+    // A group folder: a portfolio deck. Its brands' logos, photos and numbers are kept in the deck (S.group),
+    // and its brands' Checkout Experience saves are offered for slides 6–7.
+    const fam = SIsb.folderFamily ? await SIsb.folderFamily(a.id).catch(() => null) : null;
+    if (fam && String(fam.group.id) === String(a.id)) {
+      say('Loading the brands…');
+      const sum = window.SIROI && SIROI.group ? await SIROI.group(a.id).catch(() => null) : null;
+      const rows = await Promise.all(fam.brands.map(async b => {
+        const k = await SIBrand.get(b.id).catch(() => ({})) || {};
+        const m = SIsb.getMerchant ? await SIsb.getMerchant(b.id).catch(() => null) : null;
+        const x = sum && sum.brands.find(y => String(y.id) === String(b.id)), r = (x && x.r) || {};
+        try { (await SIsb.listAssets(b.id)).filter(r => r.kind === 'checkout' && r.source !== 'upload' && r.source !== 'link').forEach(r => CO_ROWS.push(Object.assign({}, r, { title: b.name + ' · ' + (r.title || 'Checkout Experience') }))); } catch (e) {}
+        const prod = k.product || ((k.products || []).find(p => p && p.img) || {}).img || '';
+        return { id: b.id, name: b.name, logo: k.main || b.logo_path || '', domain: String((m && m.domain) || '').replace(/^https?:\/\//, '').replace(/\/.*$/, ''),
+          life: k.lifestyle || k.banner || (k.lifestyles || []).find(Boolean) || '', prod, on: x ? x.on : true, has: !!(x && x.has && x.r),
+          orders: r.orders || 0, aov: r.aov || 0, value: r.value || 0 };
+      }));
+      const prev = S.group;
+      S.group = { id: a.id, name: fam.group.name, logo: fam.group.logo_path || '', view: sum ? sum.view : 'monthly', at: new Date().toISOString(), rot: prev && prev.id === a.id ? prev.rot : true, brands: rows, t: sum ? sum.t : {} };
+      S = adopt(S);
+      say('');
+    } else if (S.group) { S.group = null; S = adopt(S); }
     if (!S.name) S.name = a.name || '';
     IMGS.forEach(o => { if (!S.img[o.k] || S.by[o.k] === 'kit') { S.img[o.k] = kitFor(o.k); S.by[o.k] = 'kit'; } });
     if (KIT && KIT.colors) S.colors = { primary: KIT.colors.primary || '', accent: KIT.colors.accent || '' };
@@ -510,7 +638,7 @@
     render();
     if (!VIEW) loadFolder();
   })();
-  if (!VIEW && window.SIsb) SIsb.onActiveFolder(() => { S.name = ''; S.co = null; S.slot = {}; IMGS.forEach(o => { S.img[o.k] = ''; S.by[o.k] = 'kit'; }); loadFolder(); });
+  if (!VIEW && window.SIsb) SIsb.onActiveFolder(() => { S.name = ''; S.co = null; S.slot = {}; S.group = null; S = adopt(S); IMGS.forEach(o => { S.img[o.k] = ''; S.by[o.k] = 'kit'; }); loadFolder(); });
   if (!VIEW && window.SIFolderBar) {
     // merchant_assets kind 'deck' (needs si-rep-hub/deck-kind.sql; sb.js gets the kind here until its own list has it).
     if (window.SIsb && Array.isArray(SIsb.ASSET_KINDS) && SIsb.ASSET_KINDS.indexOf('deck') < 0) SIsb.ASSET_KINDS.push('deck');
