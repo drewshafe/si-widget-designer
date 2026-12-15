@@ -799,11 +799,19 @@
         .mmc-bd { display: flex; gap: 20px; align-items: flex-start; }
         .mmc-pg { position: relative; flex: 1; min-width: 0; user-select: none; touch-action: none; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 12px rgba(0,0,0,0.12); }
         .mmc-pg img { display: block; width: 100%; }
-        .mmc-pg.off .mmc-ln, .mmc-pg.off .mmc-dim { display: none; }
+        .mmc-pg.off .mmc-ln, .mmc-pg.off .mmc-hl, .mmc-pg.off .mmc-dim { display: none; }
         .mmc-dim { position: absolute; top: 0; bottom: 0; background: rgba(20,24,50,0.45); pointer-events: none; } .mmc-dim.l { left: 0; } .mmc-dim.r { right: 0; }
         .mmc-ln { position: absolute; top: 0; bottom: 0; width: 18px; margin-left: -9px; cursor: ew-resize; z-index: 2; }
         .mmc-ln::before { content: ''; position: absolute; left: 8px; top: 0; bottom: 0; width: 2px; background: #6675ff; box-shadow: 0 0 0 1px rgba(255,255,255,0.7); }
         .mmc-ln i { position: absolute; top: 8px; left: 12px; white-space: nowrap; font: 700 10.5px/1 Inter, sans-serif; font-style: normal; background: #6675ff; color: #fff; padding: 4px 7px; border-radius: 10px; }
+        .mmc-dim.v { bottom: auto; }
+        .mmc-hl { position: absolute; height: 18px; cursor: ns-resize; z-index: 3; }
+        .mmc-hl::before { content: ''; position: absolute; left: 0; right: 0; top: 8px; height: 2px; background: #12a37a; box-shadow: 0 0 0 1px rgba(255,255,255,0.7); }
+        .mmc-hl i { position: absolute; bottom: 12px; left: 8px; white-space: nowrap; font: 700 10.5px/1 Inter, sans-serif; font-style: normal; background: #12a37a; color: #fff; padding: 4px 7px; border-radius: 10px; }
+        .mmc-hl.dn i { bottom: auto; top: 12px; }
+        .mmc-hl[data-j="1"] i, .mmc-hl[data-j="2"] i { left: auto; right: 8px; }
+        .mmc-hd .mmc-new { color: #8a5a00; background: #fff6e0; border-radius: 6px; padding: 5px 9px; align-self: flex-start; }
+        .mmc-s-hdr { border-bottom: 1px solid #e6e6e6; } .mmc-s-sum { border-bottom: 1px solid #e1e1e1; }
         .mmc-ph { flex: 0 0 300px; height: 560px; border: 10px solid #17171c; border-radius: 40px; overflow: hidden; background: #fff; }
         .mmc-scr { height: 100%; overflow-y: auto; display: flex; flex-direction: column; }
         .mmc-st { background-repeat: no-repeat; flex: 0 0 auto; }
@@ -3754,7 +3762,7 @@ For uncertain values make your best visual estimate. Always use valid hex colors
                 ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
                 // 'print' renders without animation frames, so it finishes even in a background tab.
                 await page.render({ canvas: c, canvasContext: ctx, viewport: vp, intent: 'print' }).promise;
-                const pg = { name: '', w: Math.round(vp1.width), h: Math.round(vp1.height), img: c.toDataURL('image/jpeg', 0.86), texts: [], boxes: [] };
+                const pg = { name: '', w: Math.round(vp1.width), h: Math.round(vp1.height), img: c.toDataURL('image/jpeg', 0.86), texts: [], boxes: [], mv: 2 };
                 const cv = { ctx, k: c.width / vp1.width };
                 _mkCanvas[pg.img] = cv;
                 pg.texts = _mkLinesFromPdf(lib, await page.getTextContent(), vp1, cv);
@@ -4512,7 +4520,7 @@ For uncertain values make your best visual estimate. Always use valid hex colors
             const ctx = c.getContext('2d', { willReadFrequently: true });
             ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
             ctx.drawImage(img, 0, 0, c.width, c.height);
-            const pg = { name: name || 'Page 1', w: Math.round(pw || c.width), h: Math.round(ph || c.height), img: c.toDataURL('image/jpeg', 0.88), texts: [], boxes: [] };
+            const pg = { name: name || 'Page 1', w: Math.round(pw || c.width), h: Math.round(ph || c.height), img: c.toDataURL('image/jpeg', 0.88), texts: [], boxes: [], mv: 2 };
             _mkCanvas[pg.img] = { ctx, k: c.width / pg.w };
             return pg;
         }
@@ -8258,6 +8266,9 @@ Return ONLY JSON — no markdown, no code fences:
                 const a = clamp(man[0], 0, pg.w - 100), b = clamp(man[man.length - 1], a + 100, pg.w);
                 return { ck: false, strips: [{ k: 'drawer', x: a, y: 0, w: b - a, h: H }] };
             }
+            // Heights too (header bottom, summary top / bottom): crops saved with them, pages uploaded since
+            // (pg.mv 2) and the Mobile crop window. Crops saved before keep the cut below, as they were.
+            if (ck && ((pg.mob && Array.isArray(pg.mob.y)) || (!pg.mob && (pg.mv >= 2 || _dfMobCut.v2)))) return _dfCkCut(pg, cv, H, T);
             if (ck) {
                 const sumT = byRe(/^(order summary|subtotal\b|total$|discount|shipping$|gift card)/i).concat(txt.filter(t => t.role === 'sub' || t.role === 'total'));
                 const mainT = byRe(/^(express checkout|contact( information)?|delivery|shipping address|shipping method|payment|billing address|remember me|pay now|complete order|place order)$/i);
@@ -8327,6 +8338,172 @@ Return ONLY JSON — no markdown, no code fences:
                 { k: 'drawer', x: x0, y: 0, w: x1 - x0, h: foot.topEnd },
                 { k: 'foot', x: x0, y: foot.y, w: x1 - x0, h: foot.end - foot.y }] };
             return { ck: false, strips: [{ k: 'drawer', x: x0, y: 0, w: x1 - x0, h: H }] };
+        }
+        // ── Checkout on a phone, with heights: the header band (down to its bottom line, or the gap under the
+        // logo), the order summary from its first row to its last (under the Hide / Show bar), then the form
+        // column from the header down. Found from the page's rows of pixels; the rep can move every line in
+        // 📱 Mobile crop: pg.mob = { x: [form left, form | summary, summary right], y: [header bottom,
+        // summary top, summary bottom] }, all in the uploaded page's own coordinates.
+        const DF_CK_SUM = /^(order summary|subtotal\b|total$|discount|shipping$|gift card)/i;
+        const DF_CK_MAIN = /^(express checkout|contact( information)?|delivery|shipping address|shipping method|payment|billing address|remember me|pay now|complete order|place order)$/i;
+        function _dfCkTexts(T) {
+            const txt = T.filter(t => _mkPlain(t.t).trim()), byRe = re => txt.filter(t => re.test(_mkPlain(t.o).trim()));
+            return { txt, sumT: byRe(DF_CK_SUM).concat(txt.filter(t => t.role === 'sub' || t.role === 'total')), mainT: byRe(DF_CK_MAIN) };
+        }
+        // A row of pixels between page x0 and x1: [r, g, b, the most any pixel strays from that average].
+        function _dfRowFn(cv, x0, x1) {
+            if (!cv) return null;
+            try {
+                const k = cv.k, W = cv.ctx.canvas.width, Hc = cv.ctx.canvas.height;
+                const X0 = Math.max(0, Math.round(x0 * k)), X1 = Math.min(W, Math.round(x1 * k));
+                if (X1 - X0 < 4) return null;
+                cv.ctx.getImageData(X0, 0, 1, 1);   // throws here (not mid-scan) if the canvas can't be read
+                return y => {
+                    const Y = Math.max(0, Math.min(Hc - 1, Math.round(y * k))), d = cv.ctx.getImageData(X0, Y, X1 - X0, 1).data, n = d.length / 4;
+                    let r = 0, g = 0, b = 0; for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; }
+                    r /= n; g /= n; b /= n;
+                    let dev = 0; for (let i = 0; i < d.length; i += 4) { const v = Math.abs(d[i] - r) + Math.abs(d[i + 1] - g) + Math.abs(d[i + 2] - b); if (v > dev) dev = v; }
+                    return [r, g, b, dev];
+                };
+            } catch (e) { return null; }
+        }
+        const _dfDist = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]);
+        // The most common flat (no ink) row color between y0 and y1.
+        function _dfRowBg(row, y0, y1, step) {
+            const cnt = {};
+            for (let y = Math.max(0, y0); y < y1; y += step || 3) { const c = row(y); if (c[3] > 24) continue; const key = c.slice(0, 3).map(v => Math.round(v / 6)).join(','); (cnt[key] = cnt[key] || { n: 0, c }).n++; }
+            const best = Object.values(cnt).sort((a, b) => b.n - a.n)[0]; return best ? best.c : null;
+        }
+        // Auto widths: the form's left edge, the form | summary split, the summary's right edge.
+        function _dfCkCols(pg, cv, T) {
+            const { txt, sumT, mainT } = _dfCkTexts(T), cx = t => t.x + t.w / 2, pad = 22, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+            if (!sumT.length || !mainT.length) return null;
+            const sumX = Math.min(...sumT.map(t => t.x)), mainX = Math.min(...mainT.map(t => t.x));
+            // The form's right edge: its text that ends before the summary (a logo centered across both columns isn't the form's).
+            const mainR = Math.max(...txt.filter(t => t.x + t.w < sumX - 4 && t.x >= mainX - 40).map(t => t.x + t.w).concat([Math.max(...mainT.map(t => t.x + t.w))]));
+            if (!(mainR < sumX)) return null;
+            const top = Math.min(...mainT.concat(sumT).map(t => t.y));
+            const prof = _dfColProfile(cv, pg, top, Math.min(pg.h, top + 600));
+            let split = _dfBgEdge(prof, mainR + 4, sumX - 4);
+            if (split == null) split = _dfEdge(prof, mainR + 4, sumX - 4, 14);
+            if (split == null) split = (mainR + sumX) / 2;
+            const mainL = Math.min(...txt.filter(t => t.x + t.w < split && t.y >= top - 10).map(t => t.x).concat([mainX]));
+            const sumR = Math.max(...txt.filter(t => cx(t) > split && t.y >= top - 10).map(t => t.x + t.w).concat([split + 200]));
+            const L0 = clamp(mainL - pad, 0, split - 120);
+            return [L0, split, clamp(sumR + pad, split + 120, pg.w)];
+        }
+        // The summary panel's side: walking left from just before the summary's text (page x hi) while the
+        // color stays the panel's own, down to where another color starts (the form's background). null when
+        // the walk reaches the form's text (lo): the summary has no panel color of its own.
+        function _dfBgEdge(prof, lo, hi) {
+            if (!prof) return null;
+            const h = Math.min(prof.length - 1, Math.floor(hi / 2)), ref = prof[h];
+            let i = h;
+            while (i - 1 > lo / 2 && _dfDist(prof[i - 1], ref) < 8) i--;
+            return i * 2 > lo + 4 && _dfDist(prof[i - 1], ref) >= 8 ? i * 2 : null;
+        }
+        // Auto heights: where the header band ends, and the order summary's first and last rows.
+        function _dfCkRows(pg, cv, T, X) {
+            const [L0, split, R0] = X, { txt, sumT, mainT } = _dfCkTexts(T), cx = t => t.x + t.w / 2;
+            const content = mainT.concat(sumT).filter(t => t.y > 10);
+            const firstC = content.length ? Math.min(...content.map(t => t.y)) : pg.h * 0.4;
+            const sT = txt.filter(t => cx(t) > split && cx(t) < R0), sLast = sT.length ? Math.max(...sT.map(t => t.y + t.h)) : 0;
+            const rowF = _dfRowFn(cv, L0 + 8, split - 8), rowS = _dfRowFn(cv, split + 8, R0 - 8), flat = c => c[3] <= 24;
+            if (!rowF || !rowS) {   // no pixels to read: from the text alone
+                const hb = Math.max(0, Math.round(firstC - 18));
+                return { hb, top: hb, bot: Math.min(pg.h, Math.max(hb + 60, Math.round(sLast + 28))) };
+            }
+            // The header: from the logo (the first ink in the form column, near the top) down to the header's
+            // bottom line or background change, else into the first wide gap (a header can hold more rows: a
+            // tagline, trust badges, close together), else into the widest gap before the form's content.
+            let hb = 0;
+            const lim = Math.min(firstC, pg.h * 0.45, 360);
+            let inkTop = -1;
+            for (let y = 2; y < Math.min(lim, 240); y++) if (!flat(rowF(y))) { inkTop = y; break; }
+            if (inkTop >= 0) {
+                const b0 = inkTop >= 3 ? rowF(inkTop - 2) : null, bg = b0 && flat(b0) ? b0 : (_dfRowBg(rowF, 0, lim, 2) || [255, 255, 255]);
+                const inGap = (s, g) => Math.round(s + Math.min(24, g / 2));
+                let gap = 0, gs = -1, best = null, y = inkTop;
+                for (; y < lim; y++) {
+                    const c = rowF(y);
+                    if (flat(c) && _dfDist(c, bg) > 12) {
+                        // A thin rule belongs to the header (its bottom border); a new background color starts the body.
+                        let y3 = y; while (y3 < y + 8 && y3 < pg.h && flat(rowF(y3)) && _dfDist(rowF(y3), bg) > 12) y3++;
+                        hb = y3 - y <= 6 ? y3 : y; break;
+                    }
+                    if (flat(c)) { if (!gap) gs = y; gap++; continue; }
+                    if (gap >= 36) { hb = inGap(gs, gap); break; }
+                    if (gap >= 6 && (!best || gap > best.g)) best = { s: gs, g: gap };
+                    gap = 0;
+                }
+                if (!hb && y >= lim) {
+                    if (gap >= 6) hb = inGap(gs, gap);   // the gap the form's first row ends
+                    else if (best) hb = inGap(best.s, best.g);
+                }
+            }
+            // The summary's first row: below the header when the header runs across the summary column; from
+            // the page's top when the summary column runs up beside it (its own color, top to bottom).
+            let from = hb;
+            if (hb > 8) {
+                const above = _dfRowBg(rowS, 2, hb - 2, 2), below = _dfRowBg(rowS, hb + 2, Math.min(pg.h, hb + 240), 2);
+                if (above && _dfDist(above, rowF(2)) > 8 && (!below || _dfDist(above, below) < 8)) from = 0;
+            }
+            // An empty row of the summary column: its most common plain row (one color, or two side by side
+            // when the column's edge isn't exactly on the panel's), so a row with anything on it stands out.
+            const plain = (y0, y1) => {
+                const cnt = {};
+                for (let y = Math.max(0, y0); y < y1; y += 2) { const c = rowS(y); if (c[3] > 60) continue; const key = c.slice(0, 3).map(v => Math.round(v / 6)).join(',') + '/' + Math.round(c[3] / 10); (cnt[key] = cnt[key] || { n: 0, c }).n++; }
+                const b = Object.values(cnt).sort((p, q) => q.n - p.n)[0]; return b ? b.c : [255, 255, 255, 0];
+            };
+            const empty = (c, e) => Math.abs(c[3] - e[3]) <= 12 && _dfDist(c, e) < 12;
+            const e0 = plain(from + 1, Math.min(pg.h, from + 400));
+            let first = -1;
+            for (let y = from + 1; y < pg.h; y++) if (!empty(rowS(y), e0)) { first = y; break; }
+            const top = first < 0 ? from : Math.max(from, first - 20);
+            // Its last row: from its last line of text down to a wide blank gap (or the page's end), so the
+            // rows under the totals (a guarantee, photos, press logos) come with it.
+            const e1 = plain(top, Math.min(pg.h, Math.max(top + 120, sLast)));
+            let y = Math.max(top + 20, sLast), run = 0;
+            for (; y < pg.h; y += 2) { if (empty(rowS(y), e1)) { if ((run += 2) >= 48) break; } else run = 0; }
+            const bot = y >= pg.h ? pg.h : Math.min(pg.h, y - run + 18);
+            return { hb, top, bot: Math.max(top + 40, bot) };
+        }
+        const _dfCkMemo = new WeakMap();
+        function _dfCkCut(pg, cv, H, T) {
+            const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), pad = 22;
+            const nums = a => Array.isArray(a) ? a.map(Number).filter(isFinite) : null;
+            let X = pg.mob ? nums(pg.mob.x) : null, Y = pg.mob ? nums(pg.mob.y) : null;
+            if (!X || X.length !== 3) X = _dfCkCols(pg, cv, T);
+            if (!X) return null;
+            let [L0, split, R0] = X;
+            L0 = clamp(L0, 0, split - 120); R0 = clamp(R0, split + 120, pg.w);
+            if (!Y || Y.length !== 3) {
+                const key = [L0, split, R0].map(Math.round).join() + '|' + T.length + '|' + pg.h + '|' + !!cv, m = _dfCkMemo.get(pg);
+                if (m && m.key === key) Y = m.Y;
+                else { const r = _dfCkRows(pg, cv, T, [L0, split, R0]); Y = [r.hb, r.top, r.bot]; _dfCkMemo.set(pg, { key, Y }); }
+            }
+            let [hb, sTop, sBot] = Y;
+            hb = clamp(hb, 0, pg.h - 100); sBot = clamp(sBot, 40, pg.h); sTop = clamp(sTop, 0, sBot - 40);
+            const { txt, sumT } = _dfCkTexts(T), strips = [];
+            // To the displayed page: lines taken out / rows added above move things.
+            const at = (x, y) => { const d = _coDy(pg, x, y); return y + (d == null ? 0 : d); };
+            if (hb > 36) {
+                // Header: around what's drawn in the band (the logo), at least the form column's width.
+                const hdT = txt.filter(t => t.y + t.h < hb);
+                let hx0 = L0, hx1 = split;
+                const prof = _dfColProfile(cv, pg, 4, hb - 6), side = sTop < hb;   // side: the summary runs up beside the header, not under it
+                if (prof) {
+                    const bg = prof[1], ink = prof.map((c, i) => Math.abs(c[0] - bg[0]) + Math.abs(c[1] - bg[1]) + Math.abs(c[2] - bg[2]) > 6 && (!side || i * 2 < split - 4) ? i * 2 : -1).filter(v => v >= 0);
+                    if (ink.length) { const a = Math.min(...ink), b = Math.max(...ink), mid = (a + b) / 2, half = Math.max((split - L0) / 2, (b - a) / 2 + pad); hx0 = mid - half; hx1 = mid + half; }
+                } else if (hdT.length) { const a = Math.min(...hdT.map(t => t.x)), b = Math.max(...hdT.map(t => t.x + t.w)), mid = (a + b) / 2, half = Math.max((split - L0) / 2, (b - a) / 2 + pad); hx0 = mid - half; hx1 = mid + half; }
+                if (side) { hx0 = Math.max(hx0, L0); hx1 = Math.min(hx1, split); if (hx1 - hx0 < 100) { hx0 = L0; hx1 = split; } }
+                hx0 = clamp(hx0, 0, pg.w - 100); hx1 = clamp(hx1, hx0 + 100, pg.w);
+                strips.push({ k: 'hdr', x: hx0, y: 0, w: hx1 - hx0, h: at((hx0 + hx1) / 2, hb) });
+            }
+            const sx = (split + R0) / 2, s0 = at(sx, sTop), s1 = at(sx, sBot), f0 = hb > 0 ? at((L0 + split) / 2, hb) : 0;
+            strips.push({ k: 'sum', x: split, y: s0, w: R0 - split, h: Math.max(40, s1 - s0) });
+            strips.push({ k: 'main', x: L0, y: f0, w: split - L0, h: Math.max(40, H - f0) });
+            return { ck: true, strips, total: (sumT.filter(t => t.role === 'total').map(t => _mkPlain(t.t).trim()).pop() || '') };
         }
         // The drawer's footer: from the top of its band (a background change just above the subtotal /
         // ShipInsure / checkout rows) to the last button; and where the items above it end.
@@ -8423,48 +8600,69 @@ Return ONLY JSON — no markdown, no code fences:
             let cv = _mkCanvas[pg.img] || null;
             if (!cv) { mkMobCrop.busy = true; try { cv = await _mkPageCanvas(pg); } catch (e) { cv = null; } mkMobCrop.busy = false; }
             const stack = !!pg.merged, ck = stack ? false : _dfIsCk(pg), keep = pg.mob ? JSON.parse(JSON.stringify(pg.mob)) : null;
-            const auto = () => { const m = pg.mob; delete pg.mob; const c = _dfMobCut(pg, cv, ck, pg.h, pg.texts); if (m) pg.mob = m; return c; };
+            const auto = () => { const m = pg.mob; delete pg.mob; _dfMobCut.v2 = true; let c = null; try { c = _dfMobCut(pg, cv, ck, pg.h, pg.texts); } finally { _dfMobCut.v2 = false; if (m) pg.mob = m; } return c; };
             const fromCut = c => !c ? null : ck ? (() => { const sm = c.strips.find(x => x.k === 'sum'), mn = c.strips.find(x => x.k === 'main'); return [mn.x, sm.x, sm.x + sm.w]; })() : (() => { const d = c.strips[0]; return [d.x, d.x + d.w]; })();
             // A combined page starts at its content's edges (its text, a little room either side).
             const T0 = pg.texts.filter(t => !t.add && _mkPlain(t.o).trim()), stack0 = T0.length ? [Math.max(0, Math.min(...T0.map(t => t.x)) - 24), Math.min(pg.w, Math.max(...T0.map(t => t.x + t.w)) + 24)] : [0, pg.w];
             let X = (pg.mob && Array.isArray(pg.mob.x) && pg.mob.x.length === (ck ? 3 : 2)) ? pg.mob.x.slice() : stack ? stack0 : fromCut(auto()) || (ck ? [pg.w * 0.08, pg.w * 0.56, pg.w * 0.94] : [pg.w * 0.62, pg.w]);
+            // Checkout heights: the header's bottom, the order summary's top and bottom (found, or as saved).
+            const rows = () => { const r = _dfCkRows(pg, cv, pg.texts, X); return [r.hb, r.top, r.bot]; };
+            let Y = !ck ? null : (pg.mob && Array.isArray(pg.mob.y) && pg.mob.y.length === 3) ? pg.mob.y.slice() : rows();
+            const old = ck && keep && Array.isArray(keep.x) && !keep.y;   // saved before the height lines
             let whole = !!(pg.mob && pg.mob.off);
             const names = stack ? ['Left edge', 'Right edge'] : ck ? ['Form left edge', 'Form | summary', 'Summary right edge'] : ['Cart left edge', 'Cart right edge'];
+            const hNames = ['Header bottom', 'Summary top', 'Summary bottom'];
             const w = document.createElement('div'); w.id = 'mmc';
-            w.innerHTML = `<div class="mmc-bx"><div class="mmc-hd"><b>📱 Mobile crop · ${_escHtml(pg.name || 'Page ' + (pi + 1))}</b><span>${stack ? 'Combined checkout: it already runs top to bottom like a phone. Trim its sides so the content fills the phone’s width.' : ck ? 'Checkout: on a phone the order summary goes on top (opens / closes), then the form.' : 'Cart: on a phone only the cart drawer / column shows, full width.'} Drag the lines; the phone shows the result in the SI Interactive Demo.</span></div>
-                <div class="mmc-bd"><div class="mmc-pg" id="mmcPg"><img src="${pg.img}" alt="" draggable="false">${X.map((v, i) => `<div class="mmc-ln" data-i="${i}" title="${names[i]}"><i>${names[i]}</i></div>`).join('')}<div class="mmc-dim l"></div><div class="mmc-dim r"></div></div>
+            w.innerHTML = `<div class="mmc-bx"><div class="mmc-hd"><b>📱 Mobile crop · ${_escHtml(pg.name || 'Page ' + (pi + 1))}</b><span>${stack ? 'Combined checkout: it already runs top to bottom like a phone. Trim its sides so the content fills the phone’s width. Drag the lines;' : ck ? 'Checkout: on a phone the header comes first, then the order summary (opens / closes), then the form. Drag the lines: the blue ones set the columns, the green ones where the header ends and where the order summary starts and ends;' : 'Cart: on a phone only the cart drawer / column shows, full width. Drag the lines;'} the phone shows the result in the SI Interactive Demo.</span>${old ? '<span class="mmc-new">This crop was saved before the green height lines: the phone shows them as found. Save to use them, Cancel keeps the crop as it was.</span>' : ''}</div>
+                <div class="mmc-bd"><div class="mmc-pg" id="mmcPg"><img src="${pg.img}" alt="" draggable="false">${X.map((v, i) => `<div class="mmc-ln" data-i="${i}" title="${names[i]}"><i>${names[i]}</i></div>`).join('')}${Y ? Y.map((v, j) => `<div class="mmc-hl" data-j="${j}" title="${hNames[j]}"><i>${hNames[j]}</i></div>`).join('') + '<div class="mmc-dim v st"></div><div class="mmc-dim v sb"></div>' : ''}<div class="mmc-dim l"></div><div class="mmc-dim r"></div></div>
                 <div class="mmc-ph"><div class="mmc-scr" id="mmcPh"></div></div></div>
                 <div class="mmc-ft"><label><input type="checkbox" id="mmcWhole"${whole ? ' checked' : ''}> Show the whole page instead (no crop)</label><span class="sp"></span><button type="button" data-a="auto">↺ Auto</button><button type="button" data-a="cancel">Cancel</button><button type="button" class="p" data-a="save">Save</button></div></div>`;
             document.body.appendChild(w);
             const box = w.querySelector('#mmcPg');
+            const crop = () => whole ? { off: true } : Y ? { x: X.map(v => Math.round(v)), y: Y.map(v => Math.round(v)) } : { x: X.map(v => Math.round(v)) };
             const paint = () => {
                 const z = box.clientWidth / pg.w;
                 w.querySelectorAll('.mmc-ln').forEach(l => { l.style.left = (X[+l.dataset.i] * z) + 'px'; });
                 w.querySelector('.mmc-dim.l').style.width = (X[0] * z) + 'px';
                 w.querySelector('.mmc-dim.r').style.width = ((pg.w - X[X.length - 1]) * z) + 'px';
+                if (Y) {
+                    const sx = X[1] * z, sw = (X[2] - X[1]) * z, put = (el, l, t, wd, h) => Object.assign(el.style, { left: l + 'px', top: t + 'px', width: wd + 'px', height: Math.max(0, h) + 'px' });
+                    w.querySelectorAll('.mmc-hl').forEach(l => { const j = +l.dataset.j; put(l, j ? sx : 0, Y[j] * z - 9, j ? sw : box.clientWidth, 18); l.classList.toggle('dn', Y[j] * z < 30); });
+                    // The summary column outside the summary: between the header and its top, and under its bottom.
+                    put(w.querySelector('.mmc-dim.st'), sx, Y[0] * z, sw, (Y[1] - Y[0]) * z);
+                    put(w.querySelector('.mmc-dim.sb'), sx, Y[2] * z, sw, (pg.h - Y[2]) * z);
+                }
                 box.classList.toggle('off', whole);
-                const m = pg.mob; pg.mob = whole ? { off: true } : { x: X.map(v => Math.round(v)) };
+                const m = pg.mob; pg.mob = crop();
                 const c = _dfMobCut(pg, cv, ck, pg.h, pg.texts); pg.mob = m;
                 const ph = w.querySelector('#mmcPh'), PW = ph.clientWidth;
-                const strip = st => { const k = PW / st.w; return `<div class="mmc-st" style="height:${st.h * k}px;background-image:url('${String(pg.img).replace(/['"<>\\]/g, encodeURIComponent)}');background-size:${pg.w * k}px ${pg.h * k}px;background-position:${-st.x * k}px ${-st.y * k}px"></div>`; };
+                const strip = st => { const k = PW / st.w; return `<div class="mmc-st mmc-s-${st.k || 'pg'}" style="height:${st.h * k}px;background-image:url('${String(pg.img).replace(/['"<>\\]/g, encodeURIComponent)}');background-size:${pg.w * k}px ${pg.h * k}px;background-position:${-st.x * k}px ${-st.y * k}px"></div>`; };
                 ph.innerHTML = !c ? strip({ x: 0, y: 0, w: pg.w, h: pg.h }) : c.strips.map(st => (st.k === 'foot' ? `<div class="mmc-gap" style="background:${c.bg || '#fff'}"></div>` : '') + (st.k === 'sum' ? `<div class="mmc-bar"><span>🛒 Hide order summary ▴</span><b>${_escHtml(c.total)}</b></div>` : '') + strip(st)).join('');
             };
             let drag = null;
-            box.addEventListener('pointerdown', e => { const l = e.target.closest('.mmc-ln'); if (!l || whole) return; drag = +l.dataset.i; l.setPointerCapture(e.pointerId); e.preventDefault(); });
+            box.addEventListener('pointerdown', e => { const l = e.target.closest('.mmc-ln, .mmc-hl'); if (!l || whole) return; drag = l.dataset.j != null ? { j: +l.dataset.j } : { i: +l.dataset.i }; l.setPointerCapture(e.pointerId); e.preventDefault(); });
             box.addEventListener('pointermove', e => {
                 if (drag == null) return;
-                const r = box.getBoundingClientRect(), v = (e.clientX - r.left) / r.width * pg.w, gap = 60;
-                X[drag] = Math.max(drag ? X[drag - 1] + gap : 0, Math.min(drag < X.length - 1 ? X[drag + 1] - gap : pg.w, v));
+                const r = box.getBoundingClientRect();
+                if (drag.j != null) {   // a height line
+                    const v = (e.clientY - r.top) / r.height * pg.h, j = drag.j;
+                    Y[j] = j === 0 ? Math.max(0, Math.min(pg.h - 100, v)) : j === 1 ? Math.max(0, Math.min(Y[2] - 40, v)) : Math.max(Y[1] + 40, Math.min(pg.h, v));
+                } else {
+                    const v = (e.clientX - r.left) / r.width * pg.w, gap = 60, i = drag.i;
+                    X[i] = Math.max(i ? X[i - 1] + gap : 0, Math.min(i < X.length - 1 ? X[i + 1] - gap : pg.w, v));
+                }
                 paint();
             });
             box.addEventListener('pointerup', () => { drag = null; });
+            const onResize = () => { if (w.isConnected) paint(); else removeEventListener('resize', onResize); };
+            addEventListener('resize', onResize);
             w.addEventListener('change', e => { if (e.target.id === 'mmcWhole') { whole = e.target.checked; paint(); } });
             w.addEventListener('click', e => {
                 const a = (e.target.closest('[data-a]') || {}).dataset; if (!a || !a.a) return;
-                if (a.a === 'auto') { X = stack ? stack0.slice() : fromCut(auto()) || X; whole = false; w.querySelector('#mmcWhole').checked = false; paint(); return; }
-                if (a.a === 'save') { pg.mob = whole ? { off: true } : { x: X.map(v => Math.round(v)) }; showToast('Mobile crop saved on this page'); }
+                if (a.a === 'auto') { X = stack ? stack0.slice() : fromCut(auto()) || X; if (Y) Y = rows(); whole = false; w.querySelector('#mmcWhole').checked = false; paint(); return; }
+                if (a.a === 'save') { pg.mob = crop(); showToast('Mobile crop saved on this page'); }
                 else if (keep) pg.mob = keep; else delete pg.mob;
-                w.remove(); mkRender(); document.dispatchEvent(new Event('change'));
+                w.remove(); removeEventListener('resize', onResize); mkRender(); document.dispatchEvent(new Event('change'));
             });
             const im = box.querySelector('img'); if (im.complete) paint(); else im.onload = paint;
         }
