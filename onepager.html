@@ -1236,6 +1236,48 @@
     });
     return out;
   }
+  // A chosen Portfolio (combined) calc: its brand → calc picks, each calc run through SIROI.compute.
+  async function mbFromPortfolio(pfId) {
+    const a = SIsb.getActiveFolder(); if (!a) return;
+    const fam = SIsb.folderFamily ? await SIsb.folderFamily(a.id) : null;
+    if (!fam || !fam.group) throw new Error(a.name + ' isn’t in a group');
+    const all = await SIsb.listConfigs({ all: true }).catch(() => []);
+    const byNew = (x, y) => String(y.updated_at).localeCompare(String(x.updated_at));
+    const pf = pfId ? await SIsb.loadConfig(pfId) : null, d = (pf && pf.data) || {}, saved = {};
+    (d.brands || []).forEach(b => { saved[b.ref] = b; });
+    const brands = (await Promise.all(fam.brands.map(async b => {
+      const calcs = all.filter(c => String(c.merchant_ref) === String(b.id) && c.kind !== 'portfolio').sort(byNew);
+      const sv = saved[b.id], id = sv && calcs.some(c => c.id === sv.calc) ? sv.calc : (calcs[0] && calcs[0].id) || '';
+      const row = id ? await SIsb.loadConfig(id).catch(() => null) : null;
+      const q = new URLSearchParams(((row && row.data) || {}).q || '');
+      const has = !!(String(q.get('orders') || '').replace(/[^0-9.]/g, '') && String(q.get('aov') || '').replace(/[^0-9.]/g, ''));
+      const r = has ? SIROI.compute(q) : {}, yr = (q.get('view') || 'monthly') === 'annual' ? 1 : 12;
+      return { id: b.id, name: b.name, on: sv ? sv.on !== false : true, has, ordersYr: (r.orders || 0) * yr, aov: r.aov || 0,
+        attach: r.attach || 0, claims: r.claimsRate || 0, avgPremium: r.avgPremium || 0, share: r.share || 0 };
+    }))).filter(b => b.on);
+    S.mb = { folder: a.id, name: fam.group.name, brands, pf: pfId || '', title: (pf && pf.title) || '', at: new Date().toISOString() };
+    paintAll(); saveDraft();
+    return brands;
+  }
+  // 📁 Saved ▾ on the multi-brand template: the group's Portfolio (combined) calcs, newest first.
+  async function mbMenu(dd) {
+    const a = SIsb.getActiveFolder(); if (!a) return;
+    const fam = SIsb.folderFamily ? await SIsb.folderFamily(a.id) : null;
+    if (!fam || !fam.group) { dd.innerHTML = '<div class="em">' + esc(a.name) + ' isn’t a group. Pick the group in the folder bar to use its combined calc.</div>'; return; }
+    const rows = (await SIsb.listConfigs({ all: true }).catch(() => []))
+      .filter(c => String(c.merchant_ref) === String(fam.group.id) && c.kind === 'portfolio')
+      .sort((x, y) => String(y.updated_at).localeCompare(String(x.updated_at)));
+    dd.innerHTML = '<div class="hd">Combined calcs in ' + esc(fam.group.name) + '</div>' +
+      rows.map(r => '<button type="button" class="it" role="menuitem" data-pf="' + esc(r.id) + '"><b>' + esc(r.title || 'Portfolio calc') + '</b><span>Portfolio · ' + esc(new Date(r.updated_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })) + '</span></button>').join('') +
+      '<button type="button" class="it" role="menuitem" data-pf=""><b>Each brand’s latest calc</b><span>No portfolio: newest saved calc per brand</span></button>';
+  }
+  async function mbPick(pfId) {
+    $('roiDD').hidden = true; roiMsg('Reading the combined calc…');
+    try {
+      const b = await mbFromPortfolio(pfId);
+      roiMsg(b && b.length ? 'Filled ' + b.slice(0, 2).map(x => x.name + (x.has ? '' : ' (no calc yet)')).join(' + ') + '. Numbers you typed in Tweaks still win; “Back to the template” clears them.' : 'No brands with calcs in that group yet.', !(b && b.length));
+    } catch (e) { roiMsg('Couldn’t load it: ' + (e.message || e), true); }
+  }
   async function mbLoad(force) {
     if (_mbBusy || !window.SIsb || !window.SIROI || !SIROI.group || document.body.classList.contains('view')) return;
     const a = SIsb.getActiveFolder(); if (!a) return;
@@ -1839,6 +1881,7 @@
     try {
       const u = await SIsb.currentUser();
       if (!u) throw new Error('Sign in from the folder bar to see this folder’s ROI scenarios.');
+      if (isDc() && isMb(dcId())) { await mbMenu(dd); return; }
       const rows = ((await SIsb.folderContents(f.id)).scenarios || []).filter(r => r.kind === 'roi' || r.kind === 'proposal')
         .sort((a, b) => (Date.parse(b.updated_at) || 0) - (Date.parse(a.updated_at) || 0));
       const ago = t => { const x = (Date.now() - Date.parse(t)) / 1000; return !(x >= 0) ? '' : x < 3600 ? Math.max(1, Math.round(x / 60)) + 'm ago' : x < 86400 ? Math.round(x / 3600) + 'h ago' : Math.round(x / 86400) + 'd ago'; };
@@ -1859,7 +1902,7 @@
   $('roiGo').addEventListener('click', roiFromLink);
   $('f-roi').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); roiFromLink(); } });
   $('roiFolder').addEventListener('click', roiMenu);
-  $('roiDD').addEventListener('click', e => { const it = e.target.closest('.it'); if (it) roiFromScenario(it.dataset.id); });
+  $('roiDD').addEventListener('click', e => { const it = e.target.closest('.it'); if (!it) return; if ('pf' in it.dataset) mbPick(it.dataset.pf); else roiFromScenario(it.dataset.id); });
   $('roiView').addEventListener('click', e => {
     const b = e.target.closest('[data-view]'); if (!b || !S.roi || roiShow(S.roi) === b.dataset.view) return;
     S.roi.show = b.dataset.view; roiMsg(''); paintAll(); checkFit(); saveDraft();
