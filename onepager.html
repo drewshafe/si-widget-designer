@@ -378,7 +378,10 @@
   .op-page .bind { display:inline-block; max-width:100%; min-width:1ch; overflow-wrap:anywhere; vertical-align:bottom; }
   .op-page [contenteditable]:empty::before { content:attr(data-ph); color:#A2470A; background:#FFF0DC; border-radius:3px; padding:0 4px; font-weight:600; letter-spacing:normal; text-transform:none; font-family:'Montserrat', system-ui, sans-serif; }
   .op-page header.dk [contenteditable]:empty::before { color:#FFD9A8; background:rgba(255,170,80,.18); }
-  body.view .op-page [contenteditable] { cursor:default; }
+  body.view .op-page [contenteditable] { cursor:auto; -webkit-user-select:text; user-select:text; }
+  body.view .op-page [contenteditable]:hover, body.view .op-page [contenteditable]:focus { box-shadow:none; background-color:transparent; }
+  body.view .sifb { display:none !important; }   /* no folder bar (save / load / short link) on the merchant's view */
+  body.view .op-page a[href] { cursor:pointer; }
   body.view .ph-box { display:none !important; }
 
   /* Merchant view of a short link: just the page and a download button */
@@ -950,7 +953,7 @@
   const DKEY = id => 'si_onepager_draft:' + (id || 'none');
   function readDraft(id) { try { const r = localStorage.getItem(DKEY(id)); return r ? JSON.parse(r) : null; } catch (e) { return null; } }
   let _dt = null;
-  function saveDraft() { clearTimeout(_dt); _dt = setTimeout(() => { try { localStorage.setItem(DKEY(S.folderId), JSON.stringify(S)); } catch (e) { toast('This browser is out of space for drafts. Save to the folder instead.'); } }, 250); }
+  function saveDraft() { if (document.body.classList.contains('view')) return; clearTimeout(_dt); _dt = setTimeout(() => { try { localStorage.setItem(DKEY(S.folderId), JSON.stringify(S)); } catch (e) { toast('This browser is out of space for drafts. Save to the folder instead.'); } }, 250); }
 
   // ── Accent: a light brand color is darkened just enough to read on white ──
   const hexRgb = h => { h = h.replace('#', ''); if (h.length === 3) h = h.replace(/./g, '$&$&'); const n = parseInt(h, 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
@@ -1566,7 +1569,7 @@
       else if (src.indexOf(MLOGO) >= 0 && S.logo) im.src = S.logo;
       else if (src.indexOf(MBANNER) >= 0 && S.r.merchantBanner) im.src = S.r.merchantBanner;
       im.setAttribute('data-up', src.indexOf(MLOGO) >= 0 && !st.img[k] && !mbL ? 'logo' : 'dcimg');
-      im.title = 'Click to replace this image';
+      im.title = document.body.classList.contains('view') ? '' : 'Click to replace this image';
     });
     Array.prototype.forEach.call(page.children, ch => markEditable(ch, st));
     fitNums();
@@ -2705,6 +2708,8 @@
       tool: 'One-Pager',
       before: document.querySelector('.op-app'),
       getData: () => JSON.parse(JSON.stringify(S)),
+      // The short link is the merchant's view: just the page (copyable text, live CTA button), no settings.
+      shortLink: id => location.origin + location.pathname + '?view=1&asset=' + encodeURIComponent(id),
       applyData: (data, kind, row) => {
         S = hydrate(data);
         if (row && row.merchant_ref) S.folderId = row.merchant_ref;
@@ -2941,16 +2946,19 @@
     paintAll(); fit(); checkFit();
   }).catch(() => { $('tplSync').textContent = 'Couldn’t load the template list. Reload, or click ↻ Update.'; });
   const wantAsset = qp.get('asset');
+  const wantView = !!wantAsset && qp.get('view') === '1';
+  if (wantView) document.body.classList.add('view');
   const wantCall = qp.get('fathom');
   if (wantCall) $('f-fathom').value = wantCall;
   dealData().then(d => {
-    if (!user && wantAsset) { document.body.classList.add('view'); render(); fit(); }
-    if (!wantAsset || user) applyDeal(d, false);
+    if ((!user || wantView) && wantAsset) { document.body.classList.add('view'); render(); fit(); }
+    if (!wantAsset || (user && !wantView)) applyDeal(d, false);
     else paintSide();
     // Brand Folders → One-Pagers → 🎙 From Fathom call: draft straight away.
     if (wantCall && !wantAsset) { S.template = 'recap'; paintAll(); draftFromFathom(wantCall); }
   });
   if (window.SIsb) SIsb.onActiveFolder(f => {
+    if (document.body.classList.contains('view')) return;   // a view shows the saved page, never a folder's draft
     if (f && f.id === S.folderId) { dealData().then(d => applyDeal(d, false)); return; }
     try { localStorage.setItem(DKEY(S.folderId), JSON.stringify(S)); } catch (e) {}
     startFor(f);
