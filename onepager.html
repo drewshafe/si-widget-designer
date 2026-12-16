@@ -12,6 +12,7 @@
 <script src="https://drewshafe.github.io/si-roi-calculator/portal-templates.js"></script>
 <script src="https://drewshafe.github.io/si-roi-calculator/roi-engine.js"></script>
 <script src="https://drewshafe.github.io/si-rep-hub/folder-bar.js"></script>
+<script src="https://drewshafe.github.io/si-rep-hub/brand-kit.js"></script>
 <style>
   /* One-Pager ("Deal Doc") — the Post-Meeting One-Pager canvas as fill-in pages.
      Hand-built templates: the Meeting recap (8 audiences, Fathom draft, blocks), the Draft-order guide
@@ -1240,6 +1241,20 @@
     return out;
   }
   // A chosen Portfolio (combined) calc: its brand → calc picks, each calc run through SIROI.compute.
+  // Each shown brand's own brand kit (main / secondary logo, favicon), so Brand A and B keep their own logos.
+  async function mbKits(brands) {
+    if (!window.SIBrand || !SIBrand.get) return;
+    await Promise.all(brands.slice(0, 2).map(async b => {
+      try { const k = await SIBrand.get(b.id); b.kit = { main: k.main || b.logo || '', secondary: k.secondary || '', favicon: k.favicon || '' }; }
+      catch (e) { b.kit = { main: b.logo || '', secondary: '', favicon: '' }; }
+    }));
+  }
+  // The logo for Brand A / B: the Logo A / B Tweak's kit image, else the brand's main logo.
+  function mbLogo(L, p) {
+    const b = S.mb && S.mb.brands && S.mb.brands[L === 'B' ? 1 : 0]; if (!b) return '';
+    const kit = b.kit || { main: b.logo || '' }, want = String(p['logoKind' + L] || 'Main logo');
+    return (/Secondary/.test(want) && kit.secondary) || (/Favicon/.test(want) && kit.favicon) || kit.main || b.logo || '';
+  }
   async function mbFromPortfolio(pfId) {
     const a = SIsb.getActiveFolder(); if (!a) return;
     const fam = SIsb.folderFamily ? await SIsb.folderFamily(a.id) : null;
@@ -1256,9 +1271,10 @@
       const has = !!(String(q.get('orders') || '').replace(/[^0-9.]/g, '') && String(q.get('aov') || '').replace(/[^0-9.]/g, ''));
       const r = has ? SIROI.compute(q) : {}, yr = (q.get('view') || 'monthly') === 'annual' ? 1 : 12;
       return { id: b.id, name: b.name, on: sv ? sv.on !== false : true, has, ordersYr: (r.orders || 0) * yr, aov: r.aov || 0,
-        attach: r.attach || 0, claims: r.claimsRate || 0, avgPremium: r.avgPremium || 0, share: r.share || 0, flat: r.template === 'flat_dollar' || /^f_/.test(String(r.template || '')) };
+        attach: r.attach || 0, claims: r.claimsRate || 0, avgPremium: r.avgPremium || 0, share: r.share || 0, flat: r.template === 'flat_dollar' || /^f_/.test(String(r.template || '')), logo: b.logo_path || '' };
     }))).filter(b => b.on);
-    S.mb = { folder: a.id, name: fam.group.name, brands, pf: pfId || '', title: (pf && pf.title) || '', at: new Date().toISOString() };
+    await mbKits(brands);
+    S.mb = { v: 2, folder: a.id, name: fam.group.name, brands, pf: pfId || '', title: (pf && pf.title) || '', at: new Date().toISOString() };
     paintAll(); saveDraft();
     return brands;
   }
@@ -1284,20 +1300,21 @@
   async function mbLoad(force) {
     if (_mbBusy || !window.SIsb || !window.SIROI || !SIROI.group || document.body.classList.contains('view')) return;
     const a = SIsb.getActiveFolder(); if (!a) return;
-    if (!force && S.mb && String(S.mb.folder) === String(a.id)) return;
+    if (!force && S.mb && S.mb.v === 2 && String(S.mb.folder) === String(a.id)) return;   // v2: brands carry their kits
     _mbBusy = true;
     try {
       const fam = SIsb.folderFamily ? await SIsb.folderFamily(a.id).catch(() => null) : null;
       if (!fam) return;   // not signed in yet / lookup failed: try again on the next paint
-      if (!fam.group) { S.mb = { folder: a.id, name: '', brands: [] }; return; }
+      if (!fam.group) { S.mb = { v: 2, folder: a.id, name: '', brands: [] }; return; }
       const sum = await SIROI.group(fam.group.id).catch(() => null);
       const yr = sum && sum.view === 'annual' ? 1 : 12;
       const brands = ((sum && sum.brands) || []).filter(b => b.on).map(b => {
         const r = b.r || {};
         return { id: b.id, name: b.name, has: !!(b.has && b.r), ordersYr: (r.orders || 0) * yr, aov: r.aov || 0,
-          attach: r.attach || 0, claims: r.claimsRate || 0, avgPremium: r.avgPremium || 0, share: r.share || 0, flat: r.template === 'flat_dollar' || /^f_/.test(String(r.template || '')) };
+          attach: r.attach || 0, claims: r.claimsRate || 0, avgPremium: r.avgPremium || 0, share: r.share || 0, flat: r.template === 'flat_dollar' || /^f_/.test(String(r.template || '')), logo: b.logo || '' };
       });
-      S.mb = { folder: a.id, name: fam.group.name, brands, at: new Date().toISOString() };
+      await mbKits(brands);
+      S.mb = { v: 2, folder: a.id, name: fam.group.name, brands, at: new Date().toISOString() };
       paintAll(); saveDraft();
       if (brands.length) toast('Filled ' + brands.slice(0, 2).map(b => b.name + (b.has ? '' : ' (no calc yet)')).join(' + ') + ' from their calcs');
     } catch (e) { /* leave the fields to the rep */ }
@@ -1534,10 +1551,13 @@
     page.appendChild(frag);
     page.querySelectorAll('img').forEach(im => {
       const k = im.getAttribute('data-dck'), src = im.getAttribute('src') || '';
+      // Multi-brand: each brand's logo slot is its own image (its brand kit's logo; an upload replaces only that one).
+      const mbL = isMb(id) && src.indexOf(MLOGO) >= 0 ? ((/Brand ([AB]) logo/.exec(im.getAttribute('alt') || '') || [])[1] || '') : '';
       if (st.img[k]) im.src = st.img[k];
+      else if (mbL && mbLogo(mbL, p)) im.src = mbLogo(mbL, p);
       else if (src.indexOf(MLOGO) >= 0 && S.logo) im.src = S.logo;
       else if (src.indexOf(MBANNER) >= 0 && S.r.merchantBanner) im.src = S.r.merchantBanner;
-      im.setAttribute('data-up', src.indexOf(MLOGO) >= 0 && !st.img[k] ? 'logo' : 'dcimg');
+      im.setAttribute('data-up', src.indexOf(MLOGO) >= 0 && !st.img[k] && !mbL ? 'logo' : 'dcimg');
       im.title = 'Click to replace this image';
     });
     Array.prototype.forEach.call(page.children, ch => markEditable(ch, st));
@@ -1575,7 +1595,7 @@
     });
   }
   // Side panel: the template's Tweaks, grouped by section like the canvas.
-  const DC_LABEL = { siLogo: 'ShipInsure logo', siLogoH: 'Logo size', merchantLogoH: 'Merchant logo size', showMerchantLogo: 'Merchant logo', merchantPlate: 'White plate',
+  const DC_LABEL = { siLogo: 'ShipInsure logo', siLogoH: 'Logo size', merchantLogoH: 'Merchant logo size', logoKindA: 'Brand A logo', logoKindB: 'Brand B logo', logoHA: 'Brand A logo size', logoHB: 'Brand B logo size', showMerchantLogo: 'Merchant logo', merchantPlate: 'White plate',
     heroSize: 'Hero size', heroTone: 'Hero color', showHero: 'Hero', bannerH: 'Banner height', bannerFocus: 'Banner focus', headerStyle: 'Header style', meetingType: 'Meeting',
     showCta: 'Show the call to action', ctaTitle: 'Title', ctaSub: 'Subtitle', ctaButton: 'Button', repPhone: 'Rep phone', partnerLogoH: 'Partner logo size', partnerScale: 'Partner logo size',
     pillTone: 'Logo pill', showTag: 'Tag', tag: 'Tag text', h1a: 'Headline, line 1', h1b: 'Headline, line 2', headlineA: 'Headline, line 1', headlineB: 'Headline, line 2', sub: 'Subhead',
