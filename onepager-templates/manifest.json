@@ -1,6 +1,6 @@
 {
  "source": "Post-Meeting One-Pager",
- "synced": "2026-12-12T00:12:34+00:00",
+ "synced": "2026-12-16T16:56:26+00:00",
  "groups": [
   "Meeting recap",
   "One-sheeters",
@@ -70,7 +70,7 @@
    "group": "Meeting recap",
    "w": 1056,
    "h": 816,
-   "hash": "b497b0cd00e0",
+   "hash": "ef32f3d99d1a",
    "added": "2026-11-27",
    "landscapeOf": "Recap-V3"
   },
@@ -315,7 +315,7 @@
    "group": "Topic pages",
    "w": 816,
    "h": 1056,
-   "hash": "d6063cf482d8",
+   "hash": "8a1dc5de4120",
    "added": "2026-11-10"
   },
   {
@@ -334,9 +334,18 @@
    "group": "Topic pages",
    "w": 1056,
    "h": 816,
-   "hash": "546fd62d5c9c",
+   "hash": "6f2d203d67ba",
    "added": "2026-11-27",
    "landscapeOf": "Tpl-ROI-Hybrid"
+  },
+  {
+   "id": "Tpl-ROI-MultiBrand-Landscape",
+   "label": "ROI multi-brand",
+   "group": "Topic pages",
+   "w": 1056,
+   "h": 816,
+   "hash": "bb71f6cf2502",
+   "added": "2026-12-16"
   },
   {
    "id": "Tpl-ShopperExperience",
