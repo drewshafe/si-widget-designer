@@ -20,7 +20,7 @@ GROUPS = ['Meeting recap', 'One-sheeters', 'Topic pages', 'Draft orders']
 
 
 def group_of(base):
-    if base.startswith('Recap') or base == 'Tpl-PreCallAgenda':
+    if base.startswith('Recap') or base.startswith('Tpl-PreCallAgenda'):
         return 'Meeting recap'
     if 'OneSheet' in base or base == 'Tpl-ABResults':
         return 'One-sheeters'

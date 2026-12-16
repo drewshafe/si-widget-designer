@@ -1235,9 +1235,15 @@
       out['attach' + s] = r2(b.attach * 100, 1);
       out['claims' + s] = r2(b.claims * 100, 2);
       // A flat-fee calc fills the price as $ per order; % and tiered calcs as the effective % of order.
-      out['priceType' + s] = b.flat ? 'Flat $ per order' : '% of order';
-      if (b.flat && b.avgPremium > 0) out['price' + s] = r2(b.avgPremium, 2);
-      else if (b.aov > 0 && b.avgPremium > 0) out['price' + s] = r2(b.avgPremium / b.aov * 100, 2);
+      // The template's Price option: a listed "$ Based – $x" when the flat fee is one of them, else
+      // "% Based – [custom]%" with the price typed in ("$1.25" reads as flat, "2.5" as % of order).
+      const opts = (DC[dcId()] && DC[dcId()].props['priceOption' + s] && DC[dcId()].props['priceOption' + s].options) || [];
+      const fee = b.flat && b.avgPremium > 0 ? r2(b.avgPremium, 2) : '';
+      const hit = fee && opts.find(o => /^\$ Based/.test(o) && Math.abs(parseFloat(o.replace(/^[^$]*\$[^$]*\$/, '')) - +fee) < 0.005);
+      const custom = opts.find(o => /custom/i.test(o)) || '% Based – [custom]%';
+      if (hit) out['priceOption' + s] = hit;
+      else if (fee) { out['priceOption' + s] = custom; out['price' + s] = '$' + fee; }
+      else if (b.aov > 0 && b.avgPremium > 0) { out['priceOption' + s] = custom; out['price' + s] = r2(b.avgPremium / b.aov * 100, 2); }
       out['share' + s] = r2(b.share * 100, 1);
     });
     return out;

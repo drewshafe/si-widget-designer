@@ -15,27 +15,31 @@ body{margin:0}
 </helmet>
 <div style="width: 1056px; height: 816px; box-sizing: border-box; display: flex; flex-direction: column; background: #FFFFFF; color: #17152B; font-family: 'Montserrat', system-ui, sans-serif; overflow: hidden">
 
-<header style="background: #15123B; color: #FFFFFF; padding: 22px 56px 20px; display: flex; flex-direction: column; gap: 10px">
-<div style="display: flex; justify-content: space-between; align-items: center; gap: 16px">
-<div style="font-size: 13px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #C9CBFF">SHIPINSURE × [MERCHANT]</div>
-<div style="font-size: 12px; font-weight: 600; padding: 6px 12px; border: 1px solid #5B58A8; border-radius: 999px; color: #E6E7FF">For: {{audience}}</div>
-</div>
+<header style="position: relative; flex: none; height: 128px; background: linear-gradient(115deg, #15123B 0%, #3A3FA8 55%, #A9AEFF 100%); overflow: hidden">
+<sc-if value="{{showBanner}}" hint-placeholder-val="{{ true }}">
+<img src="{{bannerSrc}}" alt="" aria-hidden="true" style="position: absolute; left: 0; top: 0; z-index: 0; height: {{bannerH}}px; width: 1055px; display: block; object-fit: cover; object-view-box: {{bannerView}}; object-position: {{bannerPos}}; transform: {{bannerTf}}; transform-origin: {{bannerPos}}; opacity: {{bannerOp}}; pointer-events: none">
+</sc-if>
+<img src="{{siSrc}}" alt="ShipInsure" style="position: absolute; left: 40px; top: 30px; z-index: 1; display: block; height: {{siLogoH}}px; width: auto">
+<div style="position: absolute; right: 36px; top: 50%; transform: translateY(-50%); z-index: 1; display: flex; align-items: center; gap: 14px; padding: 7px 22px 7px 20px; border-radius: 999px; background: rgba(255,255,255,0.7); -webkit-backdrop-filter: blur(16px) saturate(1.6); backdrop-filter: blur(16px) saturate(1.6); border: 1px solid rgba(255,255,255,0.65); box-shadow: inset 0 1px 0 rgba(255,255,255,0.8), 0 4px 14px rgba(10,10,40,0.16); font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #17152B">{{merchant}}</div>
+<sc-if value="{{showTag}}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; right: 36px; top: 8px; z-index: 1; padding: 8px 15px; border-radius: 999px; background: rgba(255,255,255,0.72); -webkit-backdrop-filter: blur(16px) saturate(1.6); backdrop-filter: blur(16px) saturate(1.6); border: 1px solid rgba(255,255,255,0.65); font-size: 10.5px; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; color: #17152B; box-shadow: inset 0 1px 0 rgba(255,255,255,0.8), inset 0 -1px 0 rgba(255,255,255,0.15), 0 4px 14px rgba(10,10,40,0.16)">For: {{audience}}</div>
+</sc-if>
 <sc-if value="{{isSales}}" hint-placeholder-val="{{ true }}">
-<div style="display: flex; flex-direction: column; gap: 8px">
-<h1 style="margin: 0; font-size: 30px; font-weight: 800; line-height: 1.15; letter-spacing: -0.01em">Adding ShipInsure to draft orders</h1>
-<p style="margin: 0; font-size: 14.5px; line-height: 1.45; color: #D5D6F5">What to tell the customer, and how to add protection in four steps.</p>
+<div style="position: absolute; left: 40px; top: 62px; width: 800px; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; color: #FFFFFF">
+<div style="flex: none; white-space: nowrap; font-size: 30px; line-height: 1.06; letter-spacing: -0.02em"><span style="font-weight: 300">Adding ShipInsure to draft</span> <span style="font-weight: 800">orders</span></div>
+<div style="max-width: 800px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13px; line-height: 1.3; font-weight: 500; text-shadow: 0 1px 8px rgba(10,10,40,0.35)">What to tell the customer, and how to add protection in four steps.</div>
 </div>
 </sc-if>
 <sc-if value="{{isLeads}}" hint-placeholder-val="{{ false }}">
-<div style="display: flex; flex-direction: column; gap: 8px">
-<h1 style="margin: 0; font-size: 30px; font-weight: 800; line-height: 1.15; letter-spacing: -0.01em">ShipInsure on draft orders</h1>
-<p style="margin: 0; font-size: 14.5px; line-height: 1.45; color: #D5D6F5">Why it matters for the store, and what your team needs to do on every manual order.</p>
+<div style="position: absolute; left: 40px; top: 62px; width: 800px; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; color: #FFFFFF">
+<div style="flex: none; white-space: nowrap; font-size: 30px; line-height: 1.06; letter-spacing: -0.02em"><span style="font-weight: 300">ShipInsure on draft</span> <span style="font-weight: 800">orders</span></div>
+<div style="max-width: 800px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13px; line-height: 1.3; font-weight: 500; text-shadow: 0 1px 8px rgba(10,10,40,0.35)">Why it matters for the store, and what your team needs to do on every manual order.</div>
 </div>
 </sc-if>
 <sc-if value="{{isSupport}}" hint-placeholder-val="{{ false }}">
-<div style="display: flex; flex-direction: column; gap: 8px">
-<h1 style="margin: 0; font-size: 30px; font-weight: 800; line-height: 1.15; letter-spacing: -0.01em">ShipInsure on manual orders</h1>
-<p style="margin: 0; font-size: 14.5px; line-height: 1.45; color: #D5D6F5">How coverage works on draft orders, and where to send a customer with a problem.</p>
+<div style="position: absolute; left: 40px; top: 62px; width: 800px; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; color: #FFFFFF">
+<div style="flex: none; white-space: nowrap; font-size: 30px; line-height: 1.06; letter-spacing: -0.02em"><span style="font-weight: 300">ShipInsure on manual</span> <span style="font-weight: 800">orders</span></div>
+<div style="max-width: 800px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13px; line-height: 1.3; font-weight: 500; text-shadow: 0 1px 8px rgba(10,10,40,0.35)">How coverage works on draft orders, and where to send a customer with a problem.</div>
 </div>
 </sc-if>
 </header>
@@ -187,12 +191,31 @@ body{margin:0}
 
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"audience":{"editor":"enum","options":["Sales team","Store leads","Support team"],"default":"Sales team","section":"Version"},"merchant":{"editor":"text","default":"[Merchant]","section":"Version"},"repName":{"editor":"text","default":"[Rep name]","section":"Contact"},"repEmail":{"editor":"text","default":"[Rep email]","section":"Contact"},"accent":{"editor":"color","default":"#4F46E5","options":["#4F46E5","#2563EB","#0F766E","#15123B"],"section":"Look"},"showCta":{"editor":"boolean","default":true,"section":"Call to action"},"ctaTitle":{"editor":"text","default":"Need a hand?","section":"Call to action"},"ctaSub":{"editor":"text","default":"Message your ShipInsure contact","section":"Call to action"},"ctaButton":{"editor":"text","default":"Get help","section":"Call to action"},"$preview":{"width":1056,"height":816}}'>
+<script type="text/x-dc" data-dc-script data-props='{"audience": {"editor": "enum", "options": ["Sales team", "Store leads", "Support team"], "default": "Sales team", "section": "Version"}, "merchant": {"editor": "text", "default": "[Merchant]", "section": "Version"}, "repName": {"editor": "text", "default": "[Rep name]", "section": "Contact"}, "repEmail": {"editor": "text", "default": "[Rep email]", "section": "Contact"}, "accent": {"editor": "color", "default": "#4F46E5", "options": ["#4F46E5", "#2563EB", "#0F766E", "#15123B"], "section": "Look"}, "showCta": {"editor": "boolean", "default": true, "section": "Call to action"}, "ctaTitle": {"editor": "text", "default": "Need a hand?", "section": "Call to action"}, "ctaSub": {"editor": "text", "default": "Message your ShipInsure contact", "section": "Call to action"}, "ctaButton": {"editor": "text", "default": "Get help", "section": "Call to action"}, "$preview": {"width": 1056, "height": 816}, "siLogoH": {"editor": "range", "min": 16, "max": 48, "step": 2, "unit": "px", "default": 26, "section": "Header"}, "siLogo": {"editor": "enum", "options": ["Auto", "Horizontal · blue", "Horizontal · blue/white", "Horizontal · light grey", "Horizontal · dark", "Horizontal · black", "Vertical · blue", "Vertical · blue/white", "Vertical · light grey", "Vertical · dark"], "default": "Auto", "section": "Header"}, "showTag": {"editor": "boolean", "default": true, "section": "Header"}, "showBanner": {"editor": "boolean", "default": true, "section": "Banner image"}, "bannerUrl": {"editor": "text", "default": "", "section": "Banner image"}, "bannerZoom": {"editor": "range", "min": 100, "max": 300, "step": 5, "unit": "%", "default": 100, "section": "Banner image"}, "bannerX": {"editor": "range", "min": 0, "max": 100, "step": 1, "unit": "%", "default": 0, "section": "Banner image"}, "bannerY": {"editor": "range", "min": 0, "max": 100, "step": 1, "unit": "%", "default": 67, "section": "Banner image"}, "bannerShiftX": {"editor": "range", "min": -400, "max": 400, "step": 2, "unit": "px", "default": 0, "section": "Banner image"}, "bannerShiftY": {"editor": "range", "min": -200, "max": 200, "step": 2, "unit": "px", "default": 0, "section": "Banner image"}, "bannerOpacity": {"editor": "range", "min": 0, "max": 100, "step": 5, "unit": "%", "default": 50, "section": "Banner image"}, "bannerH": {"editor": "range", "min": 100, "max": 400, "step": 2, "unit": "px", "default": 160, "section": "Banner image"}, "bannerCropTop": {"editor": "range", "min": 0, "max": 90, "step": 0.5, "unit": "%", "default": 40, "section": "Banner image"}, "bannerCropBottom": {"editor": "range", "min": 0, "max": 90, "step": 0.5, "unit": "%", "default": 19.5, "section": "Banner image"}}'>
 class Component extends DCLogic {
   renderVals() {
     const audience = this.props.audience ?? 'Sales team';
+    const siLogos = {
+      'Horizontal · blue': 'onepager-assets/si2-logo-h-blue.png', 'Horizontal · blue/white': 'onepager-assets/si2-logo-h-blue-white.png',
+      'Horizontal · light grey': 'onepager-assets/si2-logo-h-grey.png', 'Horizontal · dark': 'onepager-assets/si2-logo-h-dark.png',
+      'Horizontal · black': 'onepager-assets/si2-logo-h-black.png', 'Vertical · blue': 'onepager-assets/si2-logo-v-blue.png',
+      'Vertical · blue/white': 'onepager-assets/si2-logo-v-blue-white.png', 'Vertical · light grey': 'onepager-assets/si2-logo-v-grey.png',
+      'Vertical · dark': 'onepager-assets/si2-logo-v-dark.png'
+    };
+    const siLogo = this.props.siLogo ?? 'Auto';
+    const p = this.props;
     return {
       showCta: this.props.showCta ?? true,
+      siSrc: siLogo === 'Auto' ? siLogos['Horizontal · blue/white'] : (siLogos[siLogo] || siLogos['Horizontal · blue']),
+      siLogoH: p.siLogoH ?? 26,
+      showTag: p.showTag ?? true,
+      showBanner: p.showBanner ?? true,
+      bannerSrc: (p.bannerUrl && String(p.bannerUrl).trim()) ? String(p.bannerUrl).trim() : 'onepager-assets/dc/hero-phone.png',
+      bannerH: p.bannerH ?? 160,
+      bannerView: 'inset(' + (p.bannerCropTop ?? 40) + '% 0% ' + (p.bannerCropBottom ?? 19.5) + '% 0%)',
+      bannerPos: (p.bannerX ?? 0) + '% ' + (p.bannerY ?? 67) + '%',
+      bannerTf: 'translate(' + (p.bannerShiftX ?? 0) + 'px, ' + (p.bannerShiftY ?? 0) + 'px) scale(' + ((p.bannerZoom ?? 100) / 100) + ')',
+      bannerOp: (p.bannerOpacity ?? 50) / 100,
       ctaTitle: this.props.ctaTitle ?? "Need a hand?",
       ctaSub: this.props.ctaSub ?? "Message your ShipInsure contact",
       ctaButton: this.props.ctaButton ?? "Get help",
