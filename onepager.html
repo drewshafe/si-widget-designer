@@ -1231,7 +1231,10 @@
       out['aov' + s] = r2(b.aov, 2);
       out['attach' + s] = r2(b.attach * 100, 1);
       out['claims' + s] = r2(b.claims * 100, 2);
-      if (b.aov > 0 && b.avgPremium > 0) out['price' + s] = r2(b.avgPremium / b.aov * 100, 2);
+      // A flat-fee calc fills the price as $ per order; % and tiered calcs as the effective % of order.
+      out['priceType' + s] = b.flat ? 'Flat $ per order' : '% of order';
+      if (b.flat && b.avgPremium > 0) out['price' + s] = r2(b.avgPremium, 2);
+      else if (b.aov > 0 && b.avgPremium > 0) out['price' + s] = r2(b.avgPremium / b.aov * 100, 2);
       out['share' + s] = r2(b.share * 100, 1);
     });
     return out;
@@ -1253,7 +1256,7 @@
       const has = !!(String(q.get('orders') || '').replace(/[^0-9.]/g, '') && String(q.get('aov') || '').replace(/[^0-9.]/g, ''));
       const r = has ? SIROI.compute(q) : {}, yr = (q.get('view') || 'monthly') === 'annual' ? 1 : 12;
       return { id: b.id, name: b.name, on: sv ? sv.on !== false : true, has, ordersYr: (r.orders || 0) * yr, aov: r.aov || 0,
-        attach: r.attach || 0, claims: r.claimsRate || 0, avgPremium: r.avgPremium || 0, share: r.share || 0 };
+        attach: r.attach || 0, claims: r.claimsRate || 0, avgPremium: r.avgPremium || 0, share: r.share || 0, flat: r.template === 'flat_dollar' || /^f_/.test(String(r.template || '')) };
     }))).filter(b => b.on);
     S.mb = { folder: a.id, name: fam.group.name, brands, pf: pfId || '', title: (pf && pf.title) || '', at: new Date().toISOString() };
     paintAll(); saveDraft();
@@ -1292,7 +1295,7 @@
       const brands = ((sum && sum.brands) || []).filter(b => b.on).map(b => {
         const r = b.r || {};
         return { id: b.id, name: b.name, has: !!(b.has && b.r), ordersYr: (r.orders || 0) * yr, aov: r.aov || 0,
-          attach: r.attach || 0, claims: r.claimsRate || 0, avgPremium: r.avgPremium || 0, share: r.share || 0 };
+          attach: r.attach || 0, claims: r.claimsRate || 0, avgPremium: r.avgPremium || 0, share: r.share || 0, flat: r.template === 'flat_dollar' || /^f_/.test(String(r.template || '')) };
       });
       S.mb = { folder: a.id, name: fam.group.name, brands, at: new Date().toISOString() };
       paintAll(); saveDraft();
