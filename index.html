@@ -3861,7 +3861,7 @@ For uncertain values make your best visual estimate. Always use valid hex colors
         // ── Icons beside text (the ⓘ after "Shipping Protection"): found once per text, then
         // moved with the text's new right edge so the gap stays as designed ──
         // Icon finder version: pages looked at by an older one are looked at again (an ⓘ placed by hand stays).
-        const MK_ICV = 2;
+        const MK_ICV = 3;
         const MK_IC_TOK = /^(.*\S)\s*(\([iI]\)|[ⓘℹ①ⓞ⊙◎©®@•●]|[oOiI0])$/;
         const MK_IC_ONLY = /^\s*(\([iI]\)|[ⓘℹ①ⓞ⊙◎©®@•●oOiI0])\s*$/;
         const _mkSiTxt = t => t.part === 'hdr' || t.part === 'body' || MK_SI_TXT.test(t.o || '');
@@ -3909,13 +3909,24 @@ For uncertain values make your best visual estimate. Always use valid hex colors
                     const o = (yy * RW + xx) * 4;
                     if (Math.hypot(d[o] - bg[0], d[o + 1] - bg[1], d[o + 2] - bg[2]) > 70) { col[xx]++; if (yy < top[xx]) top[xx] = yy; if (yy > bot[xx]) bot[xx] = yy; }
                 }
+                const blank = Math.max(1, Math.round(k * 0.8));
+                // The blob of ink from column a: its last column and top / bottom rows.
+                const blob = a => {
+                    let b = a, gap = 0, ty = RH, by = -1;
+                    for (let xx = a; xx < RW; xx++) {
+                        if (col[xx]) { b = xx; gap = 0; if (top[xx] < ty) ty = top[xx]; if (bot[xx] > by) by = bot[xx]; }
+                        else if (++gap > blank) break;
+                    }
+                    return { b, ty, by };
+                };
                 let a = 0; while (a < RW && !col[a]) a++;
                 if (a >= RW || a / k > em * 1.4) return;
-                const blank = Math.max(1, Math.round(k * 0.8));
-                let b = a, gap = 0, ty = RH, by = -1;
-                for (let xx = a; xx < RW; xx++) {
-                    if (col[xx]) { b = xx; gap = 0; if (top[xx] < ty) ty = top[xx]; if (bot[xx] > by) by = bot[xx]; }
-                    else if (++gap > blank) break;
+                let { b, ty, by } = blob(a);
+                // A sliver right at the line's end is its last letter poking past a tight text box: skip to the next ink.
+                if (a / k < 1.5 && (b - a + 1) / k < em * 0.35) {
+                    a = b + 1; while (a < RW && !col[a]) a++;
+                    if (a >= RW || a / k > em * 1.6) return;
+                    ({ b, ty, by } = blob(a));
                 }
                 if (b >= RW - 1) return;                       // runs on: more text, a rule, a box
                 const ix = (X0 + a) / k, iy = (Y0 + ty) / k, iw = (b - a + 1) / k, ih = (by - ty + 1) / k;
