@@ -898,6 +898,7 @@
     if (!TPL_NAME[S.template] && !/^dc:[\w-]+$/.test(String(S.template))) S.template = 'recap';
     if (S.roi && typeof S.roi !== 'object') S.roi = null;
     if (S.grp && (typeof S.grp !== 'object' || !Array.isArray(S.grp.brands))) S.grp = null;
+    if (S.mb && (typeof S.mb !== 'object' || !Array.isArray(S.mb.brands))) S.mb = null;
     S.dc = (S.dc && typeof S.dc === 'object') ? S.dc : {};
     S.copy = Object.assign({ sales: {}, leads: {}, support: {}, shared: {}, recap: {}, gift: {} }, (d && d.copy) || {});
     S.r = Object.assign(blankR(), (d && d.r) || {});
@@ -1209,6 +1210,97 @@
     finally { _grpBusy = false; }
   }
 
+  // ── ROI multi-brand (Tpl-ROI-MultiBrand-*): Brand A / Brand B inputs from the group's calcs ──
+  // The folder bar's group (or the group of the brand picked there) → SIROI.group(): each brand's saved
+  // calc, as the Portfolio calculator picks it. The first two brands in the totals fill A and B. Values
+  // are the template's inputs: annual orders, AOV, attach %, claims % (of protected orders), protection
+  // price % of order (average premium ÷ AOV, so tiered and flat calcs read right) and rev share %.
+  // The rep's own Tweaks still win (dcProps); S.mb is keyed to the folder, so a new folder reloads it.
+  let _mbBusy = false;
+  const isMb = id => !!(DC[id] && DC[id].props && 'ordersA' in DC[id].props && 'ordersB' in DC[id].props);
+  function mbProps() {
+    // A shared / view-only page keeps the numbers it was saved with; in the editor they follow the folder.
+    const M = S.mb, view = document.body.classList.contains('view'), f = window.SIsb ? SIsb.getActiveFolder() : null;
+    if (!M || (!view && (!f || String(M.folder) !== String(f.id)))) return {};
+    const out = {};
+    M.brands.slice(0, 2).forEach((b, i) => {
+      const s = i ? 'B' : 'A'; out['name' + s] = b.name;
+      if (!b.has) return;
+      const r2 = (x, d) => String(+x.toFixed(d));
+      out['orders' + s] = String(Math.round(b.ordersYr));
+      out['aov' + s] = r2(b.aov, 2);
+      out['attach' + s] = r2(b.attach * 100, 1);
+      out['claims' + s] = r2(b.claims * 100, 2);
+      if (b.aov > 0 && b.avgPremium > 0) out['price' + s] = r2(b.avgPremium / b.aov * 100, 2);
+      out['share' + s] = r2(b.share * 100, 1);
+    });
+    return out;
+  }
+  // A chosen Portfolio (combined) calc: its brand → calc picks, each calc run through SIROI.compute.
+  async function mbFromPortfolio(pfId) {
+    const a = SIsb.getActiveFolder(); if (!a) return;
+    const fam = SIsb.folderFamily ? await SIsb.folderFamily(a.id) : null;
+    if (!fam || !fam.group) throw new Error(a.name + ' isn’t in a group');
+    const all = await SIsb.listConfigs({ all: true }).catch(() => []);
+    const byNew = (x, y) => String(y.updated_at).localeCompare(String(x.updated_at));
+    const pf = pfId ? await SIsb.loadConfig(pfId) : null, d = (pf && pf.data) || {}, saved = {};
+    (d.brands || []).forEach(b => { saved[b.ref] = b; });
+    const brands = (await Promise.all(fam.brands.map(async b => {
+      const calcs = all.filter(c => String(c.merchant_ref) === String(b.id) && c.kind !== 'portfolio').sort(byNew);
+      const sv = saved[b.id], id = sv && calcs.some(c => c.id === sv.calc) ? sv.calc : (calcs[0] && calcs[0].id) || '';
+      const row = id ? await SIsb.loadConfig(id).catch(() => null) : null;
+      const q = new URLSearchParams(((row && row.data) || {}).q || '');
+      const has = !!(String(q.get('orders') || '').replace(/[^0-9.]/g, '') && String(q.get('aov') || '').replace(/[^0-9.]/g, ''));
+      const r = has ? SIROI.compute(q) : {}, yr = (q.get('view') || 'monthly') === 'annual' ? 1 : 12;
+      return { id: b.id, name: b.name, on: sv ? sv.on !== false : true, has, ordersYr: (r.orders || 0) * yr, aov: r.aov || 0,
+        attach: r.attach || 0, claims: r.claimsRate || 0, avgPremium: r.avgPremium || 0, share: r.share || 0 };
+    }))).filter(b => b.on);
+    S.mb = { folder: a.id, name: fam.group.name, brands, pf: pfId || '', title: (pf && pf.title) || '', at: new Date().toISOString() };
+    paintAll(); saveDraft();
+    return brands;
+  }
+  // 📁 Saved ▾ on the multi-brand template: the group's Portfolio (combined) calcs, newest first.
+  async function mbMenu(dd) {
+    const a = SIsb.getActiveFolder(); if (!a) return;
+    const fam = SIsb.folderFamily ? await SIsb.folderFamily(a.id) : null;
+    if (!fam || !fam.group) { dd.innerHTML = '<div class="em">' + esc(a.name) + ' isn’t a group. Pick the group in the folder bar to use its combined calc.</div>'; return; }
+    const rows = (await SIsb.listConfigs({ all: true }).catch(() => []))
+      .filter(c => String(c.merchant_ref) === String(fam.group.id) && c.kind === 'portfolio')
+      .sort((x, y) => String(y.updated_at).localeCompare(String(x.updated_at)));
+    dd.innerHTML = '<div class="hd">Combined calcs in ' + esc(fam.group.name) + '</div>' +
+      rows.map(r => '<button type="button" class="it" role="menuitem" data-pf="' + esc(r.id) + '"><b>' + esc(r.title || 'Portfolio calc') + '</b><span>Portfolio · ' + esc(new Date(r.updated_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })) + '</span></button>').join('') +
+      '<button type="button" class="it" role="menuitem" data-pf=""><b>Each brand’s latest calc</b><span>No portfolio: newest saved calc per brand</span></button>';
+  }
+  async function mbPick(pfId) {
+    $('roiDD').hidden = true; roiMsg('Reading the combined calc…');
+    try {
+      const b = await mbFromPortfolio(pfId);
+      roiMsg(b && b.length ? 'Filled ' + b.slice(0, 2).map(x => x.name + (x.has ? '' : ' (no calc yet)')).join(' + ') + '. Numbers you typed in Tweaks still win; “Back to the template” clears them.' : 'No brands with calcs in that group yet.', !(b && b.length));
+    } catch (e) { roiMsg('Couldn’t load it: ' + (e.message || e), true); }
+  }
+  async function mbLoad(force) {
+    if (_mbBusy || !window.SIsb || !window.SIROI || !SIROI.group || document.body.classList.contains('view')) return;
+    const a = SIsb.getActiveFolder(); if (!a) return;
+    if (!force && S.mb && String(S.mb.folder) === String(a.id)) return;
+    _mbBusy = true;
+    try {
+      const fam = SIsb.folderFamily ? await SIsb.folderFamily(a.id).catch(() => null) : null;
+      if (!fam) return;   // not signed in yet / lookup failed: try again on the next paint
+      if (!fam.group) { S.mb = { folder: a.id, name: '', brands: [] }; return; }
+      const sum = await SIROI.group(fam.group.id).catch(() => null);
+      const yr = sum && sum.view === 'annual' ? 1 : 12;
+      const brands = ((sum && sum.brands) || []).filter(b => b.on).map(b => {
+        const r = b.r || {};
+        return { id: b.id, name: b.name, has: !!(b.has && b.r), ordersYr: (r.orders || 0) * yr, aov: r.aov || 0,
+          attach: r.attach || 0, claims: r.claimsRate || 0, avgPremium: r.avgPremium || 0, share: r.share || 0 };
+      });
+      S.mb = { folder: a.id, name: fam.group.name, brands, at: new Date().toISOString() };
+      paintAll(); saveDraft();
+      if (brands.length) toast('Filled ' + brands.slice(0, 2).map(b => b.name + (b.has ? '' : ' (no calc yet)')).join(' + ') + ' from their calcs');
+    } catch (e) { /* leave the fields to the rep */ }
+    finally { _mbBusy = false; }
+  }
+
   const secOn = k => k === 'heard' ? (S.r.sections.heard == null ? S.r.audience !== 'Executive summary' : !!S.r.sections.heard) : S.r.sections[k] !== false && (S.r.sections[k] != null || k === 'details' || k === 'contact');
 
   // ── Blocks: one section of the recap, wrapped with its style (inline) and Liquid glass ──
@@ -1346,6 +1438,7 @@
     if ('tileLockUrl' in d.props) p.tileLockUrl = kit.lock || '';
     if ('tileLogoUrl' in d.props) p.tileLogoUrl = kit.logo || '';
     const rp = roiProps(); Object.keys(rp).forEach(k => { if (k in d.props) p[k] = rp[k]; });
+    if (isMb(id)) { mbLoad(); const mp = mbProps(); Object.keys(mp).forEach(k => { if (k in d.props) p[k] = mp[k]; }); }
     Object.keys(st.props).forEach(k => { if (k in d.props) p[k] = st.props[k]; });
     return p;
   }
@@ -1788,6 +1881,7 @@
     try {
       const u = await SIsb.currentUser();
       if (!u) throw new Error('Sign in from the folder bar to see this folder’s ROI scenarios.');
+      if (isDc() && isMb(dcId())) { await mbMenu(dd); return; }
       const rows = ((await SIsb.folderContents(f.id)).scenarios || []).filter(r => r.kind === 'roi' || r.kind === 'proposal')
         .sort((a, b) => (Date.parse(b.updated_at) || 0) - (Date.parse(a.updated_at) || 0));
       const ago = t => { const x = (Date.now() - Date.parse(t)) / 1000; return !(x >= 0) ? '' : x < 3600 ? Math.max(1, Math.round(x / 60)) + 'm ago' : x < 86400 ? Math.round(x / 3600) + 'h ago' : Math.round(x / 86400) + 'd ago'; };
@@ -1808,7 +1902,7 @@
   $('roiGo').addEventListener('click', roiFromLink);
   $('f-roi').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); roiFromLink(); } });
   $('roiFolder').addEventListener('click', roiMenu);
-  $('roiDD').addEventListener('click', e => { const it = e.target.closest('.it'); if (it) roiFromScenario(it.dataset.id); });
+  $('roiDD').addEventListener('click', e => { const it = e.target.closest('.it'); if (!it) return; if ('pf' in it.dataset) mbPick(it.dataset.pf); else roiFromScenario(it.dataset.id); });
   $('roiView').addEventListener('click', e => {
     const b = e.target.closest('[data-view]'); if (!b || !S.roi || roiShow(S.roi) === b.dataset.view) return;
     S.roi.show = b.dataset.view; roiMsg(''); paintAll(); checkFit(); saveDraft();
