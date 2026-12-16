@@ -6219,7 +6219,9 @@ Return ONLY JSON — no markdown, no code fences:
         function _coProtOn(page) {
             page = page || _coGet().page;
             const pp = _coPP(page);
-            if (pp) return pp.set.state === 'always' || pp.on !== false;
+            if (pp && pp.set.state === 'always') return true;
+            if (DF.on && !DF.prot) return false;   // SI Interactive Demo: the shopper clicked Remove
+            if (pp) return pp.on !== false;
             return _coSlots(page).some(s => s.blocks.some(b => b.type === 'si-line'));
         }
         function _coPPHtml(b) {
@@ -7072,6 +7074,13 @@ Return ONLY JSON — no markdown, no code fences:
             if (!p) return d;
             const pc = p.pieces.find(q => y >= q.o0 && y < q.o1);
             return pc ? d + pc.dy : null;   // inside a cut: gone
+        }
+        // Display y of a point of the original page; one inside a cut (a line taken out, or replaced by a
+        // block) lands at the top of the cut, where what replaced it starts (a strip edge there clips nothing).
+        function _coDispY(pg, x, y) {
+            const d = _coDy(pg, x, y); if (d != null) return y + d;
+            for (let u = Math.floor(y) - 1; u >= 0 && u > y - 900; u--) { const e = _coDy(pg, x, u); if (e != null) return u + 1 + e; }
+            return y;
         }
         function _coColDy(c, y) {
             for (const s of c.segs) if (y >= s.o0 && y < s.o1) return s.cut ? null : s.dy;
@@ -7993,7 +8002,7 @@ Return ONLY JSON — no markdown, no code fences:
                 toggle: !!st.querySelector('.co-w-row, [data-df="tog"]'), btn: !!st.querySelector('[data-df="go"]'), prot: DF.prot
             };
             // Taken off this screen (no checkbox here to bring it back): Undo.
-            s.meta.undo = !DF.prot && !s.meta.toggle && (!!st.querySelector('.df-gone') || s.k === 'co');
+            s.meta.undo = !DF.prot && !s.meta.toggle && (!!st.querySelector('.df-gone') || s.k === 'co' || !!s.gone);
             const u = document.getElementById('dfUndo'); if (u) u.hidden = !s.meta.undo;
         }
         function _dfPost(extra) {
@@ -8140,20 +8149,24 @@ Return ONLY JSON — no markdown, no code fences:
             if (L) _coLays.set(pg, L); else _coLays.delete(pg);
             const at = (x, y) => _coDy(pg, x, y), lines = _dfLines(pg, cv);
             const gone = DF.prot ? [] : lines;   // taken out: covered, its texts and ⓘ hidden
+            // A line the checkout layout already cut (its ShipInsure Cart Line Item block): the layout closed it
+            // up, so only the lines still on the page get covered and closed up here (twice clips the next product).
+            const shut = gone.filter(o => at(o.x + o.w / 2, o.y + o.h / 2) !== null);
+            s.gone = !!gone.length || (!DF.prot && !!s.ck && !!_mk.co && _coSlots('checkout').some(sl => sl.blocks.some(b => b.type === 'si-line')));   // Undo
             // Taken out: its texts go, and "Subtotal · 2 items" counts one fewer.
             const T = pg.texts.filter(t => !gone.some(o => _dfIn(o, t.x + t.w / 2, t.y + t.h / 2)))
                 .map(t => gone.length && /\b\d+\s+items?\b/i.test(t.t) ? Object.assign({}, t, { t: t.t.replace(/\b(\d+)(\s+)items?\b/i, (m, n, sp) => { const v = Math.max(1, +n - gone.length); return v + sp + (v === 1 ? 'item' : 'items'); }) }) : t);
             const hot = (b, attrs, cls, abs) => { const dy = abs ? 0 : at(b.x + b.w / 2, b.y + b.h / 2); return dy === null ? '' : `<button type="button" class="df-hot${cls ? ' ' + cls : ''}" ${attrs} style="left:${_mkR(b.x)}px;top:${_mkR(b.y + dy)}px;width:${_mkR(b.w)}px;height:${_mkR(b.h)}px;"></button>`; };
             let hots = _dfButtons(pg, cv).map(o => hot(o.abs || o.b, `data-df="go"${o.prot ? ` data-prot="${o.prot}"` : ''} aria-label="Continue"`, o.pulse ? 'pulse' : '', !!o.abs)).join('');
             if (DF.prot) lines.forEach(o => { const r = o.r; if (r) hots += hot({ x: r.x - 6, y: r.y - r.h * 0.5, w: r.w + 12, h: r.h * 2 }, 'data-df="rm" aria-label="Remove ShipInsure"', 'pulse rm'); });
-            const covers = gone.map(o => { const dy = at(o.x + o.w / 2, o.y + 1); return dy === null ? '' : `<div class="mk2-cover df-gone" style="left:${o.x}px;top:${o.y + dy}px;width:${o.w}px;height:${o.h}px;background:${o.bg};"></div>`; }).join('');
+            const covers = shut.map(o => { const dy = at(o.x + o.w / 2, o.y + 1); return dy === null ? '' : `<div class="mk2-cover df-gone" style="left:${o.x}px;top:${o.y + dy}px;width:${o.w}px;height:${o.h}px;background:${o.bg};"></div>`; }).join('');
             const narrow = _dfPhone(pg) && innerWidth > 700, H = L ? L.H : pg.h;
             const inner = (L ? _coPageHtml(pg, L) : `<img class="mk2-base" src="${pg.img}" alt="" draggable="false">`) +
                 (pg.boxes || []).map(b => _mkCoverHtml(b, pg)).join('') + (pg.boxes || []).map(b => _mkBoxHtml(b, pi, false)).join('') + covers +
                 T.map(t => _mkTextHtml(t, pg, pi, false)).join('') + _mkBtnsHtml(pg, pi, false) + `<div class="mk2-icons">${T.map(t => _mkIconHtml(t, pg)).join('')}</div>` +
                 (L ? _coInsHtml(L) : '') + hots;
             // ShipInsure taken out: its column closes up (what's below the line moves up into its place).
-            const col = gone.length ? _dfCollapse(pg, cv, gone[0], !!s.ck, H, T) : null;
+            const col = shut.length ? _dfCollapse(pg, cv, shut[0], !!s.ck, H, T) : null;
             let colHtml = '';
             if (col) {
                 const mx = (col.x0 + col.x1) / 2, d0 = at(mx, col.y0), d1 = at(mx, col.y1);
@@ -8256,7 +8269,7 @@ Return ONLY JSON — no markdown, no code fences:
         function _dfMobCut(pg, cv, ck, H, T) {
             const cx = t => t.x + t.w / 2, cyy = t => t.y + t.h / 2, txt = T.filter(t => _mkPlain(t.t).trim());
             const pad = 22, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-            const dyAt = (x, y) => { const d = _coDy(pg, x, y); return d == null ? 0 : d; };
+            const dyAt = (x, y) => _coDispY(pg, x, y) - y;
             const byRe = re => txt.filter(t => re.test(_mkPlain(t.o).trim()));
             if (pg.mob && pg.mob.off) return null;   // the rep chose the whole page
             const man = pg.mob && Array.isArray(pg.mob.x) ? pg.mob.x.map(Number).filter(isFinite) : null;
@@ -8486,7 +8499,7 @@ Return ONLY JSON — no markdown, no code fences:
             hb = clamp(hb, 0, pg.h - 100); sBot = clamp(sBot, 40, pg.h); sTop = clamp(sTop, 0, sBot - 40);
             const { txt, sumT } = _dfCkTexts(T), strips = [];
             // To the displayed page: lines taken out / rows added above move things.
-            const at = (x, y) => { const d = _coDy(pg, x, y); return y + (d == null ? 0 : d); };
+            const at = (x, y) => _coDispY(pg, x, y);
             if (hb > 36) {
                 // Header: around what's drawn in the band (the logo), at least the form column's width.
                 const hdT = txt.filter(t => t.y + t.h < hb);
