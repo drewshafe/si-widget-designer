@@ -4,6 +4,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ShipInsure Widget Designer 🎨</title>
+    <script>
+        // Merchant links and the live demos open this same page. Before anything is drawn: never show them the
+        // editor, and keep a plain loading screen up until their own screen is ready (_mvReady).
+        if (new URLSearchParams(location.search).get('view') === 'merchant') document.documentElement.classList.add('mv', 'wait');
+    </script>
+    <style>
+html.mv .app-header, html.mv .control-bar, html.mv .designer-body { display:none !important; }
+html.wait::before { content:''; position:fixed; inset:0; z-index:99998; background:#fff; }
+html.wait::after { content:''; position:fixed; left:50%; top:50%; z-index:99999; width:34px; height:34px; margin:-17px 0 0 -17px; box-sizing:border-box; border-radius:50%;
+    border:3px solid rgba(102,117,255,.22); border-top-color:#6675ff; opacity:0; animation:waitIn .2s .35s forwards, waitSpin .9s linear infinite; }
+@keyframes waitIn { to { opacity:1; } }
+@keyframes waitSpin { to { transform:rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { html.wait::after { animation:waitIn .2s .35s forwards; } }
+    </style>
     <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/drewshafe/si-roi-calculator/main/si_lock.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -5434,6 +5448,19 @@ Return ONLY JSON — no markdown, no code fences:
             (examples || []).forEach(ex => { const mk = ex && ex.design && ex.design.mk; ((mk && mk.pages) || []).forEach(pg => { if (pg.icV !== MK_ICV || pg.texts.some(t => t.ic === undefined && !t.add)) jobs.push(_mkPageCanvas(pg).then(cv => _mkFindIcons(pg, cv), () => {})); }); });
             if (jobs.length) await Promise.race([Promise.all(jobs), new Promise(r => setTimeout(r, 6000))]);
         }
+        // A merchant view is drawn once, so a page the Checkout Editor changed needs its picture first: the new pieces
+        // take their colors from it. A slow one: drawn after 6 seconds, then again when it's in (late).
+        async function _mvPrep(examples) {
+            const pics = [];
+            (examples || []).forEach(ex => { const mk = ex && ex.design && ex.design.mk; if (mk && mk.co) (mk.pages || []).forEach(pg => pics.push(_mkPageCanvas(pg).catch(() => {}))); });
+            const all = Promise.all([_mkPrepIcons(examples).catch(() => {}), ...pics]); let done = false;
+            await Promise.race([all.then(() => { done = true; }), new Promise(res => setTimeout(res, 6000))]);
+            return done ? null : all;
+        }
+        function _mvShow(examples, name, layout, opt) {
+            const draw = () => renderMerchantView(examples, name, layout, opt);
+            return _mvPrep(examples).then(late => { draw(); if (late && !DF.on && !opt) late.then(draw); });
+        }
         function mkSetFont(v) { _mk.font = String(v || '').trim(); _mk.fontBy = _mk.font ? 'user' : ''; mkRender(); }
         // ── Checkout buttons: every button on a page (its box, its look, protected or not), each one editable
         //    in More tools: label (wraps; {{cartTotalWithFee}} / {{cartTotal}} / {{price}} keep it priced), weight,
@@ -6865,8 +6892,10 @@ Return ONLY JSON — no markdown, no code fences:
             if (dir < 0) m = Math.max(m, b - cap); else m = Math.min(m, a + cap);
             return Math.round(m / k);
         }
-        function _coBgAt(cv, c, y) {
-            const R = _coRows(cv, c.l - 6, c.r + 6); if (!R) return '#ffffff';
+        // (No picture yet, or it can't be read: the background saved with the column's nearest text.)
+        function _coBgAt(cv, c, y, pg) {
+            const R = _coRows(cv, c.l - 6, c.r + 6);
+            if (!R) { const t = pg && pg.texts.filter(t => !t.add && t.bg && t.x >= c.x0 && t.x < c.x1).sort((a, b) => Math.abs(a.y - y) - Math.abs(b.y - y))[0]; return t ? _coHex(t.bg) : '#ffffff'; }
             const i = Math.max(0, Math.min(R.blank.length - 1, Math.round(y * R.k))) * 3;
             return _mkHex(R.rgb[i], R.rgb[i + 1], R.rgb[i + 2]);
         }
@@ -7111,14 +7140,14 @@ Return ONLY JSON — no markdown, no code fences:
                 _coPlaced.add(b.id);
                 if (!html) return;
                 const w = at.col.r - at.col.l, h = Math.round((_coMeasure(html, w / k) + 2 * M) * k);
-                ops.push({ col: at.col, y: Math.round(at.y), h, html, bid: b.id, x: at.col.l, w, k, M, bg: _coBgAt(cv, at.col, at.y) });
+                ops.push({ col: at.col, y: Math.round(at.y), h, html, bid: b.id, x: at.col.l, w, k, M, bg: _coBgAt(cv, at.col, at.y, pg) });
             });
             }
             // Erased lines close up: what's under them moves up into their place.
             if (er.length && cv) _mkCloseUp(pg, cv, cols, er, ops, patches);
             // Added body text: the block above its line moves up into the empty space above it.
             lifts.forEach(t => {
-                const c = _coColAt(cols, t.x + 1), y1 = +t.lift, h = +t.liftH || 20, bg = _coBgAt(cv, c, y1);
+                const c = _coColAt(cols, t.x + 1), y1 = +t.lift, h = +t.liftH || 20, bg = _coBgAt(cv, c, y1, pg);
                 const R = cv && _coRows(cv, c.l - 6, c.r + 6);
                 let y0 = null;
                 if (R) {   // up from the line: past the header's row and the block it's in, to a run of empty rows tall enough
@@ -7160,7 +7189,7 @@ Return ONLY JSON — no markdown, no code fences:
                 });
                 c.segs.push({ o0: oy, o1: Math.ceil(pg.h), dy });
                 c.end = Math.ceil(pg.h) + dy;
-                c.bgEnd = _coBgAt(cv, c, pg.h - 2);
+                c.bgEnd = _coBgAt(cv, c, pg.h - 2, pg);
             });
             patches.forEach(p => {   // each piece of the text block between its cuts moves up by what was cut above it
                 p.cuts.sort((a, b) => a[0] - b[0]);
@@ -7956,6 +7985,7 @@ Return ONLY JSON — no markdown, no code fences:
                 (kind === 'rec' ? `<button type="button" data-mvo="rec" title="Place: ${L.rec} (click for the next)">⇄ <span style="font-size:10px">${L.rec}</span></button>` : '') +
                 `<button type="button" data-mvo="hide" title="${L.hide[key] ? 'Show on the link' : 'Hide on the link'}">${L.hide[key] ? '🙈' : '👁'}</button></div>`;
             const off = key => !!L.hide[key];
+            _mvReady();
             _mkReadOnly = true;
             _previewName = name || '';   // mockups default their store name from the preview name
             ['.app-header', '.control-bar', '.designer-body'].forEach(sel => {
@@ -8134,6 +8164,8 @@ Return ONLY JSON — no markdown, no code fences:
             // Does any screen have an ⓘ that opens the lightbox? (the demo keeps its own lightbox step if not)
             DF.hasInfo = steps.some(s => s.k === 'mk' ? (s.pg.wid || []).length > 0 || s.pg.texts.some(t => t.ic && !t.wrap && (t.role === 'fee' || t.part || MK_SI_TXT.test(t.o || t.t))) : true);
         }
+        // The merchant's screen is ready: take the loading screen away.
+        function _mvReady() { document.documentElement.classList.remove('wait'); }
         function renderDemoFlow(examples, name) {
             _mkReadOnly = true;
             _previewName = name || '';
@@ -8160,11 +8192,14 @@ Return ONLY JSON — no markdown, no code fences:
                 });
             }
             _dfBuild();
-            if (!DF.steps.length) { document.getElementById('dfStage').innerHTML = `<div class="df-empty">No ${({ cart: 'cart', checkout: 'checkout' })[new URLSearchParams(location.search).get('only')] || 'cart or checkout'} designs in this link yet.</div>`; _dfPost(); return; }
+            if (!DF.steps.length) { document.getElementById('dfStage').innerHTML = `<div class="df-empty">No ${({ cart: 'cart', checkout: 'checkout' })[new URLSearchParams(location.search).get('only')] || 'cart or checkout'} designs in this link yet.</div>`; _mvReady(); _dfPost(); return; }
             _dfStartProt();
             // Page pixels (button boxes, the ShipInsure line's extent): load them, then repaint.
             DF.steps.forEach(s => { if (s.k === 'mk') _mkPageCanvas(s.pg).then(_dfPaintSoon, () => {}); });
             _dfShow(DF.want != null ? DF.want : 0);
+            // Shown once the first screen's mockup is drawn (or after 6 seconds, whatever happens).
+            const s0 = DF.steps[DF.i], drawn = s0 && s0.k === 'mk' ? _mkPageCanvas(s0.pg).catch(() => {}) : Promise.resolve();
+            Promise.race([drawn.then(() => new Promise(res => setTimeout(res, 60))), new Promise(res => setTimeout(res, 6000))]).then(_mvReady);
         }
         // Where protection starts: a demo that opens on a checkout whose ShipInsure checkbox defaults to Unchecked
         // starts without it (the widget unchecked, no line item); otherwise it starts in the order.
@@ -9322,7 +9357,7 @@ Return ONLY JSON — no markdown, no code fences:
                     lbReady.then(() => SIsb.getAsset(assetId)).then(r => {
                         const d = r.data || {};
                         const set = Array.isArray(d.examples) && d.examples.length ? d.examples : [{ label: d.label || 'Checkout', design: d.design || d }];
-                        _mkPrepIcons(set).then(() => renderMerchantView(set, d.name || r.merchant || '', d.layout));
+                        return _mvShow(set, d.name || r.merchant || '', d.layout);
                     }).catch(() => renderMerchantView([], ''));
                     return;
                 }
@@ -9332,7 +9367,7 @@ Return ONLY JSON — no markdown, no code fences:
                 if (new URLSearchParams(location.search).get('mvedit') === '1') {
                     window.addEventListener('message', e => {
                         const d = e.data; if (!d || d.siMv !== 'load' || e.source !== parent) return;
-                        renderMerchantView(d.examples || [], d.name || '', d.layout, { edit: true });
+                        _mvShow(d.examples || [], d.name || '', d.layout, { edit: true });
                     });
                     return;
                 }
@@ -9344,7 +9379,7 @@ Return ONLY JSON — no markdown, no code fences:
                         else { set = parsed.examples || []; name = parsed.name || ''; layout = parsed.layout; }
                     } catch (e) { set = []; }
                 }
-                _mkPrepIcons(set).then(() => renderMerchantView(set, name, layout));
+                _mvShow(set, name, layout);
                 return;
             }
             applyDesignerLink();

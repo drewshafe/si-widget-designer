@@ -7,6 +7,10 @@
 <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/drewshafe/si-roi-calculator/main/si_lock.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script>
+  // A shared demo: a plain loading screen until its save is in and the right layout (journey or slide) is known.
+  if (new URLSearchParams(location.search).get('view') === '1') document.documentElement.classList.add('wait');
+</script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@400;600;800&display=swap" rel="stylesheet">
 <script src="https://drewshafe.github.io/si-roi-calculator/sb.js"></script>
 <script src="https://drewshafe.github.io/si-rep-hub/folder-bar.js"></script>
@@ -31,6 +35,12 @@
   button, select, input { font:inherit; color:inherit; }
 
   .dm-app { flex:1; min-height:0; display:grid; grid-template-columns:300px minmax(0,1fr); }
+  html.wait::before { content:''; position:fixed; inset:0; z-index:99998; background:var(--page); }
+  html.wait::after { content:''; position:fixed; left:50%; top:50%; z-index:99999; width:34px; height:34px; margin:-17px 0 0 -17px; box-sizing:border-box; border-radius:50%;
+      border:3px solid rgba(102,117,255,.22); border-top-color:#6675ff; opacity:0; animation:waitIn .2s .35s forwards, waitSpin .9s linear infinite; }
+  @keyframes waitIn { to { opacity:1; } }
+  @keyframes waitSpin { to { transform:rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { html.wait::after { animation:waitIn .2s .35s forwards; } }
   body.view .dm-app { grid-template-columns:1fr; }
   body.view .dm-side { display:none; }
 
@@ -858,6 +868,7 @@
     dropHidden();
     await resolve();
     document.body.classList.toggle('deck', !!SPEC.deck);
+    document.documentElement.classList.remove('wait');
     if (SPEC.deck) { if (!VIEW) fillSquare(); delete $('deckF').dataset.src; renderSide(); return renderDeck(); }
     $('deckF').removeAttribute('src'); delete $('deckF').dataset.src;
     SHOP = { labels: null, meta: {}, hasInfo: null };   // the cart frame reloads and reports its screens again
@@ -880,7 +891,7 @@
     setHeader(hdrPref());
     setNav(navPref());
     await rebuild();
-  })();
+  })().finally(() => document.documentElement.classList.remove('wait'));
   // Tabs hidden or shown again in the hub while this is open.
   if (!VIEW) window.addEventListener('storage', e => { if (e.key === 'si_hub_layout' || e.key === 'si_hub_team') { autoPickShown(); rebuild(); } });
   function autoPickShown() {
