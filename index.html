@@ -8001,12 +8001,14 @@ Return ONLY JSON — no markdown, no code fences:
         function _dfBuild() {
             const mobile = innerWidth < 700, mk = [];
             DF.dev = mobile ? 'm' : 'd';
+            const only = new URLSearchParams(location.search).get('only'), deck = only === 'cart' || only === 'checkout', want = s => !deck || (only === 'checkout') === !!s.ck;
+            // Decks: a flat page whose text was never found goes by its name or its file's (acme_checkout.pdf).
+            const named = (pg, ex, d) => deck && !(pg.texts || []).length && [pg.name, d.mk.src, ex.label].some(n => /check[\s_-]?out/i.test(n || '') && !/cart/i.test(n));
             DF.ex.forEach((ex, e) => {
                 const d = ex && ex.design;
-                if (d && d.wtype === 'mockup' && d.mk) (d.mk.pages || []).forEach((pg, p) => mk.push({ k: 'mk', e, p, pg, ck: _dfIsCk(pg), ph: _dfPhone(pg) }));
+                if (d && d.wtype === 'mockup' && d.mk) (d.mk.pages || []).forEach((pg, p) => mk.push({ k: 'mk', e, p, pg, ck: _dfIsCk(pg) || named(pg, ex, d), ph: _dfPhone(pg) }));
             });
             let steps = [];
-            const only = new URLSearchParams(location.search).get('only'), want = s => (only !== 'cart' && only !== 'checkout') || (only === 'checkout') === !!s.ck;
             const pick = ok => { const all = DF.ex.map((ex, e) => ({ ex, e })).filter(x => x.ex && x.ex.design && ok(x.ex.design.wtype)); return (all.find(x => x.ex.recommended) || all[0] || {}).e; };
             const c = pick(w => w === 'dual' || w === 'toggle' || !w), k = pick(w => w === 'extension');
             DF.kinds = { cart: c != null || mk.some(s => !s.ck), checkout: k != null || mk.some(s => s.ck) };
