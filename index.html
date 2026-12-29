@@ -709,6 +709,7 @@
         .co-l-img img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
         .co-l-img img.si { object-fit: contain; padding: 9px; box-sizing: border-box; }
         .co-l-img b { position: absolute; top: -8px; right: -8px; min-width: 20px; height: 20px; border-radius: 10px; background: #666; color: #fff; font-size: 11px; display: flex; align-items: center; justify-content: center; font-weight: 600; }
+        #coEditor .co-l { background: var(--co-lbg, transparent); padding: 12px; border-radius: 8px; }   /* the settings preview, on the summary's own background */
         .co-l-n { flex: 1 1 auto; font-weight: 500; display: flex; flex-direction: column; gap: 3px; }
         .co-l-s { font-size: 12px; font-weight: 400; color: #707070; line-height: 1.3; }
         .co-l-rm { font-size: 12px; font-weight: 400; color: var(--co-rm, var(--co-p)); text-decoration: underline; cursor: pointer; align-self: flex-start; }
@@ -725,7 +726,8 @@
         .co-link input { flex: 1; min-width: 0; font: 11px ui-monospace, Menlo, monospace; color: #4a4a4a; background: #f7f7f7; border: 1px solid #e3e3e3; border-radius: 6px; padding: 4px 6px; }
         .co-link button { font: 600 11px inherit; padding: 4px 10px; border: 1px solid #c9c9c9; border-radius: 6px; background: #fff; cursor: pointer; white-space: nowrap; }
         .co-imgs button i { width: 44px; height: 44px; border-radius: 6px; background: #f3f3f3 center / contain no-repeat; display: flex; align-items: center; justify-content: center; font-style: normal; font-size: 18px; }
-        .co-l-p { font-weight: 500; white-space: nowrap; }
+        .co-l-p { font-weight: 500; white-space: nowrap; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+        .co-l-p i { text-decoration: none; cursor: default; }
         .co-tile { position: absolute; overflow: hidden; pointer-events: none; }
         .co-tile img { position: absolute; max-width: none; display: block; }
         .co-fill { position: absolute; pointer-events: none; }
@@ -6330,12 +6332,112 @@ Return ONLY JSON — no markdown, no code fences:
                 `<div class="co-w-pr">${fee != null ? _mkMoneyStr(fee) : ''}</div></div>` +
                 (st.disc ? `<div class="co-w-d">${_escHtml(st.disc)}</div>` : '') + '</div>';
         }
-        // The order-summary line: shown while protection is in the order.
-        function _coLineHtml(b, page) {
-            const pp = _coPP(page || _coGet().page), st = b.set || {}, img = st.img || (pp && pp.set.img), fee = _coFee();
+        // How the mockup's order summary draws its lines, so ShipInsure's line looks like it belongs there whatever its
+        // wording: the text colors, sizes and weights of the ShipInsure line already in the mockup (else the first
+        // product's), that line's own picture and tile, and the products' quantity badge.
+        const _coLookMemo = new WeakMap();
+        function _coLineLook(pg) {
+            pg = pg || _mk.pages.find(p => _coAnchors(p)['si-line']) || _mk.pages.find(p => { const a = _coAnchors(p); return a.item1 && _coIsCheckout(a); });
+            if (!pg) return null;
+            const A = _coAnchors(pg), r = A['si-line'], cv = _mkCanvas[pg.img] || null;
+            if (!r && !A.item1) return null;
+            const key = [cv ? 1 : 0, A._bx || 0, r ? [r.x, r.y, r.w, r.h, r.comp || ''] : '', A.item1 ? [A.item1.x, A.item1.y] : '', pg.texts.length].join('|'), m = _coLookMemo.get(pg);
+            if (m && m.key === key) return m.look;
+            const cols = _coCols(pg, A), k = _coScale(pg), cy = t => t.y + t.h / 2, T = pg.texts.filter(t => !t.add && String(t.o || '').trim());
+            const col = _coColAt(cols, (r || A.item1).x + (r || A.item1).w / 2), inCol = t => t.x + t.w / 2 >= col.x0 && t.x + t.w / 2 < col.x1;
+            const isAmt = t => _mkVal(t.o) != null, isRm = t => /^(×|✕|x)?\s*remove$/i.test(String(t.o).trim()), isQty = t => /^\d{1,3}$/.test(String(t.o).trim());
+            // One line's texts: its name, its amount, what's under the name, and where they sit.
+            const rowOf = list => {
+                const w = list.filter(t => !isQty(t)).sort((a, b) => a.y - b.y || a.x - b.x), name = w.find(t => !isAmt(t) && !isRm(t)); if (!name) return null;
+                const block = w.filter(t => t.x < name.x + Math.max(name.w, 40 * k)), price = w.filter(t => isAmt(t) && t.x > name.x + 20 * k && t.x + t.w > name.x + name.w).sort((a, b) => Math.abs(cy(a) - cy(name)) - Math.abs(cy(b) - cy(name)))[0];
+                return { name, price, sub: block.find(t => t !== name && t !== price && !isRm(t) && t.y > name.y + name.h * 0.6), rm: w.find(isRm), mid: (Math.min(...block.map(t => t.y)) + Math.max(...block.map(t => t.y + t.h))) / 2 };
+            };
+            const own = r ? rowOf(T.filter(t => inCol(t) && cy(t) > r.y && cy(t) < r.y + r.h)) : null;
+            const lim = Math.min(...['discount', 'subtotal', 'total'].map(q => A[q]).filter(Boolean).map(a => a.y).concat(pg.h));
+            const prods = T.filter(t => t.role === 'item' && inCol(t) && t.y < lim && !(r && cy(t) > r.y && cy(t) < r.y + r.h)).sort((a, b) => a.y - b.y)
+                .map(p => rowOf(T.filter(t => inCol(t) && t.y > p.y - p.h * 1.5 && t.y < p.y + p.h * 3.2 && t.y < lim))).filter(Boolean);
+            const src = own || prods[0]; if (!src) return null;
+            const st = (t, hi) => t ? { c: _coHex(t.c), fw: +t.fw || 0, sz: Math.max(10, Math.min(hi || 14, _mkR(t.sz / k))) } : null, look = { name: st(src.name, 16), price: st(src.price || src.name, 16), sub: st(src.sub || (prods[0] || {}).sub), rm: st(src.rm), top: !!(src.price && Math.abs(cy(src.price) - cy(src.name)) < src.name.h * 0.7) };
+            look.bg = cv ? _coBgAt(cv, col, r ? r.y + 1 : Math.max(0, src.name.y - src.name.h * 2)) : _coHex(src.name.bg);
+            if (cv) {
+                const tOwn = own && _coTile(cv, col, own, k, look.bg), pr = prods.map(p => ({ p, t: _coTile(cv, col, p, k, look.bg) })).find(x => x.t);
+                const t = tOwn || (pr && pr.t);
+                if (t) {
+                    look.tile = { w: _mkR(t.w / k), rad: _mkR(t.rad / k), gap: Math.max(6, Math.min(28, _mkR((t.name - t.x - t.w) / k))), bw: _mkR(t.bw / k), bc: t.bc, bg: tOwn || _coLum(t.bg) > 0.6 ? t.bg : '#ffffff' };
+                    if (tOwn && !r.comp) look.tile.pic = _coCrop(cv, t);   // the picture in the mockup, on its own background
+                }
+                if (pr) look.badge = _coBadge(cv, T.filter(inCol), pr.t, k, look.bg);
+            }
+            _coLookMemo.set(pg, { key, look });
+            return look;
+        }
+        const _coLum = h => { const n = parseInt(String(h || '#ffffff').slice(1), 16); return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255; };
+        const _coPx = (cv, x, y) => { const c = cv.ctx.canvas, d = cv.ctx.getImageData(Math.max(0, Math.min(c.width - 1, Math.round(x * cv.k))), Math.max(0, Math.min(c.height - 1, Math.round(y * cv.k))), 1, 1).data; return _mkHex(d[0], d[1], d[2]); };
+        const _coFar = (a, b, n) => [1, 3, 5].reduce((s, i) => s + Math.abs(parseInt(a.slice(i, i + 2), 16) - parseInt(b.slice(i, i + 2), 16)), 0) > (n || 24);
+        // The square picture left of a line's text: its box, corners, border and background.
+        // (A white tile on a near-white page is a faint edge: a second, finer pass finds it.)
+        const _coTile = (cv, col, row, k, bg) => _coTileAt(cv, col, row, k, bg, 24) || _coTileAt(cv, col, row, k, bg, 8);
+        function _coTileAt(cv, col, row, k, bg, tol) {
+            const s = 1 / cv.k, x0 = Math.max(col.x0 + 2, Math.min(col.l, row.name.x - 110 * k) - 10 * k), x1 = row.name.x - 3 * k, on = (x, y) => _coFar(_coPx(cv, x, y), bg, tol);
+            if (x1 - x0 < 24 * k) return null;
+            const spans = [0, 5, 10].map(d => { const y = row.mid + d * k; let a = null, b = null; for (let x = x0; x < x1; x += s) if (on(x, y)) { if (a == null) a = x; b = x; } return a == null ? null : [a, b]; }).filter(Boolean);
+            if (spans.length < 2) return null;
+            const mid = i => spans.map(q => q[i]).sort((a, b) => a - b)[Math.floor(spans.length / 2)], x = mid(0), w = mid(1) - x + s;
+            if (w < 28 * k || w > 130 * k) return null;
+            let top = null, bot = null;
+            for (let y = Math.max(0, row.mid - w * 0.72); y < row.mid + w * 0.72; y += s) if (on(x + w * 0.35, y)) { if (top == null) top = y; bot = y; }
+            const h = bot == null ? 0 : bot - top + s;
+            if (Math.abs(h - w) > w * 0.15) return null;
+            let i = 0; while (i < w * 0.3 && !on(x + i, top + h - s - i)) i += s;   // corner: where the tile starts on the diagonal
+            // Inward from the left edge: a thin line of one color, then another, is a border.
+            const yy = top + h * 0.6, c1 = _coPx(cv, x + 1.2 * s, yy); let bw = 0;
+            while (bw < 5 * k && !_coFar(_coPx(cv, x + bw, yy), c1, 60)) bw += s;
+            const line = bw < 4.5 * k;
+            return { x, y: top, w, h, rad: Math.max(0, i - s) / 0.293, name: row.name.x, bw: line ? Math.max(1 * k, Math.round(bw)) : 0, bc: line ? c1 : '', bg: line ? _coPx(cv, x + bw + 2 * k, yy) : c1 };
+        }
+        function _coCrop(cv, t) {
+            try {
+                const c = document.createElement('canvas'), k = cv.k; c.width = Math.round(t.w * k); c.height = Math.round(t.h * k);
+                c.getContext('2d').drawImage(cv.ctx.canvas, Math.round(t.x * k), Math.round(t.y * k), c.width, c.height, 0, 0, c.width, c.height);
+                return c.toDataURL('image/png');
+            } catch (e) { return ''; }
+        }
+        // The products' quantity badge on that picture's top right corner; { off } when they have none.
+        function _coBadge(cv, T, t, k, bg) {
+            const s = 1 / cv.k, cx = t.x + t.w, near = q => Math.abs(q.x + q.w / 2 - cx) < 16 * k && Math.abs(q.y + q.h / 2 - t.y) < 16 * k;
+            const q = T.find(u => /^\d{1,3}$/.test(String(u.o).trim()) && near(u));
+            let fill = q && _coHex(q.bg), x, y, ink = q && _coHex(q.c);
+            if (q) { x = q.x + q.w / 2; y = q.y + q.h / 2; }
+            else {   // no number read there: something still sticks out past the corner?
+                const n = {}; let hit = 0, sx = 0, sy = 0;
+                for (let v = t.y - 12 * k; v < t.y + 12 * k; v += s) for (let u = cx - 12 * k; u < cx + 12 * k; u += s) { if (v >= t.y - k && u <= cx + k) continue; const c = _coPx(cv, u, v); if (_coFar(c, bg, 40)) { hit++; sx += u; sy += v; n[c] = (n[c] || 0) + 1; } }
+                if (hit * s * s < 24 * k * k) return { off: 1 };
+                fill = Object.keys(n).sort((a, b) => n[b] - n[a])[0]; ink = _coLum(fill) > 0.6 ? '#111111' : '#ffffff';
+                return { bg: fill, c: ink };
+            }
+            if (!fill || !_coFar(fill, bg, 20)) return null;
+            const go = (dx, dy, x0, y0) => { let n = 0; while (n < 20 * k && !_coFar(_coPx(cv, x0 + dx * n, y0 + dy * n), fill, 60)) n += s; return n; };
+            const R = q.x + q.w + 1 + go(1, 0, q.x + q.w + 1, y), L = q.x - 1 - go(-1, 0, q.x - 1, y), U = q.y - 1 - go(0, -1, x, q.y - 1), D = q.y + q.h + 1 + go(0, 1, x, q.y + q.h + 1);
+            let ring = 0, rc = ''; while (ring < 5 * k && _coFar(_coPx(cv, R + ring, y), bg, 40)) { const c = _coPx(cv, R + ring, y); if (!rc || _coFar(c, bg, 0) && Math.abs(_coLum(c) - _coLum(bg)) > Math.abs(_coLum(rc) - _coLum(bg))) rc = c; ring += s; }
+            const z = v => _mkR(Math.max(12, Math.min(34, v / k)));
+            ring = ring >= 1.4 * k ? Math.round(ring / k) : 0;
+            // Its shape: how far in from the outer top right corner it starts (a circle, or a rounded square).
+            const H = D - U + 2 * ring * k; let i = 0; while (i < H / 2 && !_coFar(_coPx(cv, R + ring * k - i, U - ring * k + i), bg, 40)) i += s;
+            const rad = Math.max(0, i - s) / 0.293;
+            return { bg: fill, c: ink, w: z(R - L + 2 * ring * k), h: z(H), rad: rad > H * 0.44 ? 99 : _mkR(rad / k), ring, rc, top: _mkR((U - ring * k - t.y) / k), right: _mkR((cx - R - ring * k) / k) };
+        }
+        // The order-summary line: shown while protection is in the order. The wording is the rep's; how it looks is the mockup's.
+        function _coLineHtml(b, page, pg) {
+            const pp = _coPP(page || _coGet().page), st = b.set || {}, fee = _coFee(), K = _coLineLook(pg) || {}, t = K.tile, q = K.badge;
+            const img = st.img || (pp && pp.set.img), pic = !img && t && t.pic;
+            const tx = (o, w) => o ? ` style="${o.c ? `color:${o.c};` : ''}font-size:${o.sz}px;${w && o.fw ? `font-weight:${o.fw};` : ''}"` : '';
+            const box = t ? ` style="flex-basis:${t.w}px;width:${t.w}px;height:${t.w}px;border-radius:${t.rad}px;background:${t.bg};border:${pic || !t.bw ? '0' : `${t.bw}px solid ${t.bc}`};"` : '';
+            const qty = q && q.off ? '' : `<b${q ? ` style="background:${q.bg};color:${q.c};${q.w ? `box-sizing:border-box;min-width:${q.w}px;height:${q.h}px;border-radius:${q.rad}px;top:${q.top}px;right:${q.right}px;${q.ring ? `border:${q.ring}px solid ${q.rc};` : ''}` : ''}"` : ''}>1</b>`;
+            // The price sits on the name's line, as in the mockup: blank lines stand in for what's under the name.
+            const under = K.top ? (String(st.sub || '').trim() ? `<small class="co-l-s"${tx(K.sub)} aria-hidden="true">&nbsp;</small>` : '') + (st.remove ? '<i class="co-l-rm" aria-hidden="true">&nbsp;</i>' : '') : '';
             // Remove: in the SI Interactive Demo it takes protection out (data-df="rm").
-            return `<div class="co-l" data-cw="${b.id}" style="${_coBrandStyle()}${_coColVars(st, { rmColor: 'rm' })}"><span class="co-l-img"><img src="${_escHtml(img || 'si-lock.png')}" alt=""${img ? '' : ' class="si"'}><b>1</b></span>` +
-                `<span class="co-l-n"><span>${_escHtml(String(st.hdr || '').trim() || CO_PP_HDR)}</span>${String(st.sub || '').trim() ? `<small class="co-l-s">${_escHtml(st.sub.trim())}</small>` : ''}${st.remove ? '<u class="co-l-rm" data-df="rm">Remove</u>' : ''}</span><span class="co-l-p">${fee != null ? _mkMoneyStr(fee) : ''}</span></div>`;
+            return `<div class="co-l" data-cw="${b.id}" style="${_coBrandStyle()}${K.rm && K.rm.c ? `--co-rm:${K.rm.c};` : ''}${_coColVars(st, { rmColor: 'rm' })}${K.bg ? `--co-lbg:${K.bg};` : ''}${t ? `gap:${t.gap}px;` : ''}"><span class="co-l-img"${box}><img src="${_escHtml(img || pic || 'si-lock.png')}" alt=""${img || pic ? '' : ' class="si"'}>${qty}</span>` +
+                `<span class="co-l-n"><span${tx(K.name, 1)}>${_escHtml(String(st.hdr || '').trim() || CO_PP_HDR)}</span>${String(st.sub || '').trim() ? `<small class="co-l-s"${tx(K.sub)}>${_escHtml(st.sub.trim())}</small>` : ''}${st.remove ? '<u class="co-l-rm" data-df="rm">Remove</u>' : ''}</span><span class="co-l-p"${tx(K.price, 1)}>${fee != null ? _mkMoneyStr(fee) : ''}${under}</span></div>`;
         }
         // The line item's picture: the ShipInsure lock, the widget's image, the folder's brand kit, or an upload.
         const _coKit = { id: null, kit: null, busy: false };
@@ -6420,12 +6522,13 @@ Return ONLY JSON — no markdown, no code fences:
             const st = b.set || {}, cur = _coHex(st[key]), kit = _coKitLoad() || {}, kc = kit.colors || {}, br = _coBrand();
             const seen = new Set(), opts = [];
             const add = (u, l) => { u = _coHex(u); if (u && !seen.has(u)) { seen.add(u); opts.push({ u, l }); } };
-            add(br.primary, 'Checkout');
+            const own = (key === 'rmColor' && ((_coLineLook() || {}).rm || {}).c) || br.primary;   // Remove: the color it has in the mockup
+            add(own, 'Checkout'); add(br.primary, 'Checkout accent');
             add((_coGet().brandAuto || {}).primary, 'From the mockup');
             add(kc.primary, 'Brand primary'); add(kc.accent, 'Brand accent'); add(kit.accentFallback, 'Brand accent');
             add('#000000', 'Black');
             const tile = o => `<button type="button" class="${(o.u === cur) || (!cur && o.l === 'Checkout') ? 'on' : ''}" title="${_escHtml(o.u)}" onclick="coSetColor('${b.id}','${key}','${o.l === 'Checkout' ? '' : o.u}')"><i style="background:${o.u}"></i>${_escHtml(o.l)}</button>`;
-            return opts.map(tile).join('') + `<label title="Any color"><input type="color" value="${cur || _coHex(br.primary) || '#1773b0'}" oninput="coSetV('${b.id}','${key}',this.value)" onchange="coSetColor('${b.id}','${key}',this.value)">Custom</label>`;
+            return opts.map(tile).join('') + `<label title="Any color"><input type="color" value="${cur || _coHex(own) || '#1773b0'}" oninput="coSetV('${b.id}','${key}',this.value)" onchange="coSetColor('${b.id}','${key}',this.value)">Custom</label>`;
         }
         function coSetColor(id, key, hex) {
             const f = _coFind(id); if (!f) return;
@@ -6463,9 +6566,9 @@ Return ONLY JSON — no markdown, no code fences:
             };
             r.readAsDataURL(file);
         }
-        function _coBlockHtml(b, page) {
+        function _coBlockHtml(b, page, pg) {
             if (b.type === 'si-pp') return _coPPHtml(b);
-            if (b.type === 'si-line') return _coProtOn(page) ? _coLineHtml(b, page) : '';
+            if (b.type === 'si-line') return _coProtOn(page) ? _coLineHtml(b, page, pg) : '';
             return '';
         }
         const _coImgErr = {};
@@ -7002,7 +7105,7 @@ Return ONLY JSON — no markdown, no code fences:
                 if (_coPPWaits(b)) return;
                 const orig = A[b.type === 'si-pp' ? 'si-widget' : 'si-line'];
                 if (b.orig && orig && !orig.comp && _coOrigShown(b, s)) return;
-                const html = _coBlockHtml(b, 'checkout');
+                const html = _coBlockHtml(b, 'checkout', pg);
                 const here = b.orig && orig && orig.comp && s.id === b.orig.slot;
                 const at = here ? { col: _coColAt(cols, orig.x + orig.w / 2), y: orig.y } : _coSlotAt(pg, A, cols, s.id, cv); if (!at) return;
                 _coPlaced.add(b.id);
@@ -7202,6 +7305,8 @@ Return ONLY JSON — no markdown, no code fences:
             let h = '';
             L.cols.forEach(c => {
                 const w = c.x1 - c.x0;
+                // The column's own color behind its pieces, so scaling the page can't show white at the joins.
+                h += `<div class="co-fill" style="left:${c.x0}px;top:0;width:${w}px;height:${L.H}px;background:${(c.ins[0] || {}).bg || c.bgEnd};"></div>`;
                 c.segs.forEach(s => { if (!s.cut && s.o1 > s.o0) h += `<div class="co-tile" style="left:${c.x0}px;top:${s.o0 + s.dy}px;width:${w}px;height:${s.o1 - s.o0}px;"><img src="${img}" alt="" draggable="false" style="left:${-c.x0}px;top:${-s.o0}px;width:${pg.w}px;height:${pg.h}px;"></div>`; });
                 if (c.end < L.H) h += `<div class="co-fill" style="left:${c.x0}px;top:${c.end}px;width:${w}px;height:${L.H - c.end}px;background:${c.bgEnd};"></div>`;
                 c.ins.forEach(i => { h += `<div class="co-fill" style="left:${c.x0}px;top:${i.top}px;width:${w}px;height:${i.h}px;background:${i.bg};"></div>`; });
