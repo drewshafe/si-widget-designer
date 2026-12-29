@@ -7984,7 +7984,8 @@ Return ONLY JSON — no markdown, no code fences:
         // it off and on. No mockup: the cart widget, then the checkout widget / line item, on a plain cart and
         // checkout screen. The demo page follows along: this posts { siExp: 'shop', page, of, labels, meta,
         // hasInfo } on every screen and { siExp: 'shop', done: true } after the last one's button; the demo
-        // moves it with { siExp: 'shopGo', page }.
+        // moves it with { siExp: 'shopGo', page }. &only=cart | checkout keeps just those screens (the Demo Room
+        // Decks), and { siExp: 'info' } opens the screen's info lightbox. kinds says which of the two exist.
         var _mkNoProt = false;   // _mkPrice: the shopper took ShipInsure out (totals without it)
         const DF = { on: false, ex: [], name: '', steps: [], i: 0, shown: false, prot: true, want: null, dev: '', t: 0, sumOpen: true };
         const DF_BTN = /checkout|paynow|placeorder|complete(my)?order|buynow|continueto|revieworder|proceedto/i;
@@ -8005,16 +8006,20 @@ Return ONLY JSON — no markdown, no code fences:
                 if (d && d.wtype === 'mockup' && d.mk) (d.mk.pages || []).forEach((pg, p) => mk.push({ k: 'mk', e, p, pg, ck: _dfIsCk(pg), ph: _dfPhone(pg) }));
             });
             let steps = [];
-            if (mk.length) {
+            const only = new URLSearchParams(location.search).get('only'), want = s => (only !== 'cart' && only !== 'checkout') || (only === 'checkout') === !!s.ck;
+            const pick = ok => { const all = DF.ex.map((ex, e) => ({ ex, e })).filter(x => x.ex && x.ex.design && ok(x.ex.design.wtype)); return (all.find(x => x.ex.recommended) || all[0] || {}).e; };
+            const c = pick(w => w === 'dual' || w === 'toggle' || !w), k = pick(w => w === 'extension');
+            DF.kinds = { cart: c != null || mk.some(s => !s.ck), checkout: k != null || mk.some(s => s.ck) };
+            const mks = mk.filter(want);
+            if (mks.length) {
                 const kinds = a => a.some(s => s.ck) + ',' + a.some(s => !s.ck);
-                const fit = mk.filter(s => s.ph === mobile);
-                const use = fit.length && fit.length < mk.length && kinds(fit) === kinds(mk) ? fit : mk;
+                const fit = mks.filter(s => s.ph === mobile);
+                const use = fit.length && fit.length < mks.length && kinds(fit) === kinds(mks) ? fit : mks;
                 steps = use.filter(s => !s.ck).concat(use.filter(s => s.ck));
             } else {
-                const pick = ok => { const all = DF.ex.map((ex, e) => ({ ex, e })).filter(x => x.ex && x.ex.design && ok(x.ex.design.wtype)); return (all.find(x => x.ex.recommended) || all[0] || {}).e; };
-                const c = pick(w => w === 'dual' || w === 'toggle' || !w), k = pick(w => w === 'extension');
                 if (c != null) steps.push({ k: 'cart', e: c, ck: false });
                 if (k != null) steps.push({ k: 'co', e: k, ck: true });
+                steps = steps.filter(want);
             }
             const n = { c: 0, k: 0 }, tot = { c: steps.filter(s => !s.ck).length, k: steps.filter(s => s.ck).length };
             steps.forEach(s => { const key = s.ck ? 'k' : 'c', j = ++n[key]; s.label = (s.ck ? 'Checkout' : 'Cart') + (tot[key] > 1 && j > 1 ? ` (${j})` : ''); });
@@ -8048,7 +8053,7 @@ Return ONLY JSON — no markdown, no code fences:
                 });
             }
             _dfBuild();
-            if (!DF.steps.length) { document.getElementById('dfStage').innerHTML = '<div class="df-empty">No cart or checkout designs in this link yet.</div>'; _dfPost(); return; }
+            if (!DF.steps.length) { document.getElementById('dfStage').innerHTML = `<div class="df-empty">No ${({ cart: 'cart', checkout: 'checkout' })[new URLSearchParams(location.search).get('only')] || 'cart or checkout'} designs in this link yet.</div>`; _dfPost(); return; }
             _dfStartProt();
             // Page pixels (button boxes, the ShipInsure line's extent): load them, then repaint.
             DF.steps.forEach(s => { if (s.k === 'mk') _mkPageCanvas(s.pg).then(_dfPaintSoon, () => {}); });
@@ -8104,11 +8109,11 @@ Return ONLY JSON — no markdown, no code fences:
         function _dfPost(extra) {
             if (parent === window) return;
             const s = DF.steps[DF.i];
-            try { parent.postMessage(Object.assign({ siExp: 'shop', page: DF.i, of: DF.steps.length, labels: DF.steps.map(x => x.label), meta: (s && s.meta) || {}, hasInfo: !!DF.hasInfo }, extra || {}), '*'); } catch (e) {}
+            try { parent.postMessage(Object.assign({ siExp: 'shop', page: DF.i, of: DF.steps.length, labels: DF.steps.map(x => x.label), meta: (s && s.meta) || {}, hasInfo: !!DF.hasInfo, kinds: DF.kinds || {} }, extra || {}), '*'); } catch (e) {}
         }
         function _dfNext() {
             if (DF.i < DF.steps.length - 1) _dfShow(DF.i + 1);
-            else _dfPost({ done: true });
+            else _dfPost({ done: true, prot: DF.prot });
         }
         function _dfSetProt(on) {
             if (DF.prot === !!on) return;
@@ -8137,6 +8142,7 @@ Return ONLY JSON — no markdown, no code fences:
         }
         window.addEventListener('message', e => {
             const d = e.data;
+            if (d && d.siExp === 'info' && DF.on && DF.shown && window.SILightbox) { SILightbox.open(_dfLb()); return; }
             if (!d || d.siExp !== 'shopGo' || !DF.on) return;
             if (!DF.shown) { DF.want = +d.page || 0; return; }
             if (+d.page !== DF.i) _dfShow(d.page);
