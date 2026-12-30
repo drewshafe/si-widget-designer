@@ -231,18 +231,21 @@
   .ml-btn.out { background:#fff; color:var(--mln, #3d3d4d); border:2px solid var(--mln, #3d3d4d); }
   .ml-btn:hover { filter:brightness(1.08); } .ml-btn:focus-visible { outline:none; box-shadow:0 0 0 4px #fff, 0 0 0 8px #6675ff; }
   .ml-none { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; text-align:center; padding:30px; font:500 16px/1.5 'Inter',sans-serif; color:#6b7090; background:#fff; }
-  /* The claim flow, opened from either email: over the slide, on a phone's screen */
-  .rd-cl { position:absolute; inset:0; z-index:5; display:flex; align-items:center; justify-content:center; background:rgba(6,0,30,.62); }
-  .rd-cl > div { width:430px; max-width:100%; background:#fff; border-radius:22px; overflow:hidden; display:flex; flex-direction:column; flex:none; box-shadow:0 24px 80px rgba(6,0,30,.5); }
-  .rd-cl header { flex:0 0 auto; padding:10px 12px; border-bottom:1px solid #e6e7f0; }
-  .rd-cl header button { font:600 14px/1 Montserrat,'Inter',sans-serif; color:#06001e; background:#f1f2f8; border:0; border-radius:30px; padding:10px 16px; cursor:pointer; } .rd-cl header button:hover, .rd-cl header button:focus-visible { background:#6675ff; color:#fff; outline:none; }
-  .rd-cl iframe { flex:1; min-height:0; width:100%; border:0; background:#fff; }
+  /* The claim flow: takes the place of the email it was opened from, at that email's size (fitClaim) */
+  .ml-cl { position:absolute; z-index:2; overflow:hidden; background:#fff; animation:mlcl .18s ease-out; }
+  .ml-cl[hidden] { display:none; }
+  @keyframes mlcl { from { opacity:0; } }
+  @media (prefers-reduced-motion:reduce) { .ml-cl { animation:none; } }
+  .ml-cl > div { width:390px; display:flex; flex-direction:column; transform-origin:0 0; }
+  .ml-cl header { flex:0 0 auto; padding:7px 8px; background:#f1f2f8; }
+  .ml-cl header button { font:600 14px/1 Montserrat,'Inter',sans-serif; color:#06001e; background:none; border:0; border-radius:30px; padding:8px 12px; cursor:pointer; } .ml-cl header button:hover, .ml-cl header button:focus-visible { background:#6675ff; color:#fff; outline:none; }
+  .ml-cl iframe { flex:1; min-height:0; width:100%; border:0; background:#fff; }
+  .ml.away > * { visibility:hidden; }
   /* …on an actual phone: the emails one under the other */
   .rd.nar .rd-mails { position:absolute; left:0; right:0; top:124px; bottom:0; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:0 16px 28px; display:flex; flex-direction:column; align-items:center; gap:20px; }
   .rd.nar .ml { position:relative; left:auto; top:auto; bottom:auto; flex:none; width:var(--mw); } .rd.nar .ml-a { height:calc(1291px * var(--ms)); }
   body.mails .rd.nar .rd-ti h1 { width:auto; white-space:nowrap; } .rd.nar .rd-ti h1 .br { display:block; height:0; overflow:hidden; }
   .rd.nar .rd-wl { left:16px; right:auto; top:86px; height:24px; padding:0 9px; font-size:10.5px; border-radius:5px; }
-  .rd.nar .rd-cl > div { border-radius:0; }
   /* Rep panel: link type, brand square, the links */
   .ty { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
   .ty button { display:flex; flex-direction:column; gap:3px; text-align:left; border:1.5px solid var(--line); background:var(--card); border-radius:10px; padding:8px 10px; font-size:12.5px; font-weight:700; cursor:pointer; line-height:1.25; }
@@ -341,9 +344,9 @@
           </div></div>
           <div class="ml ml-a ml3"><div class="ml-in"><img class="art" src="deck-email/claim-update.webp" alt="Claim update email"><div class="ml-lg"></div></div></div>
           <div class="ml ml-a ml4"><div class="ml-in"><img class="art" src="deck-email/feedback.webp" alt="Customer support feedback email"><div class="ml-lg"></div></div></div>
+          <div class="ml-cl" id="mlCl" role="region" aria-label="File a claim" hidden><div><header><button type="button" id="mlClX">‹ Back to the email</button></header><iframe id="mailClF" title="File a claim"></iframe></div></div>
         </div>
       </div>
-      <div class="rd-cl" id="rdCl" role="dialog" aria-modal="true" aria-label="File a claim" hidden><div><header><button type="button" id="rdClX">‹ Back to the emails</button></header><iframe id="mailClF" title="File a claim"></iframe></div></div>
       <div class="rd-end" id="mlEnd" role="status"></div>
     </main>
   </section>
@@ -532,7 +535,7 @@
   // From inside the frames: the email's File a Claim, the FAQ's claims link.
   window.addEventListener('message', e => {
     const d = e.data; if (!d || !d.siExp) return;
-    if (e.source === $('mailF').contentWindow) { if (d.siExp === 'claim') openClaim(); else if (d.siExp === 'return') startReturn(); return; }
+    if (e.source === $('mailF').contentWindow) { if (d.siExp === 'claim') openClaim($('ml1')); else if (d.siExp === 'return') startReturn(); return; }
     if (e.source === $('deckF').contentWindow) { if (d.siExp === 'shop') deckFrame(d); return; }
     // The cart / checkout frame: its screens, the one showing, and its last button (on to the emails).
     if (d.siExp === 'shop' && e.source === $('shopF').contentWindow) {
@@ -785,9 +788,19 @@
     }
     $('ml1In').style.transform = k === 1 ? '' : `scale(${k})`;
     f.style.height = h + 'px';
-    // The claim: a whole phone screen, scaled down when the slide is shown small.
-    const el = $('deck'), c = $('rdCl').firstElementChild, ck = nar ? 1 : Math.min(1, el.clientHeight * .94 / 700);
-    c.style.cssText = nar ? 'width:100%;height:100%' : `height:${Math.min(860, el.clientHeight * .94 / ck)}px;transform:scale(${ck})`;
+    fitClaim(nar);
+  }
+  // The claim page covers its email exactly: a whole phone screen (780 tall), drawn at the email's size. On an actual phone the
+  // email's place becomes one screen tall, so the page's own buttons stay in reach.
+  let clCard = null;
+  function fitClaim(nar) {
+    const m = $('rdMails'), c = $('mlCl');
+    m.querySelectorAll('.ml').forEach(x => { x.classList.toggle('away', x === clCard); if (x.id !== 'ml1') x.style.height = ''; });
+    if (!clCard) return;
+    if (nar) clCard.style.height = m.clientHeight - 28 + 'px';
+    const w = clCard.offsetWidth, h = clCard.offsetHeight, k = nar ? w / 390 : Math.min(w / 390, h / 780);
+    c.style.cssText = `left:${clCard.offsetLeft}px;top:${clCard.offsetTop}px;width:${w}px;height:${h}px;border-radius:${getComputedStyle(clCard).borderRadius}`;
+    c.firstElementChild.style.cssText = `width:${w / k}px;height:${h / k}px;transform:scale(${k})`;
   }
   async function renderMails() {
     if (!document.getElementById('osFont')) document.head.insertAdjacentHTML('beforeend', '<link id="osFont" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700&family=Open+Sans:wght@400;600;700&display=swap">');
@@ -810,21 +823,28 @@
   let clSrc = '', clSeq = 0;
   function claimSrc() { const s = URLS.claim(D.cl || {}); if (s !== clSrc) { clSrc = s; clSeq++; } return s.replace('?view=1', '?view=1&n=' + clSeq); }
   const phoneFrame = n => { try { $(n).contentWindow.postMessage({ siExp: 'device', mobile: true }, '*'); } catch (e) {} };
-  let _clFrom = null;
-  async function openClaim() {
-    _clFrom = document.activeElement;
-    $('rdCl').hidden = false; $('rdClX').focus();
+  let _clFrom = null, _clTop = 0;
+  async function openClaim(card) {
+    if (!clCard) { _clFrom = document.activeElement; _clTop = $('rdMails').scrollTop; }
+    clCard = card;
+    $('mlCl').hidden = false; fitDeck();
+    if ($('deck').classList.contains('nar')) $('rdMails').scrollTop = card.offsetTop;
+    $('mlClX').focus({ preventScroll: true });
     await load('mailClF', claimSrc()); phoneFrame('mailClF');
     // As in the full journey: from the email they're signed in already, at their order.
     post('mailClF', { siExp: 'restart' }); post('mailClF', { siExp: 'claim', signedIn: true });
   }
-  function closeClaim() { if ($('rdCl').hidden) return; $('rdCl').hidden = true; if (_clFrom && _clFrom.focus) _clFrom.focus(); }
+  function closeClaim() {
+    if (!clCard) return;
+    clCard = null; $('mlCl').hidden = true; fitDeck();
+    $('rdMails').scrollTop = _clTop;   // (phone: back to where they were in the email)
+    if (_clFrom && _clFrom.focus) _clFrom.focus({ preventScroll: true });
+  }
   function startReturn() {
     const t = $('mlEnd'); t.textContent = 'On to ' + (D.store && D.store !== 'Demo Store' ? D.store + '’s' : 'the store’s') + ' returns page';
     t.classList.add('show'); clearTimeout(deckFrame._t); deckFrame._t = setTimeout(() => t.classList.remove('show'), 2600);
   }
-  $('mlClaim').onclick = openClaim; $('mlReturn').onclick = startReturn; $('rdClX').onclick = closeClaim;
-  $('rdCl').onclick = e => { if (e.target === $('rdCl')) closeClaim(); };
+  $('mlClaim').onclick = e => openClaim(e.target.closest('.ml')); $('mlReturn').onclick = startReturn; $('mlClX').onclick = closeClaim;
   addEventListener('keydown', e => { if (e.key === 'Escape') closeClaim(); });
 
   function deckFrame(d) {
