@@ -8764,7 +8764,7 @@ Return ONLY JSON — no markdown, no code fences:
         }
         // The drawer's footer: from the top of its band (a background change just above the subtotal /
         // ShipInsure / checkout rows) to the last button; and where the items above it end.
-        const DF_FOOT_MORE = /^(before savings|savings|you save|total savings|make (this|it) a gift|this is a gift|gift (note|message|wrap|wrapping|options?|receipt)|add (a |an )?(order |gift )?(note|message)|order (note|instructions)|special instructions|discounts?\b|promo|coupon|estimated (tax|shipping|total)|taxes|shipping\b|rewards?\b|premium card)/i;
+        const DF_FOOT_MORE = /^(before savings|savings|you save|total savings|make (this|it) a gift|this is a gift|gift (note|message|wrap|wrapping|options?|receipt)|add (a |an )?(order |gift )?(note|message)|order (note|instructions)|special instructions|discounts?\b|promo|coupon|estimated (tax|shipping|total)|taxes|shipping\b|rewards?\b|premium card)|^.{0,40}\b(savings|you saved?)$/i;
         function _dfDrawerFoot(pg, cv, T, x0, x1, H) {
             const isFoot = t => t.role === 'sub' || t.role === 'total' || t.role === 'fee' || ['hdr', 'body', 'b1', 'b2', 'disc'].includes(t.part) ||
                 /^(sub-?total|total|estimated total|taxes|shipping|checkout|check out)/i.test(_mkPlain(t.o).trim()) || DF_BTN.test(_dfCompact(t.o)) || MK_BTN2_RE.test(t.o);
@@ -8794,6 +8794,22 @@ Return ONLY JSON — no markdown, no code fences:
                 } catch (e) { row = null; }
             }
             const dist = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]);
+            // A few more lines right above the subtotal, with a big empty stretch over them: they're part of the
+            // totals too, whatever they say. (Left with the items, they'd sit under the pinned footer on a phone.)
+            if (row) {
+                const up = T.filter(t => F.indexOf(t) < 0 && t.y < fTop && t.y + t.h > pg.h * 0.3).sort((a, b) => b.y + b.h - a.y - a.h);
+                for (let i = 0, y = fTop; i <= up.length && fTop - y <= 170; i++) {
+                    const t = up[i], b = t ? t.y + t.h : 0;
+                    if (y - b > 110) {
+                        let e = null, ok = y < fTop;
+                        for (let q = y - 12; ok && q > y - 100; q -= 4) { const c = row(q); if (c[3] > 24 || (e && dist(c, e) > 14)) ok = false; e = c; }
+                        if (ok && !up.slice(0, i).some(u => /\badd\b|also like|recommend|pairs? (well )?with|\bqty\b|quantity|\bremove\b/i.test(_mkPlain(u.o)))) fTop = y;
+                        break;
+                    }
+                    if (!t) break;
+                    y = Math.min(y, t.y);
+                }
+            }
             // Down from a row of letters while the rows still hold something (a product image, a box's or a
             // button's edges): it ends after a run of rows that are one flat color.
             const flat = c => c[3] <= 24;
@@ -8835,6 +8851,8 @@ Return ONLY JSON — no markdown, no code fences:
             if (row && band == null) {
                 let prev = row(fTop - 3);
                 for (let y = fTop - 5; y >= topEnd; y -= 2) { const c = row(y); if (flat(c) && flat(prev) && dist(c, prev) > 16) { fy = y + 1; break; } prev = c; }
+                // A thin divider line just over it comes along.
+                for (let y = fy, y0 = fy; y > Math.max(topEnd + 6, y0 - 22); y--) if (!blankRow(row(y)) && blankRow(row(y - 4))) { fy = y - 4; break; }
             }
             const topBg = dbg;   // the gap between the items and the footer
             const end = Math.min(H, inkEnd(fBot, H) + 10);

@@ -25,7 +25,10 @@
      Folders as kind 'demo'; the share link is view-only.
      Demo Room Decks (SPEC.deck): one slide with only the cart or only the checkout live on it, on a desktop or
      a phone (SPEC.device), laid out like the 4 slides of the custom deck template: navy band, title, the brand
-     square (Brand kit photo / logo) and the experience. Each is its own 'demo' save with its own link. */
+     square (Brand kit photo / logo) and the experience. Each is its own 'demo' save with its own link.
+     SPEC.deck.page 'email' is the template's 5th slide, Branded Email Automation: the merchant's saved Order
+     protected email live in the first spot, the template's Delivered email with working buttons, and the other two
+     emails as pictures (deck-email/). */
   * { margin:0; padding:0; box-sizing:border-box; }
   [hidden] { display:none !important; }
   :root { --p:#6675FF; --ink:#141a2e; --muted:#5b6380; --line:#e1e4ee; --card:#fff; --page:#eceef5; --field:#f6f7fb; }
@@ -205,7 +208,42 @@
   .rd.nar .rd-pg { left:16px; bottom:16px; background:rgba(255,255,255,.94); border-radius:30px; padding:4px 8px; font-size:12px; box-shadow:0 2px 12px rgba(6,0,30,.2); } .rd.nar .rd-pg button { width:28px; height:28px; }
   .rd.nar .rd-end { font-size:13px; padding:10px 16px; }
   body:not(.view) .rd.pan .rd-sq { cursor:grab; } body:not(.view) .rd.pan .rd-sq:active { cursor:grabbing; }
-  /* Rep panel: link type, brand square, the four links */
+  /* The email slide: four emails where the template has them. An .ml is one email; .ml-in is drawn at its own
+     size (.ml-a: 648 units wide, as the template's artwork; the live one: a phone's width) and scaled to fit. */
+  body:not(.mails) .rd-mails, body:not(.mails) .rd-wl, body.mails .rd-card, body.mails .rd-pg, body.mails .rd-info, body.mails .not-mails { display:none !important; }
+  .rd-wl { position:absolute; right:101px; top:var(--wl, 187px); height:38px; padding:0 14px; display:flex; align-items:center; border-radius:7px; background:#6675ff; color:#fff; font:700 15.8px/1 'Open Sans','Inter',sans-serif; white-space:nowrap; }
+  .ml { position:absolute; top:var(--mt, 262.5px); width:267.5px; border-radius:9px 9px 0 0; }
+  .ml-in { position:absolute; left:0; top:0; transform-origin:0 0; }
+  .ml-a .ml-in { width:648px; transform:scale(var(--ms, .4128)); }
+  .ml1 { left:calc(127.9px + var(--mx, 0px)); top:calc(var(--mt, 262.5px) - 28px); width:392.1px; bottom:0; border-radius:13px 13px 0 0; overflow:hidden; background:#fff; box-shadow:0 14px 34px rgba(6,0,30,.16); }
+  .ml1 iframe { border:0; display:block; background:#fff; }
+  .ml2 { left:calc(577.1px + var(--mx, 0px)); height:533.7px; } .ml3 { left:calc(901.4px + var(--mx, 0px)); height:533.7px; } .ml4 { left:calc(1226.7px + var(--mx, 0px)); height:533.7px; }
+  .ml-a .ml-in { height:1291px; background:#fff; border-radius:22px 22px 0 0; overflow:hidden; } .ml-a { box-shadow:0 14px 34px rgba(6,0,30,.16); }
+  .ml-a img.art { display:block; width:648px; }
+  .ml-lg { position:absolute; left:0; right:0; top:0; height:75px; display:flex; align-items:center; justify-content:center; font:700 26px/1 Montserrat,sans-serif; color:#1a1a1a; white-space:nowrap; overflow:hidden; }
+  .ml-lg img { display:block; width:210px; height:42px; object-fit:contain; } .ml-lg.dark img { filter:brightness(0); }
+  .ml-ban { position:absolute; left:0; top:75px; width:648px; height:264px; background:url(deck-email/delivered-banner.webp) 0 0/648px 264px no-repeat; }
+  .ml-ban b { position:absolute; left:38px; top:137px; font:700 45px/1 Montserrat,sans-serif; color:#fff; } .ml-ban img { position:absolute; left:314px; top:136px; width:49px; }
+  .ml-bd { position:absolute; left:0; width:648px; background:url(deck-email/delivered-body.webp) 0 0/648px 952px no-repeat; }
+  .ml-row { position:absolute; left:0; top:785px; width:648px; height:101px; } .ml-row::after { content:''; position:absolute; left:46px; width:555px; bottom:0; height:1.5px; background:#a9a8b2; }
+  .ml-row p { position:absolute; left:46px; top:20px; width:290px; font:400 20px/30px 'Open Sans','Inter',sans-serif; color:#3d3d4d; }
+  .ml-btn { position:absolute; left:354px; width:247px; height:44px; border-radius:22px; border:0; padding:0; font:600 16px/1 'Open Sans','Inter',sans-serif; cursor:pointer; background:var(--mb, #3d3d4d); color:var(--mbt, #fff); transition:filter .15s, box-shadow .15s; }
+  .ml-btn.out { background:#fff; color:var(--mln, #3d3d4d); border:2px solid var(--mln, #3d3d4d); }
+  .ml-btn:hover { filter:brightness(1.08); } .ml-btn:focus-visible { outline:none; box-shadow:0 0 0 4px #fff, 0 0 0 8px #6675ff; }
+  .ml-none { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; text-align:center; padding:30px; font:500 16px/1.5 'Inter',sans-serif; color:#6b7090; background:#fff; }
+  /* The claim flow, opened from either email: over the slide, on a phone's screen */
+  .rd-cl { position:absolute; inset:0; z-index:5; display:flex; align-items:center; justify-content:center; background:rgba(6,0,30,.62); }
+  .rd-cl > div { width:430px; max-width:100%; background:#fff; border-radius:22px; overflow:hidden; display:flex; flex-direction:column; flex:none; box-shadow:0 24px 80px rgba(6,0,30,.5); }
+  .rd-cl header { flex:0 0 auto; padding:10px 12px; border-bottom:1px solid #e6e7f0; }
+  .rd-cl header button { font:600 14px/1 Montserrat,'Inter',sans-serif; color:#06001e; background:#f1f2f8; border:0; border-radius:30px; padding:10px 16px; cursor:pointer; } .rd-cl header button:hover, .rd-cl header button:focus-visible { background:#6675ff; color:#fff; outline:none; }
+  .rd-cl iframe { flex:1; min-height:0; width:100%; border:0; background:#fff; }
+  /* …on an actual phone: the emails one under the other */
+  .rd.nar .rd-mails { position:absolute; left:0; right:0; top:124px; bottom:0; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:0 16px 28px; display:flex; flex-direction:column; align-items:center; gap:20px; }
+  .rd.nar .ml { position:relative; left:auto; top:auto; bottom:auto; flex:none; width:var(--mw); } .rd.nar .ml-a { height:calc(1291px * var(--ms)); }
+  body.mails .rd.nar .rd-ti h1 { width:auto; white-space:nowrap; } .rd.nar .rd-ti h1 .br { display:block; height:0; overflow:hidden; }
+  .rd.nar .rd-wl { left:16px; right:auto; top:86px; height:24px; padding:0 9px; font-size:10.5px; border-radius:5px; }
+  .rd.nar .rd-cl > div { border-radius:0; }
+  /* Rep panel: link type, brand square, the links */
   .ty { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
   .ty button { display:flex; flex-direction:column; gap:3px; text-align:left; border:1.5px solid var(--line); background:var(--card); border-radius:10px; padding:8px 10px; font-size:12.5px; font-weight:700; cursor:pointer; line-height:1.25; }
   .ty button small { font-size:11px; font-weight:500; color:var(--muted); }
@@ -236,6 +274,7 @@
       <button type="button" data-t="checkout-desktop">💳 Checkout<small>Demo Room Deck · desktop</small></button>
       <button type="button" data-t="cart-mobile">🛒 Cart<small>Demo Room Deck · phone</small></button>
       <button type="button" data-t="checkout-mobile">💳 Checkout<small>Demo Room Deck · phone</small></button>
+      <button type="button" class="w" data-t="email-desktop">✉️ Branded emails<small>Demo Room Deck · the 4-email slide</small></button>
     </div></div>
     <div class="fld"><div class="lbl">Merchant</div><input id="nameIn" placeholder="Store name"></div>
     <div id="pieces"></div>
@@ -244,9 +283,9 @@
       <div class="seg" id="sqMode"><button type="button" data-v="both">Photo + logo</button><button type="button" data-v="photo">Photo</button><button type="button" data-v="logo">Logo</button></div>
       <div id="sqPick"></div>
     </div>
-    <label class="side-chk deck-only"><input type="checkbox" id="rdHint"> Show the “ⓘ See what’s covered” button</label>
+    <label class="side-chk deck-only not-mails"><input type="checkbox" id="rdHint"> Show the “ⓘ See what’s covered” button</label>
     <div class="fld deck-only"><div class="lbl">Demo Room Deck links</div><div id="rdLinks"></div>
-      <div class="btns" style="margin-top:8px"><button class="btn p" type="button" id="saveAll">📁 Save all 4 to the folder</button></div>
+      <div class="btns" style="margin-top:8px"><button class="btn p" type="button" id="saveAll">📁 Save all 5 to the folder</button></div>
       <div class="hint" style="margin-top:7px">Files each one under Interactive Demos with its own short link. Saving again updates them, so links you already sent stay current.</div></div>
     <div class="btns full-only"><button class="btn p" type="button" id="linkBtn">🔗 Copy demo link</button><button class="btn" type="button" id="openBtn">↗ Open</button></div>
     <div class="fld full-only"><div class="lbl">Steps bar</div><div class="seg" id="hdrSeg"><button type="button" data-v="top">Top</button><button type="button" data-v="side">Left of phone</button><button type="button" data-v="hide">Hidden</button></div></div>
@@ -286,10 +325,26 @@
       <div class="rd-in" id="rdIn">
         <div class="rd-band"></div>
         <div class="rd-sq" id="rdSq"></div>
-        <div class="rd-ti"><h1><b id="rdWhat">Cart</b> Experience</h1><button class="rd-info" type="button" id="rdInfo"><i>i</i>See what’s covered</button></div>
+        <div class="rd-ti"><h1><b id="rdWhat">Cart</b> <span class="br"></span><span id="rdRest">Experience</span></h1><button class="rd-info" type="button" id="rdInfo"><i>i</i>See what’s covered</button></div>
         <div class="rd-card" id="rdCard"><div class="rd-dev" id="rdDev"><div class="rd-st"><span>9:41</span><svg width="62" height="14" viewBox="0 0 62 14" fill="#111" aria-hidden="true"><rect x="0" y="9" width="3" height="4" rx="1"/><rect x="4.6" y="6.5" width="3" height="6.5" rx="1"/><rect x="9.2" y="4" width="3" height="9" rx="1"/><rect x="13.8" y="1" width="3" height="12" rx="1"/><path d="M29 12.6l2.2-2.6a3.4 3.4 0 0 0-4.4 0zM24.6 7.4l1.2 1.4a5 5 0 0 1 6.4 0l1.2-1.4a6.9 6.9 0 0 0-8.8 0zM22.3 4.7l1.2 1.4a8.6 8.6 0 0 1 11 0l1.2-1.4a10.4 10.4 0 0 0-13.4 0z"/><rect x="39.5" y="1.5" width="19" height="11" rx="3.2" fill="none" stroke="#111" stroke-opacity=".45"/><rect x="41" y="3" width="16" height="8" rx="2"/><rect x="59.6" y="5" width="1.6" height="4" rx=".8" opacity=".5"/></svg></div><iframe id="deckF" title="Cart or checkout"></iframe></div><div class="rd-end" id="rdEnd" role="status"></div></div>
         <div class="rd-pg" id="rdPg" hidden><button type="button" id="rdBack" aria-label="Previous screen">‹</button><span id="rdLbl"></span><button type="button" id="rdNext" aria-label="Next screen">›</button></div>
+        <div class="rd-wl">White Label Available</div>
+        <div class="rd-mails" id="rdMails">
+          <div class="ml ml1" id="ml1"><div class="ml-in" id="ml1In"><iframe id="mailF" title="Order protected email"></iframe></div><div class="ml-none" id="mlNone" hidden></div></div>
+          <div class="ml ml-a ml2"><div class="ml-in">
+            <div class="ml-lg"></div><div class="ml-ban"><b>DELIVERED</b><img src="deck-email/thumb.png" alt=""></div>
+            <div class="ml-bd" style="top:339px;height:456px" role="img" aria-label="You’ve got a delivery! It’s time to celebrate, your order has been delivered."></div>
+            <button type="button" class="ml-btn" id="mlClaim" style="top:705px">File a claim</button>
+            <div class="ml-row" id="mlRet" hidden><p>Need to start a return? You can do that here.</p><button type="button" class="ml-btn out" id="mlReturn" style="top:20px">Start a return</button></div>
+            <div class="ml-bd" id="mlHelp" style="height:55px;background-position:0 -456px"></div>
+            <div class="ml-bd" style="top:999px;height:292px;background-position:0 -660px"></div>
+          </div></div>
+          <div class="ml ml-a ml3"><div class="ml-in"><img class="art" src="deck-email/claim-update.webp" alt="Claim update email"><div class="ml-lg"></div></div></div>
+          <div class="ml ml-a ml4"><div class="ml-in"><img class="art" src="deck-email/feedback.webp" alt="Customer support feedback email"><div class="ml-lg"></div></div></div>
+        </div>
       </div>
+      <div class="rd-cl" id="rdCl" role="dialog" aria-modal="true" aria-label="File a claim" hidden><div><header><button type="button" id="rdClX">‹ Back to the emails</button></header><iframe id="mailClF" title="File a claim"></iframe></div></div>
+      <div class="rd-end" id="mlEnd" role="status"></div>
     </main>
   </section>
 </div>
@@ -358,8 +413,8 @@
   let D = {};   // resolved: { co: assetId, lb: cfg, em: E, cl: C, fq: S }
   async function resolve() {
     const [lb, em, cl, fq] = await Promise.all(['lb', 'em', 'cl', 'fq'].map(pieceData));
-    const cp = SPEC.pieces.co;
-    D = { co: cp && (cp.id || cp.data) ? cp : null, lb: lb ? (lb.cfg || lb) : null, em: em ? Object.assign({}, em) : null, cl: cl ? Object.assign({}, cl) : null, fq: fq || null };
+    const cp = SPEC.pieces.co, mails = isMails();
+    D = { co: cp && (cp.id || cp.data) ? cp : null, lb: lb ? (lb.cfg || lb) : null, em: em && !(mails && loose(SPEC.pieces.em)) ? Object.assign({}, em) : null, cl: cl && !(mails && loose(SPEC.pieces.cl)) ? Object.assign({}, cl) : null, fq: fq || null };
     // Brand basics fill in across the pieces (as the Email → Claim link does).
     const store = SPEC.name || (cp && cp.data && cp.data.name) || (D.em && D.em.storeName) || (D.cl && D.cl.storeName) || (D.fq && D.fq.f && D.fq.f.store) || (lb && lb.store) || 'Demo Store';
     D.store = store;
@@ -477,6 +532,7 @@
   // From inside the frames: the email's File a Claim, the FAQ's claims link.
   window.addEventListener('message', e => {
     const d = e.data; if (!d || !d.siExp) return;
+    if (e.source === $('mailF').contentWindow) { if (d.siExp === 'claim') openClaim(); else if (d.siExp === 'return') startReturn(); return; }
     if (e.source === $('deckF').contentWindow) { if (d.siExp === 'shop') deckFrame(d); return; }
     // The cart / checkout frame: its screens, the one showing, and its last button (on to the emails).
     if (d.siExp === 'shop' && e.source === $('shopF').contentWindow) {
@@ -604,12 +660,13 @@
   $('navSeg').onclick = e => { const b = e.target.closest('[data-v]'); if (b) pickNav(b.dataset.v); };
 
   // ── Demo Room Decks ──
-  // SPEC.deck = { page: 'cart' | 'checkout', sq: { mode, img, logo, pos: { desktop, mobile } }, hint }; SPEC.device picks
+  // SPEC.deck = { page: 'cart' | 'checkout' | 'email', sq: { mode, img, logo, pos: { desktop, mobile } }, hint }; SPEC.device picks
   // the desktop or phone slide. sq is a copy of the Brand kit's image URLs, so the merchant's link needs no sign-in.
   let KIT = null, BAR = null, DK = { labels: [], page: 0, kinds: null, prot: true };
-  const DECKS = [['cart', 'desktop'], ['checkout', 'desktop'], ['cart', 'mobile'], ['checkout', 'mobile']];
-  const deckTitle = (page, dev) => (page === 'checkout' ? 'Checkout' : 'Cart') + ' Experience' + (dev === 'desktop' ? '' : ' (mobile)') + ' // Demo Room Deck';
-  const deckDev = () => (Q.get('dev') || hp('dev') || SPEC.device) === 'desktop' ? 'desktop' : 'mobile';
+  const DECKS = [['cart', 'desktop'], ['checkout', 'desktop'], ['cart', 'mobile'], ['checkout', 'mobile'], ['email', 'desktop']];
+  const deckTitle = (page, dev) => page === 'email' ? 'Branded Email Automation // Demo Room Deck' : (page === 'checkout' ? 'Checkout' : 'Cart') + ' Experience' + (dev === 'desktop' ? '' : ' (mobile)') + ' // Demo Room Deck';
+  const isMails = () => !!(SPEC.deck && SPEC.deck.page === 'email');
+  const deckDev = () => isMails() ? 'desktop' : (Q.get('dev') || hp('dev') || SPEC.device) === 'desktop' ? 'desktop' : 'mobile';
   const okUrl = u => /^(https?:|data:image\/)/i.test(String(u || '')) ? String(u) : '';
   const okPos = p => /^\d{1,3}(\.\d+)?% \d{1,3}(\.\d+)?%$/.test(String(p || '')) ? p : '50% 50%';
   const uniq = a => a.filter((v, i) => v && a.indexOf(v) === i);
@@ -679,6 +736,7 @@
     el.classList.toggle('nar', nar); el.classList.toggle('ph', dev === 'mobile' && !nar);
     // Taller than 16:9: the header takes the extra height, so a one-screen mockup still reaches the bottom edge.
     const top = Math.max(lh * .235, Math.min(lh * .36, lh - 709));
+    if (isMails()) return fitMails(lw, lh, z, nar);
     $('rdIn').style.cssText = `width:${lw}px;height:${lh}px;transform:scale(${z});--strip:${top}px;--title:${top * .587 - 29}px`;
     // The phone's screen is a real 430px-wide phone, enlarged to the slide's size.
     const k = dev === 'mobile' && !nar ? 642 / 430 : 1;
@@ -688,21 +746,91 @@
 
   async function renderDeck() {
     const { page } = SPEC.deck, dev = deckDev();
+    document.body.classList.toggle('mails', page === 'email'); closeClaim();
+    $('rdRest').textContent = page === 'email' ? 'Email Automation' : 'Experience';
     const src = D.co ? URLS.co(D.co) : '';
     DK = { labels: [], page: 0, kinds: src === DK.src ? DK.kinds : null, src, prot: true };
-    $('rdWhat').textContent = page === 'checkout' ? 'Checkout' : 'Cart';
+    $('rdWhat').textContent = page === 'email' ? 'Branded' : page === 'checkout' ? 'Checkout' : 'Cart';
     $('rdInfo').hidden = SPEC.deck.hint === false; $('rdPg').hidden = true; $('rdEnd').classList.remove('show');
-    if (VIEW) document.title = (D.store && D.store !== 'Demo Store' ? D.store + ' · ' : '') + (page === 'checkout' ? 'Checkout' : 'Cart') + ' Experience';
+    if (VIEW) document.title = (D.store && D.store !== 'Demo Store' ? D.store + ' · ' : '') + (page === 'email' ? 'Branded Email Automation' : (page === 'checkout' ? 'Checkout' : 'Cart') + ' Experience');
     fitDeck(); paintSquare();
+    if (page === 'email') { renderMails(); if (VIEW || !D.co) return; }   // (rep: the cart frame still loads behind, to know which of the cart / checkout links can be made)
     if (!D.co) { $('deckF').srcdoc = `<body style="font:15px/1.5 sans-serif;color:#6b7090;display:flex;align-items:center;justify-content:center;height:92vh;text-align:center">${VIEW ? 'This demo has nothing in it yet.' : 'Pick a merchant folder with a Checkout Experience save,<br>or make one in the Checkout Experience tool.'}</body>`; return; }
     $('deckF').removeAttribute('srcdoc');
     const lb = SPEC.pieces.lb && SPEC.pieces.lb.id ? '&lb=' + encodeURIComponent(SPEC.pieces.lb.id) : '';
     const f = await load('deckF', URLS.co(D.co).replace(/(#|$)/, '&only=' + (page === 'checkout' ? 'checkout' : 'cart') + '&slide=' + dev + lb + '$1'));
     try { if (D.lb) f.contentWindow._lbOverride = D.lb; } catch (e) {}
   }
+  // ── The email slide ──
+  // Drafts from this browser may be another merchant's: with a folder active they're only used when picked.
+  const loose = p => !!(p && p.draft && !p.pick && !VIEW && window.SIsb && SIsb.getActiveFolder());
+  let mailSrc = '', mailSeq = 0;
+  function fitMails(lw, lh, z, nar) {
+    const more = Math.max(0, lh - 900), mt = 262.5 + more * .3, mx = Math.max(0, (lw - 1600) / 2), mw = Math.min(430, lw - 32);
+    $('rdIn').style.cssText = `width:${lw}px;height:${lh}px;transform:scale(${z});--strip:${mt - 75}px;--wl:${mt - 75.5}px;--title:${95 + more * .14}px;--mt:${mt}px;--mx:${mx}px;` + (nar ? `--mw:${mw}px;--ms:${mw / 648}` : '');
+    // The live email: a phone's email, at the size the template draws it. On an actual phone, full size and full length.
+    const W = nar ? mw : 392.1, f = $('mailF');
+    let k = nar ? Math.min(1, mw / 390) : .7, h = (lh - mt + 28) / k, doc = null;
+    try { doc = f.contentDocument.getElementById('email'); } catch (e) {}
+    f.style.width = W / k + 'px';
+    if (nar) { if (doc) doc.style.zoom = ''; h = doc && doc.offsetHeight || 900; $('ml1').style.height = h * k + 'px'; }
+    else {
+      $('ml1').style.height = '';
+      // Small enough that its buttons show without scrolling (never wider than 638: past that it's the desktop email).
+      if (doc) for (const [w, zm] of [[560], [580], [600], [620], [638], [638, .97], [638, .94], [638, .91], [638, .88]]) {
+        k = W / w; h = (lh - mt + 28) / k; f.style.width = w + 'px'; doc.style.zoom = zm || '';
+        const bs = ['pvBtn', 'pvRetClaim', 'pvRetReturn'].map(id => doc.ownerDocument.getElementById(id)).filter(e => e && e.offsetParent), end = Math.max(0, ...bs.map(e => e.getBoundingClientRect().bottom + f.contentWindow.scrollY));
+        if (end + 22 <= h) break;
+      }
+    }
+    $('ml1In').style.transform = k === 1 ? '' : `scale(${k})`;
+    f.style.height = h + 'px';
+    // The claim: a whole phone screen, scaled down when the slide is shown small.
+    const el = $('deck'), c = $('rdCl').firstElementChild, ck = nar ? 1 : Math.min(1, el.clientHeight * .94 / 700);
+    c.style.cssText = nar ? 'width:100%;height:100%' : `height:${Math.min(860, el.clientHeight * .94 / ck)}px;transform:scale(${ck})`;
+  }
+  async function renderMails() {
+    if (!document.getElementById('osFont')) document.head.insertAdjacentHTML('beforeend', '<link id="osFont" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700&family=Open+Sans:wght@400;600;700&display=swap">');
+    const E = D.em, st = $('rdMails').style, hex = (v, d) => /^#[0-9a-f]{6}$/i.test(v || '') ? v : d;
+    st.setProperty('--mb', hex(E && E.btnColor, E ? '#6975F6' : '#3d3d4d')); st.setProperty('--mbt', hex(E && E.btnText, '#ffffff')); st.setProperty('--mln', hex(E && E.linkColor, E ? '#6975F6' : '#3d3d4d'));
+    const ret = !!(E && E.returns);
+    $('mlRet').hidden = !ret; $('mlHelp').style.top = (795 + (ret ? 101 : 0)) + 'px';
+    $('mlNone').hidden = !!E; $('mailF').hidden = !E;
+    // The merchant's logo in the other three: the email's own, else the square's.
+    const logo = okUrl(E && E.logo) || okUrl((SPEC.deck.sq || {}).logo), L = logo ? await readLogo(logo) : null;
+    if (!isMails()) return;
+    document.querySelectorAll('.ml-lg').forEach(el => { el.classList.toggle('dark', !!(L && !L.op && L.lum > .8)); el.innerHTML = logo ? `<img alt="${esc(SPEC.name || D.store || 'Logo')}" src="${esc(logo)}">` : esc(SPEC.name || (D.store === 'Demo Store' ? '' : D.store) || ''); });
+    if (!E) { $('mlNone').innerHTML = VIEW ? 'This email isn’t in the demo yet.' : 'Save this merchant’s email in the Email Automation tool, then pick it here.'; return; }
+    const src = URLS.email(E);
+    if (src !== mailSrc) { mailSrc = src; mailSeq++; }   // (only the #data changes: a new ?n= makes the frame reload)
+    await load('mailF', src.replace('?view=1', '?view=1&n=' + mailSeq));
+    phoneFrame('mailF'); fitDeck(); setTimeout(fitDeck, 600);
+    if (D.cl) { await load('mailClF', claimSrc()); phoneFrame('mailClF'); }
+  }
+  let clSrc = '', clSeq = 0;
+  function claimSrc() { const s = URLS.claim(D.cl || {}); if (s !== clSrc) { clSrc = s; clSeq++; } return s.replace('?view=1', '?view=1&n=' + clSeq); }
+  const phoneFrame = n => { try { $(n).contentWindow.postMessage({ siExp: 'device', mobile: true }, '*'); } catch (e) {} };
+  let _clFrom = null;
+  async function openClaim() {
+    _clFrom = document.activeElement;
+    $('rdCl').hidden = false; $('rdClX').focus();
+    await load('mailClF', claimSrc()); phoneFrame('mailClF');
+    // As in the full journey: from the email they're signed in already, at their order.
+    post('mailClF', { siExp: 'restart' }); post('mailClF', { siExp: 'claim', signedIn: true });
+  }
+  function closeClaim() { if ($('rdCl').hidden) return; $('rdCl').hidden = true; if (_clFrom && _clFrom.focus) _clFrom.focus(); }
+  function startReturn() {
+    const t = $('mlEnd'); t.textContent = 'On to ' + (D.store && D.store !== 'Demo Store' ? D.store + '’s' : 'the store’s') + ' returns page';
+    t.classList.add('show'); clearTimeout(deckFrame._t); deckFrame._t = setTimeout(() => t.classList.remove('show'), 2600);
+  }
+  $('mlClaim').onclick = openClaim; $('mlReturn').onclick = startReturn; $('rdClX').onclick = closeClaim;
+  $('rdCl').onclick = e => { if (e.target === $('rdCl')) closeClaim(); };
+  addEventListener('keydown', e => { if (e.key === 'Escape') closeClaim(); });
+
   function deckFrame(d) {
     if (d.kinds) { const was = JSON.stringify(DK.kinds); DK.kinds = d.kinds; if (!VIEW && was !== JSON.stringify(d.kinds)) renderDeckSide(); }
     if (d.prot != null) DK.prot = d.prot; else if (d.meta && d.meta.prot != null) DK.prot = d.meta.prot;
+    if (isMails()) return;
     if (d.done) {
       const t = $('rdEnd'), w = DK.prot ? 'with ShipInsure protection' : 'without protection';
       t.textContent = SPEC.deck.page === 'checkout' ? 'Order placed ' + w : 'On to checkout ' + w;
@@ -742,8 +870,8 @@
     $('rdHint').checked = SPEC.deck.hint !== false;
     const rows = folderRows.demo || [];
     $('rdLinks').innerHTML = DECKS.map(([p, v]) => {
-      const r = rows.find(x => x.title === deckTitle(p, v)), none = DK.kinds && !DK.kinds[p];
-      return `<div class="lk"><span>${p === 'cart' ? 'Cart' : 'Checkout'} · ${v === 'mobile' ? 'phone' : 'desktop'}<small>${r ? 'Saved in the folder' : none ? 'No ' + p + ' design in this save' : 'Not saved yet'}</small></span>` +
+      const r = rows.find(x => x.title === deckTitle(p, v)), mail = p === 'email', none = mail ? !D.em && isMails() : DK.kinds && !DK.kinds[p];
+      return `<div class="lk"><span>${mail ? 'Branded emails' : (p === 'cart' ? 'Cart' : 'Checkout') + ' · ' + (v === 'mobile' ? 'phone' : 'desktop')}<small>${r ? 'Saved in the folder' : none ? (mail ? 'Needs an Email Automation save' : 'No ' + p + ' design in this save') : 'Not saved yet'}</small></span>` +
         (r ? `<button type="button" data-copy="${esc(r.id)}">🔗 Copy</button><button type="button" data-open="${esc(r.id)}" aria-label="Open">↗</button>` : '') + '</div>';
     }).join('');
   }
@@ -759,7 +887,7 @@
     // A different demo: Save must not write it over the one that's open.
     if (BAR && BAR.fresh) BAR.fresh();
     if (page === 'full') { if (SPEC.deck) { _sqKeep = SPEC.deck; SPEC.deck = null; delete SPEC.device; } }
-    else { SPEC.deck = Object.assign({}, SPEC.deck || _sqKeep || {}, { page }); SPEC.device = dev; }
+    else { SPEC.deck = Object.assign({}, SPEC.deck || _sqKeep || {}, { page }); SPEC.device = dev; fillPieces(DECK_USES[page] || DECK_USES.cart); }
     setDevice(devPref()); setHeader(hdrPref()); setNav(navPref()); rebuild();
   };
   let _sqKeep = null;   // the square's settings, while the full journey is showing
@@ -767,28 +895,35 @@
   $('sqPick').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; const q = SPEC.deck.sq; if (b.dataset.k === 'img' && q.img !== b.dataset.u) q.pos = {}; q[b.dataset.k] = b.dataset.u; paintSquare(); renderDeckSide(); };
   $('rdHint').onchange = e => { SPEC.deck.hint = e.target.checked; $('rdInfo').hidden = !e.target.checked; };
 
-  // The four links, each its own save under Interactive Demos (same title = updated, so its link stays).
+  // What each slide is made of. A save opened from the folder holds only its own: moving to another slide picks the
+  // folder's newest of what that one needs.
+  const DECK_USES = { cart: ['co', 'lb'], checkout: ['co', 'lb'], email: ['em', 'cl'] };
+  function fillPieces(ks) { ks.forEach(k => { const K = KINDS.find(x => x.k === k), r = (folderRows[K.kind] || [])[0]; if (SPEC.pieces[k] === undefined && r && !tabHidden(K)) SPEC.pieces[k] = { id: r.id, title: r.title }; }); }
+
+  // The five links, each its own save under Interactive Demos (same title = updated, so its link stays).
   $('saveAll').onclick = async () => {
     const a = window.SIsb && SIsb.getActiveFolder(), btn = $('saveAll');
     if (!a) return toast('Pick a merchant folder first (bar above)');
-    if (!SPEC.pieces.co) return toast('Add a Checkout Experience save first');
-    if (!SPEC.pieces.co.id) return toast('Save the Checkout Experience to this folder first, then pick it here');
+    fillPieces(['co', 'lb', 'em', 'cl']);
+    const co = SPEC.pieces.co, em = SPEC.pieces.em, okEm = !!(em && em.id);
+    if (!co && !okEm) return toast('Add a Checkout Experience save first');
+    if (co && !co.id && !okEm) return toast('Save the Checkout Experience to this folder first, then pick it here');
     btn.disabled = true; btn.textContent = 'Saving…';
-    const base = linkSpec(), made = [], skip = [];
+    const made = [], skip = [];
     try {
       if (!(await SIsb.currentUser())) throw new Error('sign in first');
-      for (let i = 0; i < 40 && !DK.kinds; i++) await new Promise(r => setTimeout(r, 200));
+      for (let i = 0; i < 40 && co && co.id && D.co && !DK.kinds; i++) await new Promise(r => setTimeout(r, 200));
       const rows = await SIsb.listAssets(a.id, 'demo');
       for (const [page, dev] of DECKS.slice().reverse()) {   // the folder lists the newest first: cart, checkout, then phone
-        if (DK.kinds && !DK.kinds[page]) { if (!skip.includes(page)) skip.push(page); continue; }
-        const title = deckTitle(page, dev), had = rows.find(r => r.title === title);
+        if (page === 'email' ? !okEm : !co || !co.id || (DK.kinds && !DK.kinds[page])) { if (!skip.includes(page)) skip.push(page); continue; }
+        const title = deckTitle(page, dev), base = linkSpec(page), had = rows.find(r => r.title === title);
         await SIsb.saveAsset({ id: had ? had.id : undefined, merchant_ref: a.id, kind: 'demo', title, data: Object.assign({}, base, { device: dev, deck: Object.assign({}, base.deck, { page }) }) });
         made.push(title);
       }
-      toast(made.length ? made.length + ' Demo Room Deck links saved to ' + a.name + (skip.length ? ' (no ' + skip.join(' or ') + ' design in this save)' : '') : 'No cart or checkout design in this save');
+      toast(made.length ? made.length + ' Demo Room Deck links saved to ' + a.name + (skip.length ? ' (no ' + skip.join(' or ') + ' design saved)' : '') : 'No cart or checkout design in this save');
     } catch (e) { toast('Couldn’t save' + (made.length ? ' all of them' : '') + ': ' + (e.message || e)); }
     try { folderRows.demo = await SIsb.listAssets(a.id, 'demo'); } catch (e) {}
-    btn.disabled = false; btn.textContent = '📁 Save all 4 to the folder'; renderDeckSide();
+    btn.disabled = false; btn.textContent = '📁 Save all 5 to the folder'; renderDeckSide();
   };
 
   // ── Rep panel ──
@@ -797,18 +932,17 @@
     if (VIEW) return;
     renderDeckSide();
     $('nameIn').value = SPEC.name || '';
-    const inUse = K => !SPEC.deck || K.k === 'co' || K.k === 'lb', gone = KINDS.filter(K => inUse(K) && tabHidden(K));
+    const inUse = K => !SPEC.deck || (DECK_USES[SPEC.deck.page] || DECK_USES.cart).includes(K.k), gone = KINDS.filter(K => inUse(K) && tabHidden(K));
     $('pieces').innerHTML = KINDS.filter(K => inUse(K) && !tabHidden(K)).map(K => {
       const rows = folderRows[K.kind] || [], p = SPEC.pieces[K.k];
-      const cur = !p ? 'off' : p.id ? 'a:' + p.id : 'draft';
       let o = rows.map(r => `<option value="a:${esc(r.id)}">📁 ${esc(optLabel(r))}</option>`).join('');
       if (drafts[K.k]) o += `<option value="draft">💻 My latest (this browser)</option>`;
       if (p && p.id && !rows.some(r => r.id === p.id)) o += `<option value="a:${esc(p.id)}">📁 ${esc(p.title || 'Saved piece')}</option>`;
       o += `<option value="off">— Leave out —</option>`;
-      return `<div class="pc${p ? '' : ' off'}"><div class="pc-h"><span>${K.emoji}</span>${esc(K.name)}<small>${rows.length ? rows.length + ' in folder' : ''}</small></div>
+      return `<div class="pc${p && !(isMails() && loose(p)) ? '' : ' off'}"><div class="pc-h"><span>${K.emoji}</span>${esc(K.name)}<small>${rows.length ? rows.length + ' in folder' : ''}</small></div>
         <select data-k="${K.k}">${o}</select><a href="${esc(K.href)}" target="_blank" rel="noopener">Open ${esc(K.tool)} ↗</a></div>`;
     }).join('') + (gone.length ? `<div class="pc-gone">Left out: ${gone.map(K => esc(K.name)).join(', ')}. Its tab is hidden in your Rep Hub tabs (show it in ⚙ Customize tabs to add it).</div>` : '');
-    document.querySelectorAll('#pieces select').forEach(s => { const p = SPEC.pieces[s.dataset.k]; s.value = !p ? 'off' : p.id ? 'a:' + p.id : 'draft'; });
+    document.querySelectorAll('#pieces select').forEach(s => { const p = SPEC.pieces[s.dataset.k]; s.value = !p || (isMails() && loose(p)) ? 'off' : p.id ? 'a:' + p.id : 'draft'; });
     const a = window.SIsb && SIsb.getActiveFolder();
     $('srcHint').textContent = a ? (Object.keys(folderRows).length ? `Using ${a.name}’s folder: the newest save of each piece is picked.` : `Nothing saved in ${a.name}’s folder yet (or sign in to see it).`) : 'Pick a merchant folder (bar above) to use its saved designs. Without one, your latest drafts in this browser are used.';
   }
@@ -816,7 +950,7 @@
     const s = e.target.closest('select[data-k]'); if (!s) return;
     const k = s.dataset.k, v = s.value, K = KINDS.find(x => x.k === k);
     if (v === 'off') SPEC.pieces[k] = null;
-    else if (v === 'draft') SPEC.pieces[k] = { draft: true, data: drafts[k] };
+    else if (v === 'draft') SPEC.pieces[k] = { draft: true, pick: true, data: drafts[k] };
     else { const id = v.slice(2), r = (folderRows[K.kind] || []).find(x => x.id === id); SPEC.pieces[k] = { id, title: r ? r.title : '' }; }
     rebuild();
   });
@@ -844,10 +978,11 @@
     }
   }
 
-  function linkSpec() {
+  function linkSpec(pg) {
+    const page = SPEC.deck && (pg || SPEC.deck.page), use = page && (DECK_USES[page] || DECK_USES.cart);
     // Drafts ride in the link (a Checkout draft with uploaded mockups is long: a folder save keeps it short).
     const p = {};
-    Object.entries(SPEC.pieces).forEach(([k, v]) => { if (v && (!SPEC.deck || k === 'co' || k === 'lb')) p[k] = v.id ? { id: v.id, title: v.title || '' } : { data: v.data }; });
+    Object.entries(SPEC.pieces).forEach(([k, v]) => { if (v && (!use || use.includes(k)) && !(page === 'email' && loose(v))) p[k] = v.id ? { id: v.id, title: v.title || '' } : { data: v.data }; });
     const o = { v: 1, name: SPEC.name || '', pieces: p };
     if (SPEC.lay) o.lay = SPEC.lay;
     if (SPEC.deck) o.deck = JSON.parse(JSON.stringify(SPEC.deck));
