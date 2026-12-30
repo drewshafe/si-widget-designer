@@ -391,6 +391,12 @@
   body.view .op-dl { display:inline-flex; }
   body.view .op-hint { display:none; }
 
+  /* Cover screen (?cover=1): the page alone, sized to the window, over the merchant's calculator */
+  body.cover, body.cover .op-stage { background:#E9EBFA; }
+  body.cover .op-stage { height:100vh; padding:20px; justify-content:safe center; }
+  body.cover .op-dl, body.cover .op-warn { display:none !important; }
+  body.cover .op-page > div { box-sizing:border-box; padding-bottom:30px; }   /* where the rep's contact line would be */
+
   @media (max-width:900px) {
     body { overflow:auto; display:block; }
     .op-app { display:block; }
@@ -1918,6 +1924,9 @@
     const linkH = link ? { html: '<a href="' + esc(link) + '" style="color:inherit;text-decoration:underline" target="_blank" rel="noopener">Your ROI calculator</a>' } : null;
     // Fixed template wording that names a period follows the view too.
     _roiPh = mo ? [['Modeled annual impact', 'Modeled monthly impact']] : [['Monthly orders', 'Annual orders']];
+    // Covered claims count at the order value, today's claims at the merchant's own cost: say so, so the two don't
+    // read as a mismatch. Pages filled before this (no `cv`) keep the wording they were shared with.
+    if (hyb && R.cv && v.computed) _roiPh.push(['claims cost avoided', v.claimAtAov ? 'claims covered at order value' : 'claims covered at reship cost']);
     return {
       '[Monthly orders]': [mo ? 'Monthly orders' : 'Annual orders'],
       '[Average order value]': ['Average order value'],
@@ -1989,7 +1998,7 @@
     try { run = await calcRun(qs); } catch (e) { err = e; }
     const v = roiValues(qs, run);
     if (!okN(v.ordersP) || !v.ordersP) { roiMsg('That scenario has no order volume to model.', true); return; }
-    S.roi = { title: meta.title || '', link: meta.link || '', id: meta.id || '', q: String(qs).replace(/^\?/, ''), at: new Date().toISOString(), v, show: v.view };
+    S.roi = { title: meta.title || '', link: meta.link || '', id: meta.id || '', q: String(qs).replace(/^\?/, ''), at: new Date().toISOString(), v, show: v.view, cv: 1 };
     const mname = new URLSearchParams(qs).get('mname');
     if (mname && !S.merchant) S.merchant = mname;
     paintAll(); checkFit(); saveDraft();
@@ -2633,8 +2642,9 @@
 
   // ── Fit: scale the page to the stage width; warn when copy runs past one page ──
   function fit() {
-    const w = stage.clientWidth - (window.innerWidth <= 900 ? 32 : 56);
-    const s = Math.max(0.3, Math.min(1, w / PAGE.w));
+    const w = stage.clientWidth - (window.innerWidth <= 900 ? 32 : 56), cv = document.body.classList.contains('cover');
+    // The cover shows the whole page at once, larger on a big screen.
+    const s = cv ? Math.max(0.6, Math.min(1.5, (stage.clientWidth - 40) / PAGE.w, (window.innerHeight - 40) / PAGE.h)) : Math.max(0.3, Math.min(1, w / PAGE.w));
     fitEl.style.width = Math.floor(PAGE.w * s) + 'px';
     fitEl.style.height = Math.floor(PAGE.h * s) + 'px';
     page.style.transform = s === 1 ? '' : 'scale(' + s + ')';
@@ -3032,9 +3042,11 @@
 
   // ── Start: this folder's draft (or a fresh page), then fill blanks from the deal data ──
   const qp = new URLSearchParams(location.search);
+  const COVER = qp.get('cover') === '1' && window.parent !== window;   // inside a merchant's calculator (cover.js there)
+  if (COVER) document.body.classList.add('view', 'cover');
   function startFor(folder) {
-    S = hydrate(readDraft(folder && folder.id) || null);
-    S.folderId = folder ? folder.id : null;
+    S = hydrate(COVER ? null : readDraft(folder && folder.id) || null);
+    S.folderId = folder && !COVER ? folder.id : null;
     paintAll();
   }
   // Opened from a Brand Folder (?folder=<id>&fname=<name>): that folder is the active merchant, so
@@ -3060,7 +3072,8 @@
   if (wantView) document.body.classList.add('view');
   const wantCall = qp.get('fathom');
   if (wantCall) $('f-fathom').value = wantCall;
-  dealData().then(d => {
+  if (COVER) coverStart();
+  else dealData().then(d => {
     if ((!user || wantView) && wantAsset) { document.body.classList.add('view'); render(); fit(); }
     if (!wantAsset || (user && !wantView)) applyDeal(d, false);
     else paintSide();
@@ -3075,6 +3088,40 @@
     dealData().then(d => applyDeal(d, false));
     if (S.template === 'group') groupLoad();
   });
+  // ── Cover screen: si-roi-calculator/cover.js opens this page over a merchant's calculator link (?cover=1 there) ──
+  // It sends that calc's settings and the merchant's name, logo and color; the numbers are run fresh by the calculator.
+  // Nothing is saved, and no rep draft or sign-in is read. Lines nobody filled in (recipient, rep contact) are left off.
+  function coverStart() {
+    const say = k => window.parent.postMessage({ siCover: k }, location.origin);
+    let got = false;
+    window.addEventListener('message', async e => {
+      if (e.source !== window.parent || e.origin !== location.origin || (e.data || {}).siCover !== 'data' || got) return;
+      got = true;
+      try {
+        const d = e.data.data || {}, up = Date.parse(d.updated);
+        if (d.merchant) S.merchant = String(d.merchant);
+        if (up) S.meetingDate = longDate(new Date(up));
+        if (okHex(d.accent)) { S.brandAccent = d.accent.trim().toUpperCase(); S.accent = S.brandAccent; }
+        if (/^(https:|data:image\/)/i.test(d.logo || '')) { S.logo = d.logo; S.logoLight = !!(await isLightLogo(d.logo).catch(() => false)); }
+        Object.assign(dcSt(dcId()).props, { showTag: false, showContact: false, ctaLink: '#calculator' }, S.logo ? {} : { showMerchantLogo: false });
+        await useRoi(String(d.q || ''), {});
+        const v = S.roi && S.roi.v;
+        if (!v || !v.computed || !(v.netP > 0)) return say('skip');
+        for (let i = 0; i < 100 && !(DC[dcId()] && DC[dcId()].Comp); i++) { if (DC[dcId()] && DC[dcId()].error) return say('skip'); await new Promise(r => setTimeout(r, 100)); }
+        if (!DC[dcId()] || !DC[dcId()].Comp) return say('skip');
+        render(); fit();
+        const wait = [...page.querySelectorAll('img')].map(im => im.decode().catch(() => {}));
+        await Promise.race([Promise.all(wait.concat(document.fonts.ready)), new Promise(r => setTimeout(r, 2500))]);
+        render(); fit();
+        say('shown');
+      } catch (x) { say('skip'); }
+    });
+    const open = e => { e.preventDefault(); say('open'); };
+    page.addEventListener('click', e => { if (e.target.closest('a[href]')) open(e); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') open(e); });
+    window.addEventListener('resize', fit);
+    say('ready');
+  }
   $('grpRef').addEventListener('click', () => groupLoad());
   if (S.template === 'group' && !wantAsset) groupLoad();
 })();
