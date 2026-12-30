@@ -1811,7 +1811,8 @@ html.wait::after { content:''; position:fixed; left:50%; top:50%; z-index:99999;
                         <div class="mk-ec-sec">Mockup font</div>
                         <input type="text" id="mk-font" placeholder="e.g. Poppins" onchange="mkSetFont(this.value)" title="Edited text is drawn in this font, fitted to the mockup's own letters. Type a different Google font to override.">
                         <div id="mkSelPanel"></div>
-                        <div class="mk2-row"><button type="button" onclick="mkSetTool('info')" title="Click the ⓘ on the page: it opens the info lightbox and moves with its text when the copy changes">ⓘ Set info icon</button><button type="button" onclick="mkSetTool('tog')" title="Cart image with its own ShipInsure switch or checkbox: click it on the page (or drag a box around it) to make it clickable in the demo">◐ Set toggle</button><button type="button" onclick="mkRevertAll()" title="Undo every text change, box and added text">↺ Revert all</button></div>
+                        <div class="mk2-row"><button type="button" onclick="mkSetTool('info')" title="Click the ⓘ on the page: it opens the info lightbox and moves with its text when the copy changes">ⓘ Set info icon</button><button type="button" onclick="mkSetTool('tog')" title="Cart image with its own ShipInsure switch or checkbox: click it on the page (or drag a box around it) to make it clickable in the demo">◐ Set toggle</button><button type="button" onclick="mkRevertAll()" title="Undo every text change, box and added text, and reset the Checkout Editor layout">↺ Revert all</button></div>
+                        <div class="mk2-row"><button type="button" onclick="mkRevertScan()" title="Put the mockup back to how it was right after its last scan, without scanning again. The Checkout Editor, Mobile crop, ⓘ and toggle spots stay.">⟲ Revert to last scan</button></div>
                     </div>
                     <details class="mk-more" id="mkMore"><summary>More tools <span>· ShipInsure widget text, Checkout Editor, boxes, images, move, add text, tag sections</span></summary>
                         <div id="mkParts"></div>
@@ -4471,20 +4472,36 @@ For uncertain values make your best visual estimate. Always use valid hex colors
             _mk.parts[key].on = !!on;
             const found = _mk.pages.some(pg => _mkPartTexts(pg, key).length);
             if (on && !found) {
+                if (_mkPartBack(key)) { mkRender(); return; }
                 if (key === 'disc' && _mkAddDisclaimer()) { mkRender(); return; }
                 if (key === 'body' && _mkAddBody()) { mkRender(); return; }
                 _mk.parts[key].on = true;
                 _mkStatus(`No ${MK_PARTS[key].toLowerCase()} found in this mockup. Click it in the preview and set “Widget part” to ${MK_PARTS[key]}.`, 'error');
             }
-            if (!on && (key === 'disc' || key === 'body')) _mk.pages.forEach(pg => { pg.texts = pg.texts.filter(t => !(t.add && t.part === key && (key === 'disc' || t.lift != null))); });
+            if (!on && (key === 'disc' || key === 'body')) _mk.pages.forEach(pg => {
+                const out = pg.texts.filter(t => t.add && t.part === key && (key === 'disc' || t.lift != null)); if (!out.length) return;
+                pg.texts = pg.texts.filter(t => !out.includes(t));
+                pg.offT = Object.assign({}, pg.offT, { [key]: out });   // kept as the rep left it, for when it's switched back on
+            });
             mkRender();
+        }
+        // An added line switched back on: the one that was switched off, where the rep had it, in its own style.
+        function _mkPartBack(key) {
+            let back = false;
+            _mk.pages.forEach(pg => {
+                const L = (pg.offT || {})[key]; if (!L) return;
+                delete pg.offT[key];
+                if (_mkPartTexts(pg, key).length) return;
+                pg.texts.push(...L); back = true;
+            });
+            return back;
         }
         function mkPartText(key, val) {
             _mkEnsureParts();
             const orig = _mkPartOrig(key);
             _mk.parts[key].tpl = val === orig ? null : val;
-            if (key === 'disc' && val && !_mk.pages.some(pg => _mkPartTexts(pg, 'disc').length)) { _mk.parts.disc.on = true; _mkAddDisclaimer(); }
-            if (key === 'body' && val && !_mk.pages.some(pg => _mkPartTexts(pg, 'body').length)) { _mk.parts.body.on = true; _mkAddBody(); }
+            if (key === 'disc' && val && !_mk.pages.some(pg => _mkPartTexts(pg, 'disc').length)) { _mk.parts.disc.on = true; _mkPartBack('disc') || _mkAddDisclaimer(); }
+            if (key === 'body' && val && !_mk.pages.some(pg => _mkPartTexts(pg, 'body').length)) { _mk.parts.body.on = true; _mkPartBack('body') || _mkAddBody(); }
             _mk.pages.forEach(pg => pg.texts.forEach(t => { if (t.add && t.part === key && t.lift != null) t.w = _mkR(_mkMeasure(t, _mk.parts[key].tpl || t.t)); }));
             _mk.pages.forEach(pg => pg.texts.forEach(t => { if (t.add && t.part === key) t.t = _mk.parts[key].tpl || t.t; }));
             mkRender();
@@ -4652,7 +4669,7 @@ Return ONLY JSON — no markdown, no code fences:
                 _mkAutoRoles(pg);
                 _mkFeeConsensus(_mk.pages);
                 if (!_mk.parts) _mk.parts = _mkPartsFresh();
-                pg.texts.forEach(t => { delete t.part; });
+                pg.texts.forEach(t => { delete t.part; }); delete pg.offT;
                 _mkAutoParts(pg);
                 _mkFindIcons(pg, cv);
                 _mkApplyScanIcons(pg, cv, Array.isArray(parsed.icons) ? parsed.icons : [], k);
@@ -4913,7 +4930,7 @@ Return ONLY JSON — no markdown, no code fences:
         const _mkIsSel = (k, pi, id) => !!_mkSel && _mkSel.k === k && _mkSel.p === pi && _mkSel.id === id;
         function _mkTextStyle(t, pg) {
             // In a reflowed checkout page the text moves with its column (or was cut away with a block).
-            const dy = t.lift != null ? _coDy(pg, t.x + 1, +t.lift) : _coDy(pg, t.x + t.w / 2, t.y + t.h / 2);
+            const dy = t.lift != null ? _coDy(pg, t.x + 1, +t.lift + 1) : _coDy(pg, t.x + t.w / 2, t.y + t.h / 2);
             if (dy === null) return 'display:none;';
             if (dy) t = Object.assign({}, t, { y: t.y + dy, b: t.b + dy });
             const P = MK_PAD, ff = _mkFam(t);
@@ -5054,7 +5071,8 @@ Return ONLY JSON — no markdown, no code fences:
             const bs = _dfButtons(pg, cv).filter(o => o.prot !== '0').sort((a, b) => b.b.w * b.b.h - a.b.w * a.b.h);
             const btn = bs[0];
             let col = null;
-            try { const cut = _dfMobCut(pg, cv, false, pg.h, pg.texts), dr = cut && cut.strips.find(x => x.k === 'drawer'); if (dr) col = { x0: _mkR(dr.x), x1: _mkR(dr.x + dr.w) }; } catch (e) {}
+            // (Not the rep's Mobile crop: this is the column that moves on the desktop page.)
+            try { const cut = _dfMobCut(Object.assign({}, pg, { mob: null }), cv, false, pg.h, pg.texts), dr = cut && cut.strips.find(x => x.k === 'drawer'); if (dr) col = { x0: _mkR(dr.x), x1: _mkR(dr.x + dr.w) }; } catch (e) {}
             const bgAt = (x, y) => { try { return cv ? _mkSample(cv, x, y, 2, 2).bg : '#ffffff'; } catch (e) { return '#ffffff'; } };
             const id = _mkId('w');
             if (btn) {
@@ -5293,6 +5311,7 @@ Return ONLY JSON — no markdown, no code fences:
         function mkSetT(prop, val) {
             const c = _mkCur(); if (!c || _mkSel.k !== 't') return;
             const t = c.o;
+            if ((prop === 'role' || prop === 'part') && !t.add && !t.tg0) t.tg0 = { role: t.role, part: t.part };   // as scanned, for Revert to last scan
             if (prop === 'role') { t.role = val; t.man = false; mkRender(); return; }
             if (prop === 'part') {
                 // Retagging: the part's lines change, so its panel text starts again from the mockup.
@@ -5474,10 +5493,10 @@ Return ONLY JSON — no markdown, no code fences:
             if (jobs.length) await Promise.race([Promise.all(jobs), new Promise(r => setTimeout(r, 6000))]);
         }
         // A merchant view is drawn once, so a page the Checkout Editor changed needs its picture first: the new pieces
-        // take their colors from it. A slow one: drawn after 6 seconds, then again when it's in (late).
+        // take their colors from it. So does one with added body text: its cart drawer is found from the picture. A slow one: drawn after 6 seconds, then again when it's in (late).
         async function _mvPrep(examples) {
             const pics = [];
-            (examples || []).forEach(ex => { const mk = ex && ex.design && ex.design.mk; if (mk && mk.co) (mk.pages || []).forEach(pg => pics.push(_mkPageCanvas(pg).catch(() => {}))); });
+            (examples || []).forEach(ex => { const mk = ex && ex.design && ex.design.mk; if (mk) (mk.pages || []).filter(pg => mk.co || (pg.texts || []).some(t => t.add && t.lift != null)).forEach(pg => pics.push(_mkPageCanvas(pg).catch(() => {}))); });
             const all = Promise.all([_mkPrepIcons(examples).catch(() => {}), ...pics]); let done = false;
             await Promise.race([all.then(() => { done = true; }), new Promise(res => setTimeout(res, 6000))]);
             return done ? null : all;
@@ -6021,10 +6040,29 @@ Return ONLY JSON — no markdown, no code fences:
             if (!confirm(`Remove “${(_mk.pages[pi] || {}).name || 'this page'}” from the mockup?`)) return;
             _mk.pages.splice(pi, 1); _mkSel = null; mkRender();
         }
+        // Back to how the mockup was right after its last scan, with no new scan. Scanned text never moves and
+        // keeps its original (o, os, g0, tg0), so this works on older saves too. The Checkout Editor stays.
+        function mkRevertScan() {
+            if (!_mk.pages.length || !confirm('Put this mockup back to how it was right after its last scan?\n\nUndone: text and button edits, added text, boxes, images and ShipInsure widgets placed on it.\nKept: Checkout Editor, Mobile crop, pricing, and the info icon and toggle spots.')) return;
+            _mk.pages.forEach(pg => {
+                pg.boxes = []; pg.wid = []; delete pg.offT;
+                pg.texts = pg.texts.filter(t => !t.add);
+                pg.texts.forEach(t => {
+                    ['g0', 'os', 'tg0'].forEach(k => { if (t[k]) Object.assign(t, t[k]); delete t[k]; });
+                    delete t.pm; delete t.html; if (t.ic) { delete t.ic.dx; delete t.ic.dy; }
+                    t.t = t.o; t.man = false; t.sty = false;
+                });
+                if (pg.btns) { pg.btns = []; delete pg.btnV; }   // found again from the picture when it's drawn
+            });
+            _mk.parts = _mkPartsFresh();
+            _mkSel = null; _mkWSel = null; _mkWEdit = null; _mkWPanels();
+            mkRender(); document.dispatchEvent(new Event('change'));
+            _mkStatus('Back to the last scan.', 'ok');
+        }
         function mkRevertAll() {
             if ((!_mk.pages.length && !_mk.co) || !confirm('Undo every text change, box and added text on this mockup, and reset the Checkout Editor layout?')) return;
             _mk.pages.forEach(pg => {
-                pg.boxes = [];
+                pg.boxes = []; delete pg.offT;
                 pg.coA = null;
                 pg.texts = pg.texts.filter(t => !t.add);
                 pg.texts.forEach(t => { if (t.g0) Object.assign(t, t.g0); delete t.g0; delete t.pm; if (t.os) { Object.assign(t, t.os); delete t.os; } t.t = t.o; t.man = false; t.sty = false; });
@@ -7436,7 +7474,8 @@ Return ONLY JSON — no markdown, no code fences:
             let cols = [Object.assign({ x0: 0, x1: pg.w, main: 1 }, span(0, pg.w))];
             if (!_dfPhone(pg)) {
                 try {
-                    const cut = _dfMobCut(pg, cv, false, pg.h, pg.texts), dr = cut && cut.strips.find(x => x.k === 'drawer');
+                    // The rep's Mobile crop is for the phone view only: here the drawer is found from the page itself.
+                    const cut = _dfMobCut(Object.assign({}, pg, { mob: null }), cv, false, pg.h, pg.texts), dr = cut && cut.strips.find(x => x.k === 'drawer');
                     // A drawer slides in from a side: one that doesn't reach either edge is a misread, so one column.
                     if (dr && (dr.x <= 8 || dr.x + dr.w >= pg.w - 8)) {
                         const a = dr.x <= 8 ? 0 : Math.round(dr.x), b = dr.x + dr.w >= pg.w - 8 ? pg.w : Math.round(dr.x + dr.w);
