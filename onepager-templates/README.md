@@ -41,7 +41,8 @@ What the sync picks up:
 
 Two images have a special role:
 
-- `merchant-logo-placeholder` shows the Brand Folder's logo when the folder has one.
+- `merchant-logo-placeholder` shows the Brand Folder's logo when the folder has one. Header → "Merchant logo from the
+  brand kit" switches it to the secondary logo; a light one gets a dark plate or chip so it shows on white.
 - `merchant-banner-placeholder` shows the merchant banner uploaded in the recap.
 
 Reps can click any image to replace it.

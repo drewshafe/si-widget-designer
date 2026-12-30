@@ -517,6 +517,7 @@
         <div class="fld"><label for="rSiLogoH">Logo size <b data-v="siLogoH"></b></label><input id="rSiLogoH" type="range" min="16" max="96" step="2" data-r="siLogoH"></div>
         <label class="chk"><input type="checkbox" data-r="showMerchantLogo"> Merchant logo</label>
         <div class="fld" data-if="showMerchantLogo"><label for="rMLogoH">Merchant logo size <b data-v="merchantLogoH"></b></label><input id="rMLogoH" type="range" min="16" max="96" step="2" data-r="merchantLogoH"></div>
+        <div class="fld" data-if="showMerchantLogo"><label for="rMLogoKind">Merchant logo from the brand kit</label><select id="rMLogoKind" data-mlogo></select></div>
         <div class="row" data-if="showMerchantLogo">
           <div class="fld"><label for="rPlate">White plate</label><select id="rPlate" data-r="plate"><option>Auto</option><option>On</option><option>Off</option></select></div>
           <div class="fld"><span class="fl">&nbsp;</span><button type="button" class="btn" data-up="logo">⬆ Replace logo</button></div>
@@ -600,6 +601,7 @@
 
     <div class="grp" id="logoGrp" data-only="guide gift" hidden>
       <label class="chk"><input type="checkbox" id="showLogo"> Merchant logo in the header</label>
+      <div class="fld"><label for="gMLogoKind">Merchant logo from the brand kit</label><select id="gMLogoKind" data-mlogo></select></div>
     </div>
 
     <div class="grp">
@@ -1054,8 +1056,11 @@
         if (!d.logo && m && m.logo_path) d.logo = m.logo_path;
         if (m && m.logo_path) d.kitLogo = m.logo_path;
       } catch (e) {}
-      // Brand kit's Custom SI lock (merchants.brand.lock), for templates with a checkout tile image.
-      try {
+      // Brand kit: main / secondary logo for the Merchant logo picker, and the Custom SI lock (checkout tile image).
+      let kit = null;
+      try { kit = window.SIBrand && SIBrand.get ? await SIBrand.get(f.id) : null; } catch (e) {}
+      if (kit) { d.kitMain = kit.main || ''; d.kitSecondary = kit.secondary || ''; d.kitLock = kit.lock || ''; }
+      else try {
         const r = await (await SIsb.client()).from('merchants').select('brand').eq('id', f.id).single();
         const lock = r && !r.error && r.data && r.data.brand && r.data.brand.lock;
         if (typeof lock === 'string' && lock) d.kitLock = lock;
@@ -1081,7 +1086,9 @@
     if (d.logo && (force || !S.logo)) S.logo = d.logo;
     if (d.folderId) S.folderId = d.folderId;
     // The folder's saved images, always current (not a draft edit): the main logo and the Custom SI lock.
-    if (d.folderId || force) S.kit = { logo: d.kitLogo || '', lock: d.kitLock || '' };
+    if (d.folderId || force) S.kit = { logo: d.kitLogo || '', lock: d.kitLock || '', main: d.kitMain || d.kitLogo || '', secondary: d.kitSecondary || '' };
+    // A refill keeps the rep's choice of the secondary logo (at its current image).
+    if (force && S.logoKind === 'secondary') { if (S.kit.secondary) S.logo = S.kit.secondary; else { S.logoKind = ''; S.logoLight = false; } }
     S.brandAccent = d.brandAccent || (force ? '' : S.brandAccent);
     if (S.brandAccent && (force || !S.accentSet)) S.accent = S.brandAccent;
     if (d.bands && d.bands.length) {
@@ -1110,7 +1117,7 @@
         : E(g, 'c' + i + 'b', 'div', 'pg-cb')) + '</div>';
     const step = (n, body, g10) => '<li><div class="pg-n">' + n + '</div><div class="pg-sb' + (g10 ? ' g10' : '') + '">' + body + '</div></li>';
     const rule = i => '<div class="pg-rule">' + E('shared', 'r' + i + 't', 'div', 'pg-rt') + E('shared', 'r' + i + 'b', 'div', 'pg-rb') + '</div>';
-    const logo = S.logo && S.showLogo ? '<div class="pg-logo"><img alt="" src="' + esc(S.logo) + '"></div>' : '';
+    const logo = S.logo && S.showLogo ? '<div class="pg-logo"' + (S.logoLight ? ' style="background:' + PLATE_DARK + '"' : '') + '><img alt="" src="' + esc(S.logo) + '"></div>' : '';
     page.className = 'op-page t-guide';
     page.innerHTML =
       '<header class="dk">' +
@@ -1141,7 +1148,7 @@
     const card = i => '<div class="pg-card">' + E(g, 'c' + i + 't', 'div', 'pg-ct') + E(g, 'c' + i + 'b', 'div', 'pg-cb') + '</div>';
     const step = n => '<li><div class="pg-n">' + n + '</div><div class="pg-sb">' + E(g, 's' + n, 'div', 'pg-st') + '</div></li>';
     const row = i => '<div class="pg-rule">' + E(g, 'k' + i + 't', 'div', 'pg-rt') + E(g, 'k' + i + 'b', 'div', 'pg-rb') + '</div>';
-    const logo = S.logo && S.showLogo ? '<div class="pg-logo"><img alt="" src="' + esc(S.logo) + '"></div>' : '';
+    const logo = S.logo && S.showLogo ? '<div class="pg-logo"' + (S.logoLight ? ' style="background:' + PLATE_DARK + '"' : '') + '><img alt="" src="' + esc(S.logo) + '"></div>' : '';
     page.className = 'op-page t-guide t-gift';
     page.innerHTML =
       '<header class="dk">' +
@@ -1394,13 +1401,14 @@
 
   function renderRecap() {
     const R = S.r, t = THEMES[R.headerStyle] || THEMES.Dark, L = LENSES[R.audience], lg = lensG(), sup = R.audience === 'Support team';
-    const plate = R.plate === 'On' || (R.plate === 'Auto' && t.plate);
+    // Auto: a white plate on dark headers. A light secondary logo is the reverse: a dark plate, on light headers only.
+    const plate = R.plate === 'On' || (R.plate === 'Auto' && (S.logoLight ? !t.plate : t.plate));
     const siSrc = pick(LOGOS, LEGACY_LOGOS, R.siLogo) || t.logo, hero = pick(HEROES, LEGACY_HEROES, R.hero), bk = BANNERS[R.banner];
     // Behind the header: an uploaded merchant banner or a ShipInsure banner (a missing merchant banner keeps its placeholder below).
     const bgSrc = R.bannerAt === 'Behind header' && bk ? (bk === 'merchant' ? R.merchantBanner : bk) : '';
     const mLogo = R.showMerchantLogo
       ? '<div class="rc-div" style="height:' + (Math.max(R.siLogoH, R.merchantLogoH) + 8) + 'px"' + (S.logo ? '' : ' data-ph-only') + '></div>' +
-        (S.logo ? '<div class="rc-plate" style="padding:' + (plate ? '8px 12px' : '0') + ';background:' + (plate ? '#FFFFFF' : 'transparent') + '"><img alt="" src="' + esc(S.logo) + '" style="height:' + R.merchantLogoH + 'px"></div>'
+        (S.logo ? '<div class="rc-plate" style="padding:' + (plate ? '8px 12px' : '0') + ';background:' + (plate ? (S.logoLight ? PLATE_DARK : '#FFFFFF') : 'transparent') + '"><img alt="" src="' + esc(S.logo) + '" style="height:' + R.merchantLogoH + 'px"></div>'
                 : '<div class="ph-box" data-up="logo" title="Upload the merchant logo" style="height:' + R.merchantLogoH + 'px;padding:0 14px">Merchant logo</div>')
       : '';
     const banner = !bk || bgSrc ? ''
@@ -1477,7 +1485,7 @@
       const Comp = new Function('DCLogic', sc.textContent + '\n;return Component;')(class { constructor(p) { this.props = p; } });
       // Page size: the template's own page box (its first element's width/height), which is what the canvas exports.
       const pg = x.firstElementChild, pw = pg && parseFloat(pg.style.width), ph = pg && parseFloat(pg.style.height);
-      DC[id] = { props, Comp, root: x, title: doc.title, size: pw > 300 && ph > 300 && /px/.test(pg.style.width + pg.style.height) ? [pw, ph] : null };
+      DC[id] = { props, Comp, root: x, mlogo: t.indexOf(MLOGO) >= 0 && !('ordersA' in props), title: doc.title, size: pw > 300 && ph > 300 && /px/.test(pg.style.width + pg.style.height) ? [pw, ph] : null };
       if (isDc() && dcId() === id) { if (!S.accentSet && !S.brandAccent) S.accent = defAcc(); paintAll(); }
     }).catch(e => { DC[id] = { error: String(e.message || e), props: {} }; if (isDc() && dcId() === id) paintAll(); });
   }
@@ -1592,8 +1600,9 @@
       const mbL = isMb(id) && src.indexOf(MLOGO) >= 0 ? ((/Brand ([AB]) logo/.exec(im.getAttribute('alt') || '') || [])[1] || '') : '';
       if (st.img[k]) im.src = st.img[k];
       else if (mbL && mbLogo(mbL, p)) im.src = mbLogo(mbL, p);
-      else if (src.indexOf(MLOGO) >= 0 && S.logo) im.src = S.logo;
+      else if (src.indexOf(MLOGO) >= 0 && S.logo) { im.src = S.logo; if (S.logoLight) darkPlate(im); }
       else if (src.indexOf(MBANNER) >= 0 && S.r.merchantBanner) im.src = S.r.merchantBanner;
+      if (src.indexOf(MLOGO) >= 0 && !st.img[k] && !mbL) im.setAttribute('data-ml', '');
       im.setAttribute('data-up', src.indexOf(MLOGO) >= 0 && !st.img[k] && !mbL ? 'logo' : 'dcimg');
       im.title = document.body.classList.contains('view') ? '' : 'Click to replace this image';
     });
@@ -1601,6 +1610,23 @@
     fitNums();
     if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(() => { if (isDc()) fitNums(); });
   }
+  // A light (secondary) logo wouldn't show on a white plate or header. A plate that holds only this logo goes
+  // dark; anywhere else light (a plate shared with the ShipInsure logo, a white header) just this logo gets a
+  // dark chip (padding with an equal negative margin, so nothing moves). On a dark background it's left alone.
+  function darkPlate(im) {
+    for (let e = im.parentElement; e; e = e.parentElement) {
+      const m = /rgba?\((\d+), (\d+), (\d+)(?:, ([\d.]+))?/.exec(getComputedStyle(e).backgroundColor);
+      if (m && (m[4] == null || +m[4] > .3)) {
+        if (+m[1] + +m[2] + +m[3] < 380) return;
+        const r = e.getBoundingClientRect(), r0 = page.getBoundingClientRect(), k = (r0.width / page.offsetWidth) || 1;
+        if (e !== page && e.querySelectorAll('img').length === 1 && !e.textContent.trim() && r.height / k < 110 && r.width / k < 400) { e.style.background = PLATE_DARK; return; }
+        break;
+      }
+      if (e === page) break;
+    }
+    Object.assign(im.style, { background: PLATE_DARK, boxSizing: 'content-box', padding: '6px', margin: '-6px', borderRadius: '6px' });
+  }
+  const PLATE_DARK = '#15123B';
   // Big numbers (stat cards: only text that is a number, like 480,000, $824K or 1.25%) shrink to fit their box when a value is wider than the design's placeholder, e.g. 480,000
   // annual orders in a card drawn for 0,000. Numbers side by side in one row shrink together, so the row stays even.
   function fitNums(only) {
@@ -1669,8 +1695,19 @@
       };
       box.innerHTML = order.map((s, i) => '<details class="dz"' + (i < 2 ? ' open' : '') + '><summary>' + esc(s) + '</summary><div class="dzb">' + secs[s].map(ctl).join('') + '</div></details>').join('') +
         '<div class="tip">Tweaks from the design canvas. Click any text on the page to edit it, and any image to replace it.</div>';
+      // The logo picker sits in Header, after its Merchant logo switch (a Header section is added when the design has none).
+      if (d.mlogo) {
+        const sw = box.querySelector('[data-dcprop="showMerchantLogo"]'), hd = [...box.querySelectorAll('details')].find(x => x.firstElementChild.textContent === 'Header');
+        if (sw) sw.closest('label').insertAdjacentHTML('afterend', MLOGO_CTL);
+        else if (hd) hd.lastElementChild.insertAdjacentHTML('afterbegin', MLOGO_CTL);
+        else box.insertAdjacentHTML('afterbegin', '<details class="dz" data-mlogo-sec open><summary>Header</summary><div class="dzb">' + MLOGO_CTL + '</div></details>');
+      }
       box._k = id;
     }
+    // Shown while the page has the merchant logo on it (not when it's switched off, or the slot holds a partner's logo).
+    const mb = box.querySelector('[data-mlogo-box]');
+    if (mb) { mb.hidden = !page.querySelector('img[data-ml]'); const own = mb.closest('[data-mlogo-sec]'); if (own) own.hidden = mb.hidden; }
+    paintMLogo();
     box.querySelectorAll('[data-dcprop]').forEach(el => {
       const k = el.dataset.dcprop, v = p[k], P = d.props[k];
       if (el.type === 'checkbox') el.checked = !!v;
@@ -1680,6 +1717,43 @@
     box.querySelectorAll('[data-dcv]').forEach(el => { const k = el.dataset.dcv; el.textContent = p[k] + (d.props[k].unit || ''); });
     box.querySelectorAll('[data-dcsw]').forEach(w => { const v = String(p[w.dataset.dcsw] || '').toUpperCase(); w.querySelectorAll('[data-dcc]').forEach(b => b.classList.toggle('on', b.dataset.dcc.toUpperCase() === v)); });
   }
+  // ── Merchant logo picker ── main or secondary logo of the folder's brand kit, in every header panel. The page
+  // still shows S.logo; S.logoKind remembers a secondary pick, S.logoLight that it needs a dark plate.
+  const MLOGO_CTL = '<div class="fld" data-mlogo-box><label for="dcMLogoKind">Merchant logo from the brand kit</label><select id="dcMLogoKind" data-mlogo></select></div>';
+  function paintMLogo() {
+    const K = S.kit || {}, main = K.main || K.logo || '';
+    const cur = S.logoKind === 'secondary' ? 'secondary' : S.logo && S.logo === main ? 'main' : S.logo ? 'custom' : '';
+    const none = user ? ' (none saved)' : ' (sign in to load)';
+    const opts = [['main', 'Main logo' + (main ? '' : none), !main], ['secondary', 'Secondary logo' + (K.secondary || cur === 'secondary' ? '' : none), !K.secondary && cur !== 'secondary']];
+    if (cur === 'custom') opts.push(['custom', 'Uploaded logo', false]);
+    if (!cur) opts.unshift(['', 'Choose…', false]);
+    const html = opts.map(o => '<option value="' + o[0] + '"' + (o[2] ? ' disabled' : '') + '>' + o[1] + '</option>').join('');
+    document.querySelectorAll('[data-mlogo]').forEach(el => { if (el._k !== html) { el._k = html; el.innerHTML = html; } el.value = cur; });
+  }
+  // Mostly white / very light artwork (transparent pixels ignored); false when the image can't be read.
+  function isLightLogo(url) {
+    return new Promise(res => {
+      const im = new Image(); im.crossOrigin = 'anonymous'; im.onerror = () => res(false);
+      im.onload = () => { try {
+        const w = 80, h = Math.max(1, Math.round(80 * im.naturalHeight / (im.naturalWidth || 80))), c = document.createElement('canvas'); c.width = w; c.height = h;
+        const x = c.getContext('2d'); x.drawImage(im, 0, 0, w, h);
+        const a = x.getImageData(0, 0, w, h).data; let n = 0, lt = 0, clear = 0;
+        for (let i = 0; i < a.length; i += 4) { if (a[i + 3] < 128) { clear++; continue; } n++; if (.299 * a[i] + .587 * a[i + 1] + .114 * a[i + 2] > 215) lt++; }
+        res(n > 0 && clear > 0 && lt / n > .6);
+      } catch (e) { res(false); } };
+      im.src = url;
+    });
+  }
+  async function pickMLogo(v) {
+    const K = S.kit || {}, url = v === 'secondary' ? K.secondary : v === 'main' ? (K.main || K.logo) : '';
+    if (!url) { paintMLogo(); return; }
+    S.logo = url; S.logoKind = v === 'secondary' ? 'secondary' : ''; S.logoLight = false; S.showLogo = true;
+    paintAll(); saveDraft();
+    if (v !== 'secondary') return;
+    const light = await isLightLogo(url);
+    if (light && S.logo === url) { S.logoLight = true; paintAll(); saveDraft(); }
+  }
+  document.querySelector('.op-side').addEventListener('change', e => { if (e.target.matches('[data-mlogo]')) pickMLogo(e.target.value); });
   function setDcProp(k, v) {
     const id = dcId(), d = DC[id]; if (!d) return;
     const st = dcSt(id);
@@ -2272,7 +2346,8 @@
     paintRoi();
     paintDcPanel();
     $('accGrp').hidden = isDc() && !!DC[dcId()] && !DC[dcId()].loading && !('accent' in DC[dcId()].props);
-    document.querySelectorAll('[data-only]').forEach(el => { el.hidden = el.dataset.only.split(' ').indexOf(kind()) < 0 || (el.id === 'logoGrp' && !S.logo); });
+    document.querySelectorAll('[data-only]').forEach(el => { el.hidden = el.dataset.only.split(' ').indexOf(kind()) < 0 || (el.id === 'logoGrp' && !S.logo && !(S.kit && (S.kit.main || S.kit.secondary))); });
+    paintMLogo();
     document.querySelectorAll('#aud [data-aud]').forEach(b => { const on = b.dataset.aud === S.audience; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
     document.querySelectorAll('.op-side input[data-b]').forEach(i => { if (document.activeElement !== i) i.value = S[i.dataset.b] || ''; });
     // Recap controls
@@ -2412,7 +2487,7 @@
       let url = await shrink(f, upWhat === 'banner' || upWhat === 'dcimg' ? 1600 : 800);
       if (user && window.SIsb) { try { url = await SIsb.uploadLogo(url) || url; } catch (x) {} }
       if (upWhat === 'dcimg' && isDc() && upKey) { dcSt(dcId()).img[upKey] = url; paintAll(); saveDraft(); toast('Image replaced'); return; }
-      if (upWhat === 'banner') { S.r.merchantBanner = url; S.r.banner = 'Merchant banner'; } else { S.logo = url; S.r.showMerchantLogo = true; }
+      if (upWhat === 'banner') { S.r.merchantBanner = url; S.r.banner = 'Merchant banner'; } else { S.logo = url; S.logoKind = ''; S.logoLight = false; S.r.showMerchantLogo = true; }
       paintAll(); saveDraft(); toast(upWhat === 'banner' ? 'Banner added' : 'Merchant logo replaced');
     } catch (x) { toast(x.message || 'Couldn’t use that image'); }
   });
