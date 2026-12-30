@@ -717,7 +717,8 @@ html.wait::after { content:''; position:fixed; left:50%; top:50%; z-index:99999;
         .co-w-s { color: #707070; font-size: 12.5px; }
         .co-w-lm { color: var(--co-lm, var(--co-p)); text-decoration: underline; cursor: pointer; }
         .co-w-pr { font-weight: 600; white-space: nowrap; }
-        .co-w-d { color: #707070; font-size: 11.5px; margin-top: 8px; }
+        .co-w-d { display: flex; align-items: flex-start; gap: 10px; margin-top: 14px; padding: 7px 14px; border: 1px solid #dedede; border-radius: var(--co-r); background: rgba(0,0,0,0.045); color: #707070; font-size: 12px; line-height: 1.35; text-align: left; }
+        .co-w-d svg { flex: 0 0 14px; width: 14px; height: 14px; margin-top: 1px; }
         .co-l { display: flex; align-items: center; gap: 14px; font-size: 14px; color: #000; text-align: left; }
         .co-l-img { position: relative; flex: 0 0 64px; width: 64px; height: 64px; border: 1px solid #dedede; border-radius: var(--co-r); background: #fff; display: flex; align-items: center; justify-content: center; font-size: 26px; box-sizing: border-box; }
         .co-l-img img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
@@ -4480,6 +4481,14 @@ For uncertain values make your best visual estimate. Always use valid hex colors
             _mk.pages.forEach(pg => pg.texts.forEach(t => { if (t.add && t.part === key) t.t = _mk.parts[key].tpl || t.t; }));
             mkRender();
         }
+        // The checkout page's ShipInsure widget (the Package Protection block), when a page here is a checkout.
+        // Its disclaimer is the block's own setting: this panel and the Checkout Editor edit the same text.
+        const _mkCoWidget = () => !_coBlocked('checkout') && _mk.pages.some(pg => _coIsCheckout(_coAnchors(pg))) ? _coPP('checkout') : null;
+        function mkCoDisc(val) {
+            const b = _mkCoWidget(); if (!b) return;
+            coSetV(b.id, 'disc', val);
+            coRender();
+        }
         // The mockup's own text for a part (first page that has it), lines joined.
         function _mkPartOrig(key) {
             for (const pg of _mk.pages) {
@@ -4503,10 +4512,11 @@ For uncertain values make your best visual estimate. Always use valid hex colors
                     ? `<textarea rows="2" oninput="mkPartText('${key}', this.value)" placeholder="${key === 'disc' ? 'Disclaimer text' : ''}">${_escHtml(v)}</textarea>`
                     : `<input type="text" value="${_escHtml(v)}" oninput="mkPartText('${key}', this.value)">`;
             };
-            const addable = k => k === 'disc' || (k === 'body' && found('hdr'));
+            const addable = k => (k === 'disc' && found('b2')) || (k === 'body' && found('hdr'));
+            const coW = _mkCoWidget();
             const row = (key, label, help, multi) => {
                 const f = found(key), on = f && P[key].on !== false;
-                const note = f ? '' : key === 'body' && found('hdr') ? 'None in this mockup: switch it on to add a line under the header (the header row moves up to make room).' : key !== 'disc' ? 'Not found in this mockup: click it in the preview, then set Widget part.' : '';
+                const note = f ? '' : key === 'body' && found('hdr') ? 'None in this mockup: switch it on to add a line under the header (the header row moves up to make room).' : key !== 'disc' ? 'Not found in this mockup: click it in the preview, then set Widget part.' : found('b2') ? '' : 'No secondary checkout button in this mockup, so there is nowhere to put it.' + (coW ? ' Use Checkout Widget Disclaimer below.' : ' Click that button in the preview, then set Widget part.');
                 return `<div class="mk2-prow">${tog(key, label, help, on, !f && !addable(key))}${(on || key === 'disc' && P.disc.on !== false && P.disc.tpl) ? field(key, multi) : ''}${note ? `<div class="mk2-pnote">${note}</div>` : ''}<div class="mk2-pnote">${_escHtml(help)}</div></div>`;
             };
             const p = (key, label, help) => {
@@ -4520,7 +4530,11 @@ For uncertain values make your best visual estimate. Always use valid hex colors
                 ${p('p1', 'Show Price on Main Checkout Button', 'Display the price insurance on the main checkout button')}
                 ${p('p2', 'Show Price on Secondary Checkout Button', 'Display the price insurance on the secondary checkout button')}
                 ${row('disc', 'Disclaimer', 'Optional legal or informational text shown below the secondary checkout button. ' + VARS, true)}
-            </details>`;
+            </details>${coW ? `<details class="mk2-parts" open><summary>Checkout page widget</summary>
+                <div class="mk2-prow"><label class="mk2-ptog" for="mkCoDisc">Checkout Widget Disclaimer</label>
+                <textarea id="mkCoDisc" rows="2" oninput="mkCoDisc(this.value)" placeholder="Disclaimer text">${_escHtml((coW.set || {}).disc || '')}</textarea>
+                <div class="mk2-pnote">Shown in its own box right under the ShipInsure widget on the checkout page. Plain text. Same field as Checkout Editor › ShipInsure Package Protection › Disclaimer.</div></div>
+            </details>` : ''}`;
         }
         // Old saves and fresh imports: find the icons, fit the repainted text, find the font.
         let _mkPostBusy = false;
@@ -6352,12 +6366,13 @@ Return ONLY JSON — no markdown, no code fences:
         function _coPPHtml(b) {
             const st = b.set || {}, on = st.state === 'always' || b.on !== false, lock = st.state === 'always';
             const fee = _coFee();
-            return `<div class="co-w" data-cw="${b.id}" style="${_coBrandStyle()}${_coColVars(st, { cbColor: 'cb', lmColor: 'lm' })}">` +
+            // The disclaimer is its own box under the widget (Shopify's info banner), as on a live checkout.
+            return `<div class="co-wg" data-cw="${b.id}" style="${_coBrandStyle()}${_coColVars(st, { cbColor: 'cb', lmColor: 'lm' })}"><div class="co-w">` +
                 `<div class="co-w-row"><span class="co-w-cb${on ? ' on' : ''}${lock ? ' lock' : ''}" role="checkbox" aria-checked="${on}" ${lock ? 'aria-disabled="true"' : `onclick="coToggle('${b.id}')"`}></span>` +
                 (st.img ? `<img class="co-w-img" src="${_escHtml(st.img)}" alt="">` : '') +
                 `<div class="co-w-txt"><div class="co-w-h">${_escHtml(st.hdr || CO_PP_HDR)}</div><div class="co-w-s">${_escHtml(st.sub || CO_PP_SUB)}${st.hideLearn ? '' : ' <span class="co-w-lm">Learn more</span>'}</div></div>` +
-                `<div class="co-w-pr">${fee != null ? _mkMoneyStr(fee) : ''}</div></div>` +
-                (st.disc ? `<div class="co-w-d">${_escHtml(st.disc)}</div>` : '') + '</div>';
+                `<div class="co-w-pr">${fee != null ? _mkMoneyStr(fee) : ''}</div></div></div>` +
+                (String(st.disc || '').trim() ? `<div class="co-w-d"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="6"/><path d="M7 6.4v3.4M7 4.2v.1"/></svg><span>${_escHtml(st.disc)}</span></div>` : '') + '</div>';
         }
         // How the mockup's order summary draws its lines, so ShipInsure's line looks like it belongs there whatever its
         // wording: the text colors, sizes and weights of the ShipInsure line already in the mockup (else the first
