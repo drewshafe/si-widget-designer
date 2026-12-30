@@ -895,7 +895,7 @@
     merchant: '', repName: '', repEmail: '', logo: '', showLogo: true, meetingDate: todayStr(),
     accent: DEF_ACCENT.recap, accentSet: false, brandAccent: '',
     skuCode: EX_SKU.code, skuLabel: EX_SKU.label, band: 'ex', bands: [], pricing: null, econ: null,
-    claimsLink: '', escalation: '', contactName: '', dc: {}, roi: null,
+    claimsLink: '', escalation: '', contactName: '', repPhone: null, dc: {}, roi: null,
     copy: { sales: {}, leads: {}, support: {}, shared: {}, recap: {}, gift: {} }, src: {}, r: blankR()
   });
   function hydrate(d) {
@@ -1100,10 +1100,16 @@
     const rc = S.copy.recap, put = (k, v) => { if (v && (force || rc[k] == null || rc[k] === '')) rc[k] = v; };
     if (d.pricing && d.pricing.text) put('pPr', d.pricing.text);
     if (d.econ) { put('e1v', d.econ.e1v); put('e1s', d.econ.e1s); put('eIn', d.econ.eIn); }
+    // Rep phone: blanks only (the meeting recap's contact card, and the canvas templates' "[Rep phone]" in dcProps).
+    const ph = REP_PHONE[(/^([\w.-]+)@shipinsure\.io$/i.exec(String(S.repEmail || '').trim()) || ['', ''])[1].toLowerCase()];
+    if (ph) { S.repPhone = { of: S.repEmail, n: ph }; if (rc.phone == null) rc.phone = ph; }
     S.src = Object.assign({}, d.src);
     paintAll();
     saveDraft();
   }
+  // Default phone by rep (the name before @shipinsure.io). Kept with the page (S.repPhone) and shown only beside that rep's own email.
+  const REP_PHONE = { drew: '(801) 368-1134' };
+  const myPhone = () => S.repPhone && S.repPhone.of === S.repEmail ? S.repPhone.n || '' : '';
 
   // ── Editable pieces ──
   const E = (g, k, tag, cls, ph) => '<' + (tag || 'span') + (cls ? ' class="' + cls + '"' : '') + ' contenteditable="' + PLAIN + '" spellcheck="true" data-g="' + esc(g) + '" data-k="' + k + '" data-ph="' + esc(phOf(g, k, ph)) + '">' + esc(txt(g, k)) + '</' + (tag || 'span') + '>';
@@ -1495,6 +1501,7 @@
     const d = DC[id], st = dcSt(id), p = {};
     Object.keys(d.props).forEach(k => { if (k[0] !== '$') p[k] = d.props[k].default; });
     Object.keys(DEAL_PROPS).forEach(k => { if (k in d.props && S[DEAL_PROPS[k]]) p[k] = S[DEAL_PROPS[k]]; });
+    if ('repPhone' in d.props && myPhone()) p.repPhone = myPhone();
     if ('accent' in d.props && okHex(S.accent)) p.accent = S.accent;
     // Checkout tile (merchant overview): the folder's Custom SI lock and main logo, blank when not saved.
     // tileImage is the rep's manual override and is never auto-filled; the rep's own Tweaks below still win.
@@ -2920,12 +2927,12 @@
         if (el.dataset.roi) return;
         if (el.hasAttribute('data-dcp')) {
           const k = el.getAttribute('data-dcp'), P = d.props[k];
-          if (P && P.editor === 'text' && !DEAL_PROPS[k] && !/link$|url$|^tileImage$/i.test(k)) add('p:' + k, p[k], 'field', dcLabel(k));
+          if (P && P.editor === 'text' && !DEAL_PROPS[k] && k !== 'repPhone' && !/link$|url$|^tileImage$/i.test(k)) add('p:' + k, p[k], 'field', dcLabel(k));
         } else add('t:' + el.getAttribute('data-dct'), el.textContent, /\[[^\]]+\]/.test(el.textContent) ? 'placeholder' : 'copy');
       });
       Object.keys(d.props).forEach(k => {
         const P = d.props[k];
-        if (k[0] !== '$' && P.editor === 'text' && !DEAL_PROPS[k] && !/link$|url$|^upfront|^tileImage$/i.test(k) && p[k] != null) add('p:' + k, p[k], 'field', dcLabel(k));
+        if (k[0] !== '$' && P.editor === 'text' && !DEAL_PROPS[k] && k !== 'repPhone' && !/link$|url$|^upfront|^tileImage$/i.test(k) && p[k] != null) add('p:' + k, p[k], 'field', dcLabel(k));
       });
     } else {
       page.querySelectorAll('[contenteditable][data-g][data-k]').forEach(el => add('c:' + el.dataset.g + '|' + el.dataset.k, el.textContent || el.dataset.ph, el.textContent.trim() ? 'copy' : 'placeholder'));
