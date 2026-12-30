@@ -546,8 +546,8 @@ html.wait::after { content:''; position:fixed; left:50%; top:50%; z-index:99999;
         .mk-edit .mk2-b:hover { outline: calc(1.5px / var(--z)) dashed rgba(70,86,199,0.75); }
         .mk-edit .mk2-b.sel { outline: calc(2px / var(--z)) solid #4656c7; }
         .mk2-rz { position: absolute; right: calc(-7px / var(--z)); bottom: calc(-7px / var(--z)); width: calc(14px / var(--z)); height: calc(14px / var(--z)); box-sizing: border-box; background: #4656c7; border: calc(2px / var(--z)) solid #fff; border-radius: 50%; cursor: nwse-resize; }
-        .mk2-page.tool-box, .mk2-page.tool-image, .mk2-page.tool-text, .mk2-page.tool-lift, .mk2-page.tool-tag, .mk2-page.tool-info { cursor: crosshair; }
-        .mk2-page:is(.tool-box, .tool-image, .tool-text, .tool-lift, .tool-tag, .tool-info) :is(.mk2-t, .mk2-b, .co-ins, .mk-wid) { pointer-events: none; }
+        .mk2-page.tool-box, .mk2-page.tool-image, .mk2-page.tool-text, .mk2-page.tool-lift, .mk2-page.tool-tag, .mk2-page.tool-info, .mk2-page.tool-tog { cursor: crosshair; }
+        .mk2-page:is(.tool-box, .tool-image, .tool-text, .tool-lift, .tool-tag, .tool-info, .tool-tog) :is(.mk2-t, .mk2-b, .co-ins, .mk-wid) { pointer-events: none; }
         .mk2-cover { position: absolute; z-index: 1; pointer-events: none; }
         .mk2-tint { position: absolute; inset: 0; display: block; pointer-events: none; }
         .mk2-draw { position: absolute; z-index: 5; box-sizing: border-box; border: calc(2px / var(--z)) dashed #4656c7; background: rgba(70,86,199,0.12); pointer-events: none; }
@@ -749,6 +749,7 @@ html.wait::after { content:''; position:fixed; left:50%; top:50%; z-index:99999;
         .co-ins { position: absolute; z-index: 3; transform-origin: 0 0; }
         .mk-edit .co-ins { cursor: pointer; }
         .mk-edit .co-ins:hover, .mk-edit .co-ins.sel { outline: 2px solid #005bd3; outline-offset: 3px; }
+        .mk-togm { position: absolute; z-index: 5; border: calc(2px / var(--z)) dashed #4656c7; border-radius: calc(5px / var(--z)); pointer-events: none; }
         .co-mark { position: absolute; z-index: 5; border: 2px dashed #c05717; background: rgba(255, 140, 50, 0.12); pointer-events: none; }
         .co-it.blk.nomk span { color: #8a8a8a; }
         .co-it.blk.nomk span::after { content: ' · not in mockup'; font-size: 0.88em; }
@@ -1810,11 +1811,12 @@ html.wait::after { content:''; position:fixed; left:50%; top:50%; z-index:99999;
                         <div class="mk-ec-sec">Mockup font</div>
                         <input type="text" id="mk-font" placeholder="e.g. Poppins" onchange="mkSetFont(this.value)" title="Edited text is drawn in this font, fitted to the mockup's own letters. Type a different Google font to override.">
                         <div id="mkSelPanel"></div>
-                        <div class="mk2-row"><button type="button" onclick="mkSetTool('info')" title="Click the ⓘ on the page: it opens the info lightbox and moves with its text when the copy changes">ⓘ Set info icon</button><button type="button" onclick="mkRevertAll()" title="Undo every text change, box and added text">↺ Revert all</button></div>
+                        <div class="mk2-row"><button type="button" onclick="mkSetTool('info')" title="Click the ⓘ on the page: it opens the info lightbox and moves with its text when the copy changes">ⓘ Set info icon</button><button type="button" onclick="mkSetTool('tog')" title="Cart image with its own ShipInsure switch or checkbox: click it on the page (or drag a box around it) to make it clickable in the demo">◐ Set toggle</button><button type="button" onclick="mkRevertAll()" title="Undo every text change, box and added text">↺ Revert all</button></div>
                     </div>
                     <details class="mk-more" id="mkMore"><summary>More tools <span>· ShipInsure widget text, Checkout Editor, boxes, images, move, add text, tag sections</span></summary>
                         <div id="mkParts"></div>
                         <div id="mkBtns"></div>
+                        <div id="mkTog"></div>
                         <div id="coEditor"></div>
                         <div class="mk2-tools" id="mkTools">
                         <button type="button" data-tool="select" class="on" onclick="mkSetTool('select')" title="Click text to edit · click / drag boxes">↖ Select</button>
@@ -1823,6 +1825,7 @@ html.wait::after { content:''; position:fixed; left:50%; top:50%; z-index:99999;
                         <button type="button" data-tool="lift" onclick="mkSetTool('lift')" title="Drag around an icon or any part of the mockup (e.g. the ⓘ) to move, resize, recolor or remove it">✥ Move area</button>
                         <button type="button" data-tool="text" onclick="mkSetTool('text')" title="Click where new text goes">T Text</button>
                         <button type="button" data-tool="info" onclick="mkSetTool('info')" title="Click the ⓘ on the page: it opens the info lightbox and moves with its text when the copy changes">ⓘ Info icon</button>
+                        <button type="button" data-tool="tog" onclick="mkSetTool('tog')" title="Cart image with its own ShipInsure switch or checkbox: click it on the page (or drag a box around it) to make it clickable in the demo">◐ Cart toggle</button>
                         <button type="button" data-tool="tag" onclick="mkSetTool('tag')" title="Checkout Editor: mark a checkout section it didn't find (click its heading), or drag around a ShipInsure widget / line already in the mockup">⚑ Tag section</button>
                     </div>
                         <div class="mk2-row"><button type="button" onclick="mkClear()" title="Remove the imported mockup">✕ Remove mockup</button></div>
@@ -3589,7 +3592,7 @@ For uncertain values make your best visual estimate. Always use valid hex colors
             });
             if (M == null) pages.some((pg, i) => {
                 const tot = pg.texts.find(t => t.role === 'total' && _mkVal(t.o) != null);
-                if (tot) M = _mkVal(tot.o) - (F0 || 0) + (Math.abs(edited[i]) >= 0.005 ? edited[i] : dAny);
+                if (tot) M = _mkVal(tot.o) - (_mkTogOff0(pg) ? 0 : F0 || 0) + (Math.abs(edited[i]) >= 0.005 ? edited[i] : dAny);
                 return M != null;
             });
             if (M == null && pages.length) {
@@ -3606,10 +3609,15 @@ For uncertain values make your best visual estimate. Always use valid hex colors
                 // so it counts in the subtotal as well as the total.
                 const coCk = !!_mk.co && _mk.co.plus !== false && _coIsCheckout(_coAnchors(pg)), protIn = !_mkNoProt && (coCk ? _coProtOn('checkout') : true);
                 const addF = protIn && F != null ? F : 0;
+                // The cart image shows its toggle off: its amounts have no protection in them, so switching it on in the
+                // demo adds it (to the total, or to the subtotal under the toggle when that's the only one).
+                const off0 = _mkTogOff0(pg), noTot = off0 && !pg.texts.some(t => t.role === 'total' && _mkVal(t.o) != null);
+                const offAdd = t => DF.on && (t.role === 'total' || (t.role === 'sub' && t.y > pg.tog.y && (noTot || t.part === 'b1'))) ? addF : 0;
                 pg.texts.forEach(t => {
                     if (t.man || !t.role || t.role === 'item') return;
                     const v0 = _mkVal(t.o); if (v0 == null) return;
                     const v = t.role === 'fee' ? F
+                        : off0 && !coCk ? v0 + di + offAdd(t)
                         : coCk ? (t.role === 'sub' ? v0 + di + (pfee ? 0 : addF) : v0 + di - (pfee ? pF0 : 0) + addF)
                         : t.role === 'sub' ? v0 + di : v0 + di + ((F != null && pF0 != null) ? (protIn ? F : 0) - pF0 : 0);
                     if (v == null) return;
@@ -4550,6 +4558,8 @@ For uncertain values make your best visual estimate. Always use valid hex colors
                 if (found) _mkPlaceIcons();
                 let nb = false;
                 for (const pg of _mk.pages) { if (pg.btnV === MK_BV || !pg.texts.length) continue; try { _mkBtnScan(pg, await _mkPageCanvas(pg)); nb = true; } catch (e) {} }
+                // The cart image's own ShipInsure switch / checkbox (again when its price, buttons or widgets change).
+                for (const pg of _mk.pages) { if (!pg.texts.length || pg.togV === _mkTogKey(pg)) continue; try { if (_mkTogScan(pg, await _mkPageCanvas(pg))) nb = true; } catch (e) {} }
                 if (nb) { mkRender(); document.dispatchEvent(new Event('change')); }
                 if (!_mk.fontBy && !_mk.font) await _mkDetectFont();
                 await _mkCalibrate();
@@ -4620,7 +4630,7 @@ Return ONLY JSON — no markdown, no code fences:
                     c2.width = Math.round(pw * kk); c2.height = Math.round(ph * kk);
                     const x2 = c2.getContext('2d', { willReadFrequently: true });
                     x2.drawImage(cv.ctx.canvas, Math.round(px0 * kk), Math.round(py0 * kk), c2.width, c2.height, 0, 0, c2.width, c2.height);
-                    pg.img = c2.toDataURL('image/jpeg', 0.9); pg.w = Math.round(pw); pg.h = Math.round(ph);
+                    pg.img = c2.toDataURL('image/jpeg', 0.9); pg.w = Math.round(pw); pg.h = Math.round(ph); delete pg.tog;
                     _mkCanvas[pg.img] = { ctx: x2, k: kk };
                     (parsed.texts || []).concat(parsed.icons || []).forEach(t => { t.x = (+t.x || 0) - px0 / k; t.y = (+t.y || 0) - py0 / k; });
                     parsed.texts = (parsed.texts || []).filter(t => t.x + (+t.w || 0) > 0 && t.y + (+t.h || 0) > 0 && t.x < pg.w / k && t.y < pg.h / k);
@@ -4961,7 +4971,7 @@ Return ONLY JSON — no markdown, no code fences:
             const wl = _mkWLayer(pg, pi, ed, inner, H);   // ShipInsure widgets placed on the page (and the page re-flowed under them)
             return `<div class="mk-flabel"><span>${_escHtml(pg.name || 'Page ' + (pi + 1))}</span>${btns}</div>` +
                 `<div class="mk-fit${ed ? ' mk-edit' : ''}"><div class="${cls}" data-p="${pi}" style="width:${pg.w}px;height:${H + wl.addH}px;">` + inner + wl.html +
-                `${ed && _coTagAt && _coTagAt.p === pi ? `<div class="co-mark" style="left:${_coTagAt.x}px;top:${_coTagAt.y + (_coDy(pg, _coTagAt.x, _coTagAt.y) || 0)}px;width:${Math.max(_coTagAt.w, 30)}px;height:${Math.max(_coTagAt.h, 4)}px;"></div>` : ''}</div></div>`;
+                `${ed && _mkTogOpen && _mkTog(pg) ? _mkTogMark(pg) : ''}${ed && _coTagAt && _coTagAt.p === pi ? `<div class="co-mark" style="left:${_coTagAt.x}px;top:${_coTagAt.y + (_coDy(pg, _coTagAt.x, _coTagAt.y) || 0)}px;width:${Math.max(_coTagAt.w, 30)}px;height:${Math.max(_coTagAt.h, 4)}px;"></div>` : ''}</div></div>`;
         }
         function mkRender() {
             const area = document.getElementById('widgetPreviewArea');
@@ -4987,6 +4997,7 @@ Return ONLY JSON — no markdown, no code fences:
             _mkInspector();
             _mkPartsPanel();
             _mkBtnPanel();
+            _mkTogPanel();
             coRender();
             const fi = document.getElementById('mk-font'); if (fi && document.activeElement !== fi) fi.value = _mk.font || '';
             if (_mk.pages.length) { _mkAfterRender(); _coDetectAll(); }
@@ -5363,7 +5374,7 @@ Return ONLY JSON — no markdown, no code fences:
             _mkTool = t;
             document.querySelectorAll('#mkTools button').forEach(b => b.classList.toggle('on', b.dataset.tool === t));
             document.querySelectorAll('#widgetPreviewArea .mk2-page').forEach(p => {
-                p.classList.remove('tool-box', 'tool-image', 'tool-text', 'tool-lift', 'tool-tag', 'tool-info');
+                p.classList.remove('tool-box', 'tool-image', 'tool-text', 'tool-lift', 'tool-tag', 'tool-info', 'tool-tog');
                 if (t !== 'select') p.classList.add('tool-' + t);
             });
         }
@@ -5674,6 +5685,188 @@ Return ONLY JSON — no markdown, no code fences:
             const c = document.querySelector(`[data-mkb="${id}"]`); if (c) c.scrollIntoView({ block: 'center', behavior: 'smooth' });
         }
 
+        // ── Cart toggle: the ShipInsure switch / checkbox drawn in an uploaded cart image, clickable in the demo ──
+        // pg.tog = { x,y,w,h, k: 'switch' | 'check', on (as drawn in the image), c: its color when on, e: when off,
+        //   kn: knob / tick color, kd: knob size and rad: corner, both as a share of h, bg, hand } or { none: 1, hand: 1 }.
+        // Found when the page is opened in the designer (pg.togV says what it was looked up from) and saved with it,
+        // so a link that's already out only changes when its design is opened and saved again.
+        const MK_TV = 1;
+        const _mkTogW = pg => (pg.wid || []).some(w => w && (w.t === 'dual' || w.t === 'toggle'));   // our own widget is on this page
+        // Not in Demo Room Deck links (?only=cart / checkout): one screen on a slide, with no checkout to carry the choice to.
+        const MK_DECK = /^(cart|checkout)$/.test(new URLSearchParams(location.search).get('only') || '');
+        const _mkTog = pg => { const g = pg && pg.tog; return g && !MK_DECK && !g.none && +g.w > 0 && !_mkTogW(pg) && !_dfIsCk(pg) ? g : null; };
+        const _mkTogKey = pg => [MK_TV, _mkTogW(pg) ? 'w' : '', (pg.btns || []).filter(b => b.k === 'unprot' && !b.off).length, pg.texts.filter(t => t.role === 'fee' && !t.add).map(t => t.id).join()].join('|');
+        const _mkFar = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]);
+        // The separate shapes in an area (page units), each with its box and what it looks like: a pill with its knob
+        // to one side is a switch; a square drawn on all four sides is a checkbox (ticked when its middle is filled).
+        function _mkTogShapes(cv, a, bgHex) {
+            const k = cv.k, X = Math.max(0, Math.floor(a.x * k)), Y = Math.max(0, Math.floor(a.y * k));
+            const W = Math.min(cv.ctx.canvas.width - X, Math.ceil(a.w * k)), H = Math.min(cv.ctx.canvas.height - Y, Math.ceil(a.h * k));
+            if (W < 6 || H < 6) return [];
+            const d = cv.ctx.getImageData(X, Y, W, H).data, B = _mkRgb(bgHex), at = i => [d[i * 4], d[i * 4 + 1], d[i * 4 + 2]];
+            const ink = new Uint8Array(W * H), seen = new Uint8Array(W * H), out = [];
+            for (let i = 0; i < W * H; i++) ink[i] = _mkFar(at(i), B) > 40 ? 1 : 0;
+            for (let s = 0; s < W * H; s++) {
+                if (!ink[s] || seen[s]) continue;
+                let x0 = W, y0 = H, x1 = -1, y1 = -1; const st = [s]; seen[s] = 1;
+                while (st.length) {
+                    const i = st.pop(), x = i % W, y = (i / W) | 0;
+                    if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+                    [x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1, i - W, i + W].forEach(j => { if (j >= 0 && j < W * H && ink[j] && !seen[j]) { seen[j] = 1; st.push(j); } });
+                }
+                const pw = x1 - x0 + 1, ph = y1 - y0 + 1, w = pw / k, h = ph / k, r = w / h;
+                if (h < 8 || w < 8 || h > 60 || w > 130) continue;
+                const idx = (u, v) => (y0 + Math.round((ph - 1) * v)) * W + x0 + Math.round((pw - 1) * u);
+                const o = { x: _mkR((X + x0) / k), y: _mkR((Y + y0) / k), w: _mkR(w), h: _mkR(h), bg: bgHex, k: '' };
+                let topN = 0; const row = y0 + Math.max(1, Math.round((ph - 1) * 0.06));
+                for (let q = x0; q <= x1; q++) if (ink[row * W + q]) topN++;
+                o.top = topN / pw;
+                if (r > 1.4 && r < 2.7 && !ink[idx(0, 0)] && !ink[idx(1, 1)] && !ink[idx(1, 0)] && !ink[idx(0, 1)]) {
+                    // Switch: along its middle, one end is the track and the other the knob.
+                    const C = at(idx(0.5, 0.14)), u = 0.5 / r, L = _mkFar(at(idx(u, 0.5)), C) > 60, R = _mkFar(at(idx(1 - u, 0.5)), C) > 60;
+                    if (L !== R) {
+                        const kc = at(idx(R ? 1 - u : u, 0.5)), ring = _mkFar(C, B) <= 40;   // an outlined track: its color is the line's
+                        const mid = y0 + Math.round((ph - 1) / 2), near = q => _mkFar(at(mid * W + q), kc) < 60, m = x0 + Math.round((pw - 1) * (R ? 1 - u : u));
+                        let a0 = m, a1 = m; while (a0 > x0 && near(a0 - 1)) a0--; while (a1 < x1 && near(a1 + 1)) a1++;
+                        const c = ring ? kc : C;
+                        Object.assign(o, { k: 'switch', on: R, col: _mkHex(...c), kn: ring ? '#ffffff' : _mkHex(...kc), kd: Math.max(0.5, Math.min(0.92, (a1 - a0 + 1) / ph)), rad: 0.5 });
+                    }
+                } else if (r > 0.84 && r < 1.19) {
+                    const side = (u, v) => { const i = idx(u, v); return [i, i + 1, i - 1, i + W, i - W].some(j => ink[j]); };
+                    if ([[0.5, 0.03], [0.5, 0.97], [0.03, 0.5], [0.97, 0.5]].every(p => side(...p))) {
+                        let n = 0, m = 0; for (let u = 0.28; u <= 0.73; u += 0.05) for (let v = 0.28; v <= 0.73; v += 0.05) { m++; if (ink[idx(u, v)]) n++; }
+                        // Corner: how much of the row near the top is drawn.
+                        let rad = 0; for (let q = 0; q <= 0.5; q += 0.02) { const e = Math.max(0, q - 0.06); if (1 - 2 * (q - Math.sqrt(Math.max(0, q * q - e * e))) >= o.top - 0.03) rad = q; }
+                        // Its fill: the commonest color inside, past the tick (empty: the box is only an outline).
+                        const bins = {}; let fill = B, top1 = 0;
+                        for (let u = 0.16; u <= 0.85; u += 0.04) for (let v = 0.16; v <= 0.85; v += 0.04) { const c = at(idx(u, v)), q = c.map(z => z >> 4).join(), b = bins[q] || (bins[q] = { n: 0, c }); if (++b.n > top1) { top1 = b.n; fill = b.c; } }
+                        const solid = _mkFar(fill, B) > 40;
+                        let edge = at(idx(0.5, 0)), best = -1; for (let q = 0; q < 4 && y0 + q <= y1; q++) { const c = at((y0 + q) * W + x0 + (pw >> 1)), v = _mkFar(c, B); if (v > best) { best = v; edge = c; } }
+                        Object.assign(o, { k: 'check', on: n / m > 0.08, col: _mkHex(...(solid ? fill : edge)), rad: _mkR(rad), round: o.top < 0.5 });
+                    }
+                }
+                out.push(o);
+            }
+            return out;
+        }
+        // What to save for a shape: how it looks now, and the colors of the state the image doesn't show.
+        function _mkTogOf(pg, o, hand) {
+            const lum = h => { const c = _mkRgb(h); return c[0] * 0.299 + c[1] * 0.587 + c[2] * 0.114; }, dark = lum(o.bg) < 110;
+            const grey = o.k === 'switch' ? (dark ? '#5b5f6a' : '#c4c7cf') : (dark ? '#a3a7b3' : '#8a8d96');
+            // Drawn off: switched on it takes the main button's color (when that shows up on this background).
+            const mb = (pg.btns || []).find(b => b.k === 'main' && !b.off && /^#[0-9a-f]{6}$/i.test(b.fill || ''));
+            const onc = mb && _mkFar(_mkRgb(mb.fill), _mkRgb(o.bg)) > 90 ? mb.fill : '#2e8b57';
+            const c = o.on ? o.col : onc, g = { x: o.x, y: o.y, w: o.w, h: o.h, k: o.k, on: !!o.on, c, e: o.on ? grey : (o.col || grey), bg: o.bg, rad: o.rad };
+            if (o.k === 'switch') { g.kd = _mkR(o.kd || 0.78); g.kn = o.on || _mkFar(_mkRgb(o.kn || '#ffffff'), _mkRgb(c)) > 90 ? o.kn || '#ffffff' : '#ffffff'; }
+            else g.kn = lum(c) > 170 ? '#111111' : '#ffffff';
+            if (hand) g.hand = 1;
+            return g;
+        }
+        // Look for it beside the ShipInsure price. Not on a checkout (its own block does this), nor where the cart's
+        // two buttons decide (with / without protection), nor where our own widget sits. A hand-set one is kept.
+        function _mkTogScan(pg, cv) {
+            pg.togV = _mkTogKey(pg);
+            if (pg.tog && pg.tog.hand) return;
+            const had = JSON.stringify(pg.tog || null); delete pg.tog;
+            const T = pg.texts.filter(t => !t.add && _mkPlain(t.o).trim()), cy = t => t.y + t.h / 2, cx = t => t.x + t.w / 2;
+            if (!cv || _dfIsCk(pg) || _mkTogW(pg) || (pg.btns || []).some(b => b.k === 'unprot' && !b.off) || T.some(t => t.part === 'b2' || MK_BTN2_RE.test(t.o))) return had !== 'null';
+            const si = t => t.role === 'fee' || ['hdr', 'body'].includes(t.part) || MK_SI_TXT.test(t.o) || MK_PROT_RE.test(t.o);
+            let best = null;
+            T.filter(t => t.role === 'fee').forEach(F => {
+                // A line item (it has its own Remove) isn't the widget.
+                if (T.some(u => /^(×|✕|x)?remove$/i.test(_dfCompact(u.o)) && u.y > F.y - F.h && u.y - F.y < F.h * 6 && Math.abs(u.x - F.x) < 520)) return;
+                const R = Math.max(F.h * 5, 46), a = { x: Math.max(0, F.x - 520), y: Math.max(0, cy(F) - R), w: 0, h: 0 };
+                a.w = Math.min(pg.w, F.x + F.w + 520) - a.x; a.h = Math.min(pg.h, cy(F) + R) - a.y;
+                let S = []; try { S = _mkTogShapes(cv, a, _mkSample(cv, F.x, F.y, F.w, F.h).bg); } catch (e) { return; }
+                S.filter(o => o.k && !o.round && o.h <= 36 && o.w <= 80).forEach(o => {
+                    const m = { x: o.x + o.w / 2, y: o.y + o.h / 2 };
+                    if (T.some(t => _dfIn({ x: t.x - 1, y: t.y - 2, w: t.w + 2, h: t.h + 4 }, m.x, m.y) || (t.ic && _mkOv(t.ic, o)))) return;   // a letter, a badge, an ⓘ
+                    if ((pg.btns || []).some(b => _dfIn(b.r, m.x, m.y))) return;                                                                // an icon in a button
+                    if ((pg.boxes || []).some(b => _dfIn(b, m.x, m.y) || (b.cover && _dfIn(b.cover, m.x, m.y)))) return;                        // covered or moved by the rep
+                    // Its label: the nearest text on its row. A gift note's or terms' checkbox isn't ShipInsure's.
+                    const near = T.filter(t => t !== F && Math.abs(cy(t) - m.y) < Math.max(t.h, o.h) * 0.9).map(t => ({ t, g: t.x > m.x ? t.x - o.x - o.w : o.x - t.x - t.w })).sort((p, q) => p.g - q.g)[0];
+                    const dy = Math.abs(m.y - cy(F)), lab = near && near.g < 90 ? near.t : null;
+                    if (lab ? !si(lab) && dy > F.h * 1.2 : dy > F.h * 2.4) return;
+                    const score = dy + (lab && si(lab) ? 0 : 30) + Math.abs(m.x - cx(F)) / 40;
+                    if (!best || score < best.score) best = { score, o };
+                });
+            });
+            if (best) pg.tog = _mkTogOf(pg, best.o);
+            return had !== JSON.stringify(pg.tog || null);
+        }
+        // Set by hand: a click on it (its shape is found around the click), or a drag around it.
+        async function _mkPlaceTog(pg, pi, r) {
+            if (_dfIsCk(pg)) { _mkStatus('Set toggle is for cart pages. On a checkout, the ShipInsure block in the Checkout Editor is the checkbox.', 'error'); return; }
+            if (_mkTogW(pg)) { _mkStatus('This page already has a ShipInsure widget on it, and that one is clickable.', 'error'); return; }
+            const click = r.w < 4 || r.h < 4; let cv = null, o = null;
+            try { cv = await _mkPageCanvas(pg); } catch (e) {}
+            if (cv) {
+                // Around a click: the control's own shape, not the box the widget sits in.
+                const a = click ? { x: Math.max(0, r.x - 90), y: Math.max(0, r.y - 45), w: 180, h: 90 } : { x: Math.max(0, r.x - 3), y: Math.max(0, r.y - 3), w: r.w + 6, h: r.h + 6 };
+                const p = { x: r.x + r.w / 2, y: r.y + r.h / 2 }, dist = s => Math.hypot(Math.max(s.x - p.x, 0, p.x - s.x - s.w), Math.max(s.y - p.y, 0, p.y - s.y - s.h));
+                const F = pg.texts.filter(t => !t.add).sort((m, n) => Math.hypot(m.x - p.x, m.y - p.y) - Math.hypot(n.x - p.x, n.y - p.y))[0];
+                const bgs = [...new Set([F && _mkSample(cv, F.x, F.y, F.w, F.h).bg, click ? null : _mkSample(cv, r.x, r.y, r.w, r.h).bg, _mkSample(cv, p.x - 30, p.y - 18, 60, 36).bg].filter(Boolean))];
+                for (const bg of bgs) {
+                    let S = []; try { S = _mkTogShapes(cv, a, bg).filter(s => dist(s) < (click ? 10 : 1)); } catch (e) {}
+                    o = S.filter(s => s.k).sort((m, n) => dist(m) - dist(n) || n.w * n.h - m.w * m.h)[0] || o; if (o && o.k) break;
+                    const any = S.filter(s => s.w / s.h < 3 && s.h / s.w < 1.5).sort((m, n) => dist(m) - dist(n) || n.w * n.h - m.w * m.h)[0];
+                    if (any) o = Object.assign({}, any, { k: any.w / any.h > 1.35 ? 'switch' : 'check', on: true, col: _mkSample(cv, any.x + any.w * 0.2, any.y + any.h * 0.2, 2, 2).c, rad: any.w / any.h > 1.35 ? 0.5 : 0.2 });
+                }
+                if (!o && !click) { const s = _mkSample(cv, r.x, r.y, r.w, r.h); o = { x: r.x, y: r.y, w: r.w, h: r.h, k: r.w / r.h > 1.35 ? 'switch' : 'check', on: true, col: s.c, bg: s.bg, rad: r.w / r.h > 1.35 ? 0.5 : 0.2 }; }
+            }
+            if (!o) { _mkStatus('No switch or checkbox there. Drag a box tightly around it instead.', 'error'); return; }
+            ['x', 'y', 'w', 'h'].forEach(f => { o[f] = _mkR(o[f]); });
+            pg.tog = _mkTogOf(pg, o, true); pg.togV = _mkTogKey(pg);
+            _mkTogOpen = true; const mm = document.getElementById('mkMore'); if (mm) mm.open = true;
+            mkRender(); document.dispatchEvent(new Event('change'));
+            _mkStatus(`${pg.tog.k === 'switch' ? 'Switch' : 'Checkbox'} set (${pg.tog.on ? 'on' : 'off'} in the image). It turns ShipInsure on and off in the demo. Wrong type or state? Change it under Cart toggle.`, 'ok');
+        }
+        // The control drawn on or off, over the image's own (page y shifted by dy when the page closed up above it).
+        function _mkTogHtml(g, on, dy) {
+            const w = g.w, h = g.h, P = 1.5, col = v => /^#[0-9a-f]{6}$/i.test(v || '') ? v : '#8a8d96'; let s;
+            if (g.k === 'switch') { const r = h * (+g.kd || 0.78) / 2; s = `<rect width="${w}" height="${h}" rx="${h / 2}" fill="${col(on ? g.c : g.e)}"/><circle cx="${on ? w - h / 2 : h / 2}" cy="${h / 2}" r="${r}" fill="${col(on ? g.kn : g.on ? g.kn : '#ffffff')}"/>`; }
+            else {
+                const sw = Math.max(1, h * 0.075), rx = Math.min(w, h) * (+g.rad || 0);
+                s = on ? `<rect width="${w}" height="${h}" rx="${rx}" fill="${col(g.c)}"/><path d="M${w * 0.26} ${h * 0.52}L${w * 0.43} ${h * 0.69}L${w * 0.75} ${h * 0.33}" fill="none" stroke="${col(g.kn)}" stroke-width="${h * 0.11}" stroke-linecap="round" stroke-linejoin="round"/>`
+                    : `<rect x="${sw / 2}" y="${sw / 2}" width="${w - sw}" height="${h - sw}" rx="${Math.max(0, rx - sw / 2)}" fill="none" stroke="${col(g.e)}" stroke-width="${sw}"/>`;
+            }
+            return `<div class="mk2-cover mk-tog" style="z-index:3;left:${_mkR(g.x - P)}px;top:${_mkR(g.y + dy - P)}px;width:${_mkR(w + P * 2)}px;height:${_mkR(h + P * 2)}px;background:${col(g.bg)};"><svg style="position:absolute;left:${P}px;top:${P}px;display:block;" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">${s}</svg></div>`;
+        }
+        // On a cart whose image shows the control off, protection isn't in its total yet.
+        const _mkTogOff0 = pg => { const g = _mkTog(pg); return !!g && g.on === false; };
+        const _mkTogMark = pg => { const g = pg.tog, dy = _coDy(pg, g.x + g.w / 2, g.y + g.h / 2); return dy == null ? '' : `<div class="mk-togm" style="left:${_mkR(g.x - 4)}px;top:${_mkR(g.y + dy - 4)}px;width:${_mkR(g.w + 8)}px;height:${_mkR(g.h + 8)}px;"></div>`; };
+        let _mkTogOpen = false;
+        function mkTogSet(pi, key, v) {
+            const pg = _mk.pages[pi]; if (!pg) return;
+            if (key === 'none') pg.tog = { none: 1, hand: 1 };
+            else if (key === 'find') { delete pg.tog; pg.togV = ''; }
+            else if (pg.tog) {
+                // Another type or state in the image: the color found there now belongs to that one, the other's is worked out again.
+                const g = pg.tog, o = Object.assign({}, g, { [key]: v, col: g.on ? g.c : g.e, kn: undefined });
+                if (key === 'k') o.rad = v === 'switch' ? 0.5 : 0.2;
+                pg.tog = key === 'on' || key === 'k' ? _mkTogOf(pg, o, true) : Object.assign({}, g, { [key]: v, hand: 1 });
+            }
+            _mkTogOpen = true; mkRender(); document.dispatchEvent(new Event('change'));
+        }
+        function _mkTogPanel() {
+            const el = document.getElementById('mkTog'); if (!el) return;
+            const L = _mkReadOnly ? [] : _mk.pages.map((pg, pi) => ({ pg, pi })).filter(x => !_dfIsCk(x.pg));
+            if (!L.length) { el.innerHTML = ''; return; }
+            if (el.contains(document.activeElement) && document.activeElement.type === 'color') return;
+            const opt = (v, cur, l) => `<option value="${v}"${String(v) === String(cur) ? ' selected' : ''}>${l}</option>`;
+            el.innerHTML = `<details class="mk2-parts"${_mkTogOpen ? ' open' : ''} ontoggle="if(_mkTogOpen!==this.open){_mkTogOpen=this.open;mkRender()}"><summary>Cart toggle</summary>
+                <div class="mk2-pnote" style="margin-bottom:4px;">The ShipInsure switch or checkbox that’s part of the cart image. In the SI Interactive Demo a click turns ShipInsure on and off: the image, the cart total and the line item at checkout follow.</div>` +
+                L.map(({ pg, pi }) => {
+                    const g = pg.tog, wid = _mkTogW(pg), ok = _mkTog(pg);
+                    const note = wid ? 'This page has a ShipInsure widget on it: that one is clickable, so the image’s own isn’t used.' : g && g.none ? 'Marked as having no toggle.' : ok ? '' : !pg.texts.length ? 'Find the text on this page first (🔎 Find text), or set the toggle by hand.' : 'None found next to the ShipInsure price. If there is one, click ◐ Set toggle, then click it on the page.';
+                    return `<div class="mk2-prow" style="font-size:0.8em;"><div class="mkb-h">${_escHtml(pg.name || 'Page ' + (pi + 1))} <span class="sp"></span><button type="button" onclick="mkSetTool('tog')" title="Then click the switch or checkbox on the page (or drag a box around it)">◐ Set toggle</button>` +
+                        `${g && g.hand ? `<button type="button" onclick="mkTogSet(${pi},'find')" title="Forget what was set by hand and look for it again">🔁 Find again</button>` : ''}${ok ? `<button type="button" onclick="mkTogSet(${pi},'none')" title="That isn’t a ShipInsure toggle: leave it as part of the picture">✕ No toggle here</button>` : ''}</div>` +
+                        (note ? `<div class="mk2-pnote">${note}</div>` : `<div class="mkb-row" style="margin-top:6px;"><label>Type <select onchange="mkTogSet(${pi},'k',this.value)">${opt('switch', g.k, 'Switch')}${opt('check', g.k, 'Checkbox')}</select></label>` +
+                            `<label>In the image it’s <select onchange="mkTogSet(${pi},'on',this.value==='1')">${opt('1', g.on ? '1' : '0', 'On')}${opt('0', g.on ? '1' : '0', 'Off')}</select></label>` +
+                            `<label title="Its color when on">On <input type="color" value="${_coHex(g.c) || '#2e8b57'}" onchange="mkTogSet(${pi},'c',this.value)"></label><label title="Its color when off">Off <input type="color" value="${_coHex(g.e) || '#c4c7cf'}" onchange="mkTogSet(${pi},'e',this.value)"></label></div>`) + '</div>';
+                }).join('') + '</details>';
+        }
+
         // ── Combine pages: a phone checkout taken as two screenshots (the order summary opened, then the
         //    information form) becomes the one tall page a phone scrolls through. ──
         // What a page is: the order summary ('sum'), the information form ('info'), both, or neither.
@@ -5778,6 +5971,7 @@ Return ONLY JSON — no markdown, no code fences:
                 texts: top.texts.filter(keepA).map(t => JSON.parse(JSON.stringify(t))).concat(bot.texts.filter(keepB).map(shift)),
                 boxes: (top.boxes || []).filter(keepA).map(b => JSON.parse(JSON.stringify(b))).concat((bot.boxes || []).filter(keepB).map(shift)),
                 wid: (top.wid || []).filter(keepA).concat((bot.wid || []).filter(keepB).map(shift)),
+                tog: top.tog && !top.tog.none && keepA(top.tog) ? top.tog : bot.tog && !bot.tog.none && keepB(bot.tog) ? shift(bot.tog) : undefined,
                 icV: top.icV, noMerge: true, merged: true   // a combined page: the Mobile crop stays on offer
             };
             _mkCanvas[img] = { ctx: x, k: kA };
@@ -5946,7 +6140,7 @@ Return ONLY JSON — no markdown, no code fences:
                 document.addEventListener('mousemove', mm); document.addEventListener('mouseup', mu);
             };
             const p0 = pt(e);
-            if (_mkTool === 'box' || _mkTool === 'image' || _mkTool === 'lift' || _mkTool === 'tag') {
+            if (_mkTool === 'box' || _mkTool === 'image' || _mkTool === 'lift' || _mkTool === 'tag' || _mkTool === 'tog') {
                 e.preventDefault();
                 const tool = _mkTool, d = document.createElement('div');
                 d.className = 'mk2-draw'; pe.appendChild(d);
@@ -5963,6 +6157,11 @@ Return ONLY JSON — no markdown, no code fences:
                         _coTagAt = { p: pi, x: _mkR(pt0 ? p0.x : r.x), y: _mkR(y0), w: pt0 ? 0 : _mkR(r.w), h: pt0 ? 0 : _mkR(_coUn(pg, r.x + r.w / 2, r.y + r.h) - y0) };
                         _coOpen = true; mkRender();
                         const tb = document.querySelector('#coEditor .co-tagbox'); if (tb) tb.scrollIntoView({ block: 'nearest' });
+                        return;
+                    }
+                    if (tool === 'tog') {   // ShipInsure's switch / checkbox in the image: a click finds its shape, a drag is its box
+                        const c0 = r.w < 4 || r.h < 4, y0 = _coUn(pg, c0 ? p0.x : r.x + r.w / 2, c0 ? p0.y : r.y);
+                        _mkPlaceTog(pg, pi, { x: c0 ? p0.x : r.x, y: y0, w: c0 ? 0 : r.w, h: c0 ? 0 : r.h });
                         return;
                     }
                     if (r.w < 4 || r.h < 4) return;
@@ -8221,6 +8420,8 @@ Return ONLY JSON — no markdown, no code fences:
         function _dfStartProt() {
             const s = DF.steps[0], d = s && s.ck && s.k === 'mk' && (DF.ex[s.e] || {}).design;
             DF.prot = true;
+            // A cart image whose toggle is drawn off starts without it.
+            if (s && s.k === 'mk' && !s.ck && _mkTogOff0(s.pg)) DF.prot = false;
             if (!d) return;
             _applyDesignObj(d);
             const pp = _mk.co && _coPP('checkout');
@@ -8321,7 +8522,10 @@ Return ONLY JSON — no markdown, no code fences:
                 const C = T.filter(u => cy(u) >= top && cy(u) <= R.y + R.h + 2 && u.x >= R.x - R.h * 4);
                 out.push({ r: R, C, b: _dfUnion(C) });
             });
-            if (!DF.prot) T.filter(t => t.role === 'fee' && !t.part && !out.some(o => o.C.includes(t))).forEach(F => {
+            // The widget the cart's own toggle sits in stays (switched off, not taken out): its price isn't a line item.
+            const g = _mkTog(pg), tw = g && T.filter(t => t.role === 'fee' && !out.some(o => o.C.includes(t))).map(t => ({ t, d: Math.abs(cy(t) - g.y - g.h / 2) })).sort((a, b) => a.d - b.d)[0];
+            const own = t => !!tw && tw.d < Math.max(tw.t.h * 6, g.h * 3) && Math.abs(cy(t) - cy(tw.t)) < tw.t.h * 2.5;
+            if (!DF.prot) T.filter(t => t.role === 'fee' && !own(t) && !t.part && !out.some(o => o.C.includes(t))).forEach(F => {
                 if (!T.some(u => u.y > F.y + F.h && (u.role === 'sub' || /^subtotal/i.test(_dfCompact(u.o))))) return;   // not a line above the subtotal: a widget
                 const C = T.filter(u => !u.part && Math.abs(cy(u) - cy(F)) < Math.max(u.h, F.h) * 0.8 && u.x < F.x + F.w && u.x + u.w > F.x - 700 && (u === F || isSi(u) || u.x > F.x - 400));
                 const sub = T.filter(u => !C.includes(u) && u.y >= F.y + F.h - 1 && u.y - (F.y + F.h) < F.h * 2.2 && C.some(c => c !== F && Math.abs(c.x - u.x) < 4));
@@ -8393,8 +8597,9 @@ Return ONLY JSON — no markdown, no code fences:
                 const pn = _coAnchors(pg).paynow;
                 if (pn && !out.some(o => _dfIn(o.b, pn.x + pn.w / 2, pn.y + pn.h / 2))) out.push({ b: { x: pn.x, y: pn.y, w: pn.w, h: pn.h }, prot: '', pulse: true });
             }
-            // Beside a "without protection" button, the main one checks out WITH it.
-            if (out.some(o => o.prot === '0')) out.forEach(o => { if (!o.prot) o.prot = '1'; });
+            // Beside a "without protection" button, the main one checks out WITH it; on its own it keeps the shopper's choice.
+            const un = out.some(o => o.prot === '0');
+            out.forEach(o => { if (un && !o.prot) o.prot = '1'; else if (!un && o.prot === '1') o.prot = ''; });
             out.forEach(o => {
                 const bx = cv && _coBoxOf(cv, o.b);
                 o.b = bx && bx.w < pg.w * 0.9 ? { x: bx.x, y: bx.y, w: bx.w, h: bx.h } : { x: o.b.x - 14, y: o.b.y - o.b.h * 0.7, w: o.b.w + 28, h: o.b.h * 2.4 };
@@ -8418,12 +8623,21 @@ Return ONLY JSON — no markdown, no code fences:
             const hot = (b, attrs, cls, abs) => { const dy = abs ? 0 : at(b.x + b.w / 2, b.y + b.h / 2); return dy === null ? '' : `<button type="button" class="df-hot${cls ? ' ' + cls : ''}" ${attrs} style="left:${_mkR(b.x)}px;top:${_mkR(b.y + dy)}px;width:${_mkR(b.w)}px;height:${_mkR(b.h)}px;"></button>`; };
             let hots = _dfButtons(pg, cv).map(o => hot(o.abs || o.b, `data-df="go"${o.prot ? ` data-prot="${o.prot}"` : ''} aria-label="Continue"`, o.pulse ? 'pulse' : '', !!o.abs)).join('');
             if (DF.prot) lines.forEach(o => { const r = o.r; if (r) hots += hot({ x: r.x - 6, y: r.y - r.h * 0.5, w: r.w + 12, h: r.h * 2 }, 'data-df="rm" aria-label="Remove ShipInsure"', 'pulse rm'); });
+            // The cart image's own ShipInsure toggle: clickable, and drawn over when the shopper's choice isn't what the image shows.
+            const tg = s.ck ? null : _mkTog(pg), tdy = tg ? at(tg.x + tg.w / 2, tg.y + tg.h / 2) : null; let togHtml = '';
+            if (tg && tdy !== null) {
+                if (DF.prot !== (tg.on !== false)) togHtml = _mkTogHtml(tg, DF.prot, tdy);
+                // Easy to tap, without reaching over an ⓘ beside it.
+                const p0 = Math.max(5, Math.min(14, (38 - tg.h) / 2)), ic = T.map(t => t.ic).filter(Boolean);
+                let p = p0; while (p > 2 && ic.some(q => _mkOv(q, { x: tg.x - p, y: tg.y - p, w: tg.w + p * 2, h: tg.h + p * 2 }))) p--;
+                hots += hot({ x: tg.x - p, y: tg.y - p, w: tg.w + p * 2, h: tg.h + p * 2 }, `data-df="tog" role="switch" aria-checked="${DF.prot}" aria-label="ShipInsure protection"`, 'pulse tog');
+            }
             const covers = shut.map(o => { const dy = at(o.x + o.w / 2, o.y + 1); return dy === null ? '' : `<div class="mk2-cover df-gone" style="left:${o.x}px;top:${o.y + dy}px;width:${o.w}px;height:${o.h}px;background:${o.bg};"></div>`; }).join('');
             const narrow = _dfPhone(pg) && innerWidth > 700, H = L ? L.H : pg.h;
             const inner = (L ? _coPageHtml(pg, L) : `<img class="mk2-base" src="${pg.img}" alt="" draggable="false">`) +
                 (pg.boxes || []).map(b => _mkCoverHtml(b, pg)).join('') + (pg.boxes || []).map(b => _mkBoxHtml(b, pi, false)).join('') + covers +
                 T.map(t => _mkTextHtml(t, pg, pi, false)).join('') + _mkBtnsHtml(pg, pi, false) + `<div class="mk2-icons">${T.map(t => _mkIconHtml(t, pg)).join('')}</div>` +
-                (L ? _coInsHtml(L) : '') + hots;
+                (L ? _coInsHtml(L) : '') + togHtml + hots;
             // ShipInsure taken out: its column closes up (what's below the line moves up into its place).
             const col = shut.length ? _dfCollapse(pg, cv, shut[0], !!s.ck, H, T) : null;
             let colHtml = '';
@@ -9045,7 +9259,7 @@ Return ONLY JSON — no markdown, no code fences:
                 .df-empty { padding:40px 20px; text-align:center; color:#6b7090; font-size:14px; }
                 .df-hot { position:absolute; z-index:7; background:transparent; border:0; padding:0; margin:0; cursor:pointer; border-radius:calc(8px / var(--z)); }
                 .df-hot.pulse::after { content:''; position:absolute; inset:calc(-3px / var(--z)); border-radius:inherit; box-shadow:0 0 0 calc(2px / var(--z)) #6675ff; opacity:0; animation:dfPulse 2.4s ease-out infinite; }
-                .df-hot.rm.pulse::after { animation-delay:1.2s; }
+                .df-hot.rm.pulse::after, .df-hot.tog.pulse::after { animation-delay:1.2s; }
                 body.df-still .df-hot.pulse::after, body.df-still .df-btn.pulse { animation:none !important; }   /* a still screen (Custom Deck slides) */
                 @keyframes dfPulse { 0% { opacity:.9; } 70%, 100% { opacity:0; } }
                 .mk2-cover.df-gone { z-index:2; }
