@@ -53,3 +53,7 @@ saved in the merchant's Brand Folder. The editor runs the calculator itself (hid
 with those settings and fills the template's `[placeholders]` with its results: baseline, claims covered, revenue
 share, net value, assumptions and a link to the merchant's calculator. If a template's placeholder text changes on
 the canvas, update `roiTokens()` in `onepager.html` to match.
+
+On `Tpl-ROI-MultiBrand*`, Brand A and Brand B fill from the group's saved calcs. The header prints the shared
+"Pricing template", so the editor (`mbPricing()`) keeps it true: the price both brands share, or "Per-brand pricing"
+when they differ. If the rep picks a Pricing template, it replaces the calcs' prices for both brands.

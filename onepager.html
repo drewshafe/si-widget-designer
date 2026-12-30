@@ -1251,6 +1251,30 @@
     });
     return out;
   }
+  // The template's header prints the shared "Pricing template", so keep it true to the prices in use: the one
+  // price both brands share, or "Per-brand pricing" when they differ (added to its options in dcLoad). When
+  // the rep picks a shared template, it replaces the calcs' prices, except for a brand they priced themselves.
+  const PER_BRAND = 'Per-brand pricing', USE_TPL = 'Use pricing template';
+  function mbPricing(d, st, p) {
+    if (!('priceTemplate' in d.props)) return;
+    const rep = k => k in st.props, opts = d.props.priceTemplate.options || [], custom = opts.find(o => /custom/i.test(o)) || '% Based – [custom]%';
+    const inherits = s => /^Use pricing template/i.test(p['priceOption' + s] || USE_TPL);
+    const shared = [d.props.priceTemplate.default, ''];
+    const label = ([o, raw]) => { if (!/custom/i.test(o)) return o; const n = parseFloat(String(raw || '').replace(/[^0-9.]/g, '')); return isNaN(n) ? o : /\$/.test(raw) ? '$ Based – $' + n : '% Based – ' + n + '%'; };
+    const spell = () => ['A', 'B'].forEach(s => { if (inherits(s)) { p['priceOption' + s] = shared[0]; } });   // "Per-brand" is no price: name it
+    if (rep('priceTemplate') || rep('priceTemplateCustom')) {
+      if (!rep('priceTemplate')) p.priceTemplate = custom;   // a typed price means the custom option
+      if (p.priceTemplate === PER_BRAND) return spell();
+      ['A', 'B'].forEach(s => { if (!rep('priceOption' + s) && !rep('price' + s)) p['priceOption' + s] = USE_TPL; });
+      return;
+    }
+    const live = ['A', 'B'].filter(s => String(p['orders' + s] || '').trim());
+    if (!live.length) return;
+    const eff = live.map(s => p['brackets' + s] ? PER_BRAND : label(inherits(s) ? shared : [p['priceOption' + s], p['price' + s]]));
+    if (eff[0] === PER_BRAND || eff.some(x => x !== eff[0])) { p.priceTemplate = PER_BRAND; return spell(); }
+    if (opts.includes(eff[0])) p.priceTemplate = eff[0];
+    else { p.priceTemplate = custom; p.priceTemplateCustom = eff[0].replace(/^. Based – /, ''); }
+  }
   // A chosen Portfolio (combined) calc: its brand → calc picks, each calc run through SIROI.compute.
   // Each shown brand's own brand kit (main / secondary logo, favicon), so Brand A and B keep their own logos.
   async function mbKits(brands) {
@@ -1449,6 +1473,7 @@
       if (!x || !sc) throw new Error('not a canvas template');
       const h = x.querySelector('helmet'); if (h) h.remove();
       let props = {}; try { props = JSON.parse(sc.getAttribute('data-props') || '{}'); } catch (e) {}
+      if ('ordersA' in props && props.priceTemplate && !(props.priceTemplate.options || []).includes(PER_BRAND)) props.priceTemplate.options = (props.priceTemplate.options || []).concat(PER_BRAND);
       const Comp = new Function('DCLogic', sc.textContent + '\n;return Component;')(class { constructor(p) { this.props = p; } });
       // Page size: the template's own page box (its first element's width/height), which is what the canvas exports.
       const pg = x.firstElementChild, pw = pg && parseFloat(pg.style.width), ph = pg && parseFloat(pg.style.height);
@@ -1471,6 +1496,7 @@
     const rp = roiProps(); Object.keys(rp).forEach(k => { if (k in d.props) p[k] = rp[k]; });
     if (isMb(id)) { mbLoad(); const mp = mbProps(); Object.keys(mp).forEach(k => { if (k in d.props) p[k] = mp[k]; }); }
     Object.keys(st.props).forEach(k => { if (k in d.props) p[k] = st.props[k]; });
+    if (isMb(id)) mbPricing(d, st, p);
     return p;
   }
   const look = (sc, path) => path.split('.').reduce((o, k) => o == null ? undefined : o[k], sc);
@@ -1608,7 +1634,7 @@
   // Side panel: the template's Tweaks, grouped by section like the canvas.
   const DC_LABEL = { siLogo: 'ShipInsure logo', siLogoH: 'Logo size', merchantLogoH: 'Merchant logo size', logoKindA: 'Brand A logo', logoKindB: 'Brand B logo', logoHA: 'Brand A logo size', logoHB: 'Brand B logo size', showMerchantLogo: 'Merchant logo', merchantPlate: 'White plate',
     heroSize: 'Hero size', heroTone: 'Hero color', showHero: 'Hero', bannerH: 'Banner height', bannerFocus: 'Banner focus', headerStyle: 'Header style', meetingType: 'Meeting',
-    showCta: 'Show the call to action', ctaTitle: 'Title', ctaSub: 'Subtitle', ctaButton: 'Button', repPhone: 'Rep phone', partnerLogoH: 'Partner logo size', partnerScale: 'Partner logo size',
+    showCta: 'Show the call to action', ctaTitle: 'Title', ctaSub: 'Subtitle', ctaButton: 'Button', repPhone: 'Rep phone', priceTemplate: 'Pricing template', priceTemplateCustom: 'Custom price (2.5 = %, $1.25 = flat)', partnerLogoH: 'Partner logo size', partnerScale: 'Partner logo size',
     pillTone: 'Logo pill', showTag: 'Tag', tag: 'Tag text', h1a: 'Headline, line 1', h1b: 'Headline, line 2', headlineA: 'Headline, line 1', headlineB: 'Headline, line 2', sub: 'Subhead',
     statusLabel: 'Status', positive: 'Positive color', warn: 'Warning color', showStepOwner: 'Owner column', showStepDate: 'Date column', stepExtra: 'Extra step', stepExtra2: 'Second extra step',
     ctaLink: 'Button link', upfrontAmount: 'Upfront amount', upfrontMonths: 'Months of rev share', showBadge: 'Partner badge', showPartnerLogo: 'Partner logo', footnote: 'Footnote', audience: 'Who it’s for' };
@@ -1657,7 +1683,9 @@
   function setDcProp(k, v) {
     const id = dcId(), d = DC[id]; if (!d) return;
     const st = dcSt(id);
-    if (v === d.props[k].default) delete st.props[k]; else st.props[k] = v;
+    // Picking a multi-brand price that happens to be the default still counts: it overrides the calcs' prices.
+    const keep = isMb(id) && /^(priceTemplate|priceOption[AB])$/.test(k);
+    if (v === d.props[k].default && !keep) delete st.props[k]; else st.props[k] = v;
     render(); paintDcPanel(); saveDraft();
   }
   $('dcPanel').addEventListener('input', e => {

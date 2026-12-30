@@ -1,6 +1,6 @@
 {
  "source": "Post-Meeting One-Pager",
- "synced": "2026-12-16T19:01:22+00:00",
+ "synced": "2026-12-30T02:29:27+00:00",
  "groups": [
   "Meeting recap",
   "One-sheeters",
@@ -14,7 +14,7 @@
    "group": "Meeting recap",
    "w": 816,
    "h": 1056,
-   "hash": "6fb0b9bc5af8",
+   "hash": "4b67a8499a34",
    "added": "2026-11-10"
   },
   {
@@ -23,7 +23,7 @@
    "group": "Meeting recap",
    "w": 816,
    "h": 1056,
-   "hash": "e5f7c5d9f9bd",
+   "hash": "f458212aa70a",
    "added": "2026-11-10"
   },
   {
@@ -32,7 +32,7 @@
    "group": "Meeting recap",
    "w": 816,
    "h": 1056,
-   "hash": "12508d898221",
+   "hash": "902a8c256670",
    "added": "2026-11-10"
   },
   {
@@ -41,7 +41,7 @@
    "group": "Meeting recap",
    "w": 816,
    "h": 1056,
-   "hash": "bf898c8adbab",
+   "hash": "b711ade36e23",
    "added": "2026-11-10"
   },
   {
@@ -50,7 +50,7 @@
    "group": "Meeting recap",
    "w": 1056,
    "h": 816,
-   "hash": "154497e95a43",
+   "hash": "96e0969433d2",
    "added": "2026-11-27",
    "landscapeOf": "Recap"
   },
@@ -60,7 +60,7 @@
    "group": "Meeting recap",
    "w": 1056,
    "h": 816,
-   "hash": "e89bcd901526",
+   "hash": "07ef8df719e1",
    "added": "2026-11-27",
    "landscapeOf": "Recap-di18"
   },
@@ -70,7 +70,7 @@
    "group": "Meeting recap",
    "w": 1056,
    "h": 816,
-   "hash": "34f091ce89f8",
+   "hash": "d1e00f25a86f",
    "added": "2026-11-27",
    "landscapeOf": "Recap-V3"
   },
@@ -80,7 +80,7 @@
    "group": "Meeting recap",
    "w": 1056,
    "h": 816,
-   "hash": "a682d254be38",
+   "hash": "d34917b34d34",
    "added": "2026-11-27",
    "landscapeOf": "Recap-V4"
   },
@@ -90,7 +90,7 @@
    "group": "Meeting recap",
    "w": 816,
    "h": 1056,
-   "hash": "1a46ad06fb8a",
+   "hash": "57aa1904422b",
    "added": "2026-11-10"
   },
   {
@@ -99,7 +99,7 @@
    "group": "Meeting recap",
    "w": 1056,
    "h": 816,
-   "hash": "27f86b5403bd",
+   "hash": "3084df719c25",
    "added": "2026-11-27",
    "landscapeOf": "Tpl-PreCallAgenda"
   },
@@ -109,7 +109,7 @@
    "group": "Meeting recap",
    "w": 1056,
    "h": 816,
-   "hash": "2b5533ff0795",
+   "hash": "470ba234322e",
    "added": "2026-12-16"
   },
   {
@@ -118,7 +118,7 @@
    "group": "One-sheeters",
    "w": 816,
    "h": 1056,
-   "hash": "addd0dc587c8",
+   "hash": "0729cefcea02",
    "added": "2026-11-10"
   },
   {
@@ -127,7 +127,7 @@
    "group": "One-sheeters",
    "w": 1056,
    "h": 816,
-   "hash": "e806b3f09604",
+   "hash": "4a666fc40b53",
    "added": "2026-11-27"
   },
   {
@@ -136,7 +136,7 @@
    "group": "One-sheeters",
    "w": 816,
    "h": 1056,
-   "hash": "e933f2e764a4",
+   "hash": "dc64a5d9f797",
    "added": "2026-11-10"
   },
   {
@@ -145,7 +145,7 @@
    "group": "One-sheeters",
    "w": 1056,
    "h": 816,
-   "hash": "fa32b80e88de",
+   "hash": "26a79043ece6",
    "added": "2026-11-27",
    "landscapeOf": "Tpl-ABResults"
   },
@@ -155,7 +155,7 @@
    "group": "One-sheeters",
    "w": 816,
    "h": 1056,
-   "hash": "76acab812a4e",
+   "hash": "54ec0f84239f",
    "added": "2026-11-10"
   },
   {
@@ -164,7 +164,7 @@
    "group": "One-sheeters",
    "w": 1056,
    "h": 816,
-   "hash": "b0d48a588d26",
+   "hash": "c573361a9ab2",
    "added": "2026-11-27",
    "landscapeOf": "Tpl-HelpdeskOneSheet"
   },
@@ -174,7 +174,7 @@
    "group": "One-sheeters",
    "w": 816,
    "h": 1056,
-   "hash": "7c78a65bca1c",
+   "hash": "8095bf4af736",
    "added": "2026-11-10"
   },
   {
@@ -183,7 +183,7 @@
    "group": "One-sheeters",
    "w": 1056,
    "h": 816,
-   "hash": "c4b28ea0faf1",
+   "hash": "a050e690e8bf",
    "added": "2026-11-27",
    "landscapeOf": "Tpl-SubscriptionsOneSheet"
   },
@@ -193,7 +193,7 @@
    "group": "Topic pages",
    "w": 1056,
    "h": 816,
-   "hash": "67cbc6315185",
+   "hash": "baf8b7d442a3",
    "added": "2026-12-02"
   },
   {
@@ -202,7 +202,7 @@
    "group": "Topic pages",
    "w": 1056,
    "h": 816,
-   "hash": "a27f2c4637f3",
+   "hash": "cc026451475e",
    "added": "2026-12-02"
   },
   {
@@ -211,7 +211,7 @@
    "group": "Topic pages",
    "w": 1056,
    "h": 816,
-   "hash": "f317476fbcce",
+   "hash": "219002f964c7",
    "added": "2026-12-02"
   },
   {
@@ -220,7 +220,7 @@
    "group": "Topic pages",
    "w": 816,
    "h": 1056,
-   "hash": "75074e86739a",
+   "hash": "ac6d1e44d70e",
    "added": "2026-11-10"
   },
   {
@@ -229,7 +229,7 @@
    "group": "Topic pages",
    "w": 1056,
    "h": 816,
-   "hash": "d777c1949164",
+   "hash": "7f44581b4b3b",
    "added": "2026-11-27",
    "landscapeOf": "Tpl-ABTests"
   },
@@ -239,7 +239,7 @@
    "group": "Topic pages",
    "w": 816,
    "h": 1056,
-   "hash": "d441d5ab17fc",
+   "hash": "957e1f4f7f35",
    "added": "2026-11-10"
   },
   {
@@ -248,7 +248,7 @@
    "group": "Topic pages",
    "w": 1056,
    "h": 816,
-   "hash": "ec24d9df2919",
+   "hash": "58a1b685d27d",
    "added": "2026-11-27",
    "landscapeOf": "Tpl-Helpdesk"
   },
@@ -258,7 +258,7 @@
    "group": "Topic pages",
    "w": 816,
    "h": 1056,
-   "hash": "d0f845a3597c",
+   "hash": "f5841e32f1b1",
    "added": "2026-11-10"
   },
   {
@@ -267,7 +267,7 @@
    "group": "Topic pages",
    "w": 1056,
    "h": 816,
-   "hash": "53feaa8374cb",
+   "hash": "c4f46fb9022c",
    "added": "2026-11-27",
    "landscapeOf": "Tpl-Subscriptions"
   },
@@ -277,7 +277,7 @@
    "group": "Topic pages",
    "w": 816,
    "h": 1056,
-   "hash": "728954f67476",
+   "hash": "62e437400235",
    "added": "2026-11-10"
   },
   {
@@ -286,7 +286,7 @@
    "group": "Topic pages",
    "w": 1056,
    "h": 816,
-   "hash": "0d3f9b68ceb7",
+   "hash": "0a78a9ae5b08",
    "added": "2026-11-27",
    "landscapeOf": "Tpl-Partners"
   },
@@ -296,7 +296,7 @@
    "group": "Topic pages",
    "w": 816,
    "h": 1056,
-   "hash": "b37865c11fff",
+   "hash": "8e689d3f31c9",
    "added": "2026-11-10"
   },
   {
@@ -305,7 +305,7 @@
    "group": "Topic pages",
    "w": 1056,
    "h": 816,
-   "hash": "9d3ebe1193a1",
+   "hash": "0f8185e2154f",
    "added": "2026-11-27",
    "landscapeOf": "Tpl-OnboardingPortal"
   },
@@ -315,7 +315,7 @@
    "group": "Topic pages",
    "w": 816,
    "h": 1056,
-   "hash": "9ad6d87050bc",
+   "hash": "af0d4b2d36bd",
    "added": "2026-11-10"
   },
   {
@@ -324,7 +324,7 @@
    "group": "Topic pages",
    "w": 816,
    "h": 1056,
-   "hash": "8a1dc5de4120",
+   "hash": "c2b2aee8d4ad",
    "added": "2026-11-10"
   },
   {
@@ -333,7 +333,7 @@
    "group": "Topic pages",
    "w": 1056,
    "h": 816,
-   "hash": "71dcdbe4ee04",
+   "hash": "da060be062d8",
    "added": "2026-11-27",
    "landscapeOf": "Tpl-ROI"
   },
@@ -343,7 +343,7 @@
    "group": "Topic pages",
    "w": 1056,
    "h": 816,
-   "hash": "3426afadf3fa",
+   "hash": "4665e4b52275",
    "added": "2026-11-27",
    "landscapeOf": "Tpl-ROI-Hybrid"
   },
@@ -353,7 +353,7 @@
    "group": "Topic pages",
    "w": 1056,
    "h": 816,
-   "hash": "49ded007ace6",
+   "hash": "1da98bb5f31c",
    "added": "2026-12-16"
   },
   {
@@ -362,7 +362,7 @@
    "group": "Topic pages",
    "w": 816,
    "h": 1056,
-   "hash": "5b88efa84db2",
+   "hash": "8473755258ff",
    "added": "2026-11-10"
   },
   {
@@ -371,7 +371,7 @@
    "group": "Topic pages",
    "w": 1056,
    "h": 816,
-   "hash": "f0f1bd2b2c28",
+   "hash": "fa21d8cde37e",
    "added": "2026-11-27",
    "landscapeOf": "Tpl-ShopperExperience"
   },
@@ -381,7 +381,7 @@
    "group": "Draft orders",
    "w": 816,
    "h": 1056,
-   "hash": "0290a815dabb",
+   "hash": "e51a2297383a",
    "added": "2026-11-10"
   },
   {
@@ -390,7 +390,7 @@
    "group": "Draft orders",
    "w": 1056,
    "h": 816,
-   "hash": "47d5d66ca2df",
+   "hash": "89087b06b715",
    "added": "2026-11-27",
    "landscapeOf": "Main"
   }
