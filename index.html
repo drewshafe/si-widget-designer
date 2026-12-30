@@ -8,6 +8,8 @@
         // Merchant links and the live demos open this same page. Before anything is drawn: never show them the
         // editor, and keep a plain loading screen up until their own screen is ready (_mvReady).
         if (new URLSearchParams(location.search).get('view') === 'merchant') document.documentElement.classList.add('mv', 'wait');
+        // &embed=1 on a merchant link: inside a slide (Deal Rooms sends it), so just the designs, edge to edge.
+        if (/[?&]view=merchant(&|$)/.test(location.search) && /[?&]embed=1(&|$)/.test(location.search) && !/[?&](mvedit|flow)=/.test(location.search)) document.documentElement.classList.add('embed');
     </script>
     <style>
 html.mv .app-header, html.mv .control-bar, html.mv .designer-body { display:none !important; }
@@ -445,6 +447,15 @@ html.wait::after { content:''; position:fixed; left:50%; top:50%; z-index:99999;
         #merchantView { min-height: 100vh; background: #eef1f8; padding: 0 0 40px; }
         .mp-view-header { background: var(--header-grad); padding: 20px 24px; display: flex; align-items: center; gap: 14px; box-shadow: 0 2px 12px rgba(0,0,0,0.18); }
         .mp-view-header img { height: 34px; }
+        /* In a slide (&embed=1): no ShipInsure header, titles, labels or outer spacing; ‹ › and thumbnails stay when there are several */
+        html.embed, html.embed body, html.embed #merchantView { background: #fff; }
+        html.embed #merchantView { padding: 0; }
+        html.embed .mp-view-header, html.embed .mp-section-banner, html.embed .mv-hint, html.embed .mv-stage .mk-flabel, html.embed .mv-bar:not(:has(.mv-nav)) { display: none; }
+        html.embed .mp-layout { padding: 0; max-width: none; }
+        html.embed .mp-section { border: 0; border-radius: 0; box-shadow: none; }
+        html.embed .mp-section-body:has(.mv) { padding: 0; }
+        html.embed .mv-stage { border: 0; border-radius: 0; }
+        html.embed .mv-bar, html.embed .mv-thumbs { padding: 8px 12px; }
         /* Layout canvas (🖼 Layout): hidden parts stay visible, ghosted, so they can be turned back on. */
         .mvx-bar { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 10px 18px; background: #fff; border-bottom: 1px solid #dfe3f2; box-shadow: 0 2px 10px rgba(20,26,60,0.08); font-size: 13px; color: #2a3050; }
         .mvx-bar b { font-weight: 800; margin-right: 4px; }
